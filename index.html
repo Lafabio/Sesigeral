@@ -249,6 +249,7 @@ main.content{flex:1;width:100%;max-width:880px;margin:0 auto;padding:24px 20px 1
 </head>
 <body>
 <div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="matrizes-sesi.js"></script>
 <script>
 // As credenciais abaixo podem ser sobrescritas via Config → Chave da API
@@ -575,6 +576,7 @@ function carregarStorage() {
 function salvarStorage(dados) {
   const key = USER_NOME ? getDataKey(USER_NOME) : STORAGE_KEY;
   localStorage.setItem(key, JSON.stringify(dados));
+  sbSincronizar(dados);
 }
 
 const state = {
@@ -1715,7 +1717,7 @@ function montarTabelaPlano(plano) {
       dataPrevista,
       ch,
       habilidadesTxt,
-      (proj.habilidadesSocioemocionais || []).map((x) => typeof x === 'string' ? x : (x.nome + (x.competencia ? ' — ' + x.competencia : ''))).join('\n') || '—',
+      (proj.habilidadesSocioemocionais || []).map((x) => typeof x === 'string' ? x : ((x.id ? x.id + ' — ' : '') + x.nome + (x.competencia ? ' (' + x.competencia + ')' : ''))).join('\n') || '—',
       (proj.habilidadesEduTec || []).map((x) => typeof x === 'string' ? x : (x.codigo + ' — ' + x.texto)).join('\n') || '—',
       metod.tituloAula || '—',
       registro.join('\n') || '—',
@@ -1774,7 +1776,7 @@ function montarTabelaProjeto(plano) {
     ],
     blocos: [
       secao('Habilidades da Área/Componente/UC', 'Escolher a habilidade da matriz. *Lembrete: toda habilidade está vinculada a uma competência.', [habPrincipal.codigo, habPrincipal.habilidade].filter(Boolean).join(' — ')),
-      secao('Habilidades Socioemocionais', 'Escolher a habilidade da matriz (a mesma que está disponível no SGN)', (proj.habilidadesSocioemocionais || []).map((x) => typeof x === 'string' ? x : (x.nome + (x.competencia ? ' — ' + x.competencia : ''))).join('\n')),
+      secao('Habilidades Socioemocionais', 'Escolher a habilidade da matriz (a mesma que está disponível no SGN)', (proj.habilidadesSocioemocionais || []).map((x) => typeof x === 'string' ? x : ((x.id ? x.id + ' — ' : '') + x.nome + (x.competencia ? ' (' + x.competencia + ')' : ''))).join('\n')),
       secao('Habilidades EduTec', 'Escolher a habilidade da matriz (a mesma que está disponível no SGN)', (proj.habilidadesEduTec || []).map((x) => typeof x === 'string' ? x : (x.codigo + ' — ' + x.texto)).join('\n')),
       secao('Objetivos de Aprendizagem', '“o que aprender”', proj.objetivosAprendizagem),
       secao('Problema / Desafio Norteador', '“o que investigar”', proj.problemaNorteador),
@@ -3732,6 +3734,8 @@ function renderStep2(container, { onNext }) {
         <div id="lista-habilidades"></div>
         <button class="btn btn-secondary btn-block mt-16" id="btn-adicionar-habilidade">+ Adicionar habilidade</button>
       </div>
+    `));
+    container.appendChild(el(`
       <div class="page-card" style="margin-top:16px;">
         <div class="page-header">
           <div class="page-header__eyebrow">Etapa 2 de 7 · Opcional</div>
@@ -3741,6 +3745,8 @@ function renderStep2(container, { onNext }) {
         <div id="lista-socio"></div>
         <button class="btn btn-secondary btn-block mt-16" id="btn-add-socio">+ Adicionar habilidade socioemocional</button>
       </div>
+    `));
+    container.appendChild(el(`
       <div class="page-card" style="margin-top:16px;">
         <div class="page-header">
           <div class="page-header__eyebrow">Etapa 2 de 7 · Opcional</div>
@@ -5228,6 +5234,120 @@ const AUTH_USERS_KEY = 'sesigeral_users';
 const AUTH_CURRENT_KEY = 'sesigeral_current_user';
 var USER_NOME = null;
 
+// --- Supabase (login + planos na nuvem; fallback p/ localStorage se indisponível) ---
+const SB_URL = localStorage.getItem('app_supa_url') || 'https://jjmjjlvpaxafxpebvrwb.supabase.co';
+const SB_ANON_KEY = localStorage.getItem('app_supa_key') || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpqbWpqbHZwYXhhZnhwZWJ2cndiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY1ODEzODUsImV4cCI6MjAxMjE1NzM4NX0.-uCFZjREoE1RRxufDFyymYSgodhp3CZXWQjSIEeEW7A';
+let SB = null;
+let SB_DESYNC = false;
+let sbSyncTimer = null;
+
+function sbAtivo() { return !!SB; }
+
+function initSupabaseApp() {
+  try {
+    if (window.supabase && typeof window.supabase.createClient === 'function' && SB_URL && SB_ANON_KEY) {
+      SB = window.supabase.createClient(SB_URL, SB_ANON_KEY);
+      SB.auth.onAuthStateChange((evt) => { if (evt === 'PASSWORD_RECOVERY') renderRedefinirSenha(); });
+    }
+  } catch (e) { console.warn('[supabase] init', e); SB = null; }
+}
+
+function msgErroAuth(error) {
+  const m = String((error && error.message) || '').toLowerCase();
+  if (m.includes('invalid login')) return 'Email ou senha incorretos.';
+  if (m.includes('email not confirmed')) return 'Confirme seu e-mail antes de entrar (verifique a caixa de entrada).';
+  if (m.includes('rate limit') || m.includes('too many')) return 'Muitas tentativas. Aguarde um minuto e tente novamente.';
+  if (m.includes('already registered')) return 'Este email já está cadastrado. Faça login.';
+  if (m.includes('password')) return 'Senha inválida (mínimo 6 caracteres).';
+  return (error && error.message) || 'Erro ao autenticar.';
+}
+
+async function sbSessionUser() {
+  if (!sbAtivo()) return null;
+  try { const { data } = await SB.auth.getSession(); return (data && data.session && data.session.user) || null; } catch { return null; }
+}
+
+function dadosUteis(d) { return !!(d && (d.professor || (Array.isArray(d.planos) && d.planos.length))); }
+
+function marcarDesyncSeFaltaTabela(error) {
+  const m = String((error && error.message) || '').toLowerCase();
+  if (m.includes('relation') || m.includes('does not exist') || m.includes('schema cache') || m.includes('permission denied') || m.includes('row-level security')) {
+    if (!SB_DESYNC) console.warn('[supabase] Tabela dados_planejamento indisponível — rode o SQL do arquivo supabase-dados-planejamento.sql no dashboard. Seguindo com dados locais.', error.message);
+    SB_DESYNC = true;
+  } else {
+    console.warn('[supabase]', (error && error.message) || error);
+  }
+}
+
+async function sbBaixarDados(u) {
+  if (!sbAtivo()) return null;
+  try {
+    const { data, error } = await SB.from('dados_planejamento').select('dados').eq('user_id', u.id).maybeSingle();
+    if (error) { marcarDesyncSeFaltaTabela(error); return null; }
+    return (data && data.dados) || null;
+  } catch (e) { return null; }
+}
+
+async function sbSubirDados(u, dados) {
+  if (!sbAtivo()) return false;
+  try {
+    const { error } = await SB.from('dados_planejamento').upsert({ user_id: u.id, dados, atualizado_em: new Date().toISOString() });
+    if (error) { marcarDesyncSeFaltaTabela(error); return false; }
+    return true;
+  } catch (e) { return false; }
+}
+
+function sbSincronizar(dados) {
+  if (!sbAtivo() || SB_DESYNC || !dados) return;
+  clearTimeout(sbSyncTimer);
+  sbSyncTimer = setTimeout(async () => {
+    const u = await sbSessionUser();
+    if (!u) return;
+    await sbSubirDados(u, dados);
+  }, 1200);
+}
+
+function dadosLocaisParaMigrar(nome, email) {
+  const chaves = [getDataKey(nome), getDataKey(gerarEmailPorNome(nome))];
+  if (email) { chaves.push(getDataKey(email.split('@')[0].replace(/\./g, ' ')), getDataKey(email)); }
+  for (const k of chaves) {
+    try {
+      const d = JSON.parse(localStorage.getItem(k) || 'null');
+      if (dadosUteis(d)) return d;
+    } catch {}
+  }
+  return null;
+}
+
+async function entrarAposSessao(u) {
+  const meta = (u && u.user_metadata) || {};
+  const nome = meta.nome || u.email.split('@')[0].replace(/\./g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  let remoto = await sbBaixarDados(u);
+  if (!dadosUteis(remoto)) {
+    const local = dadosLocaisParaMigrar(nome, u.email);
+    if (dadosUteis(local)) { remoto = local; await sbSubirDados(u, local); }
+  }
+  if (remoto) salvarDadosUsuario(nome, remoto);
+  if (meta.geminiApiKey) {
+    localStorage.setItem('gemini_api_key', meta.geminiApiKey);
+    window.GEMINI_API_KEY = meta.geminiApiKey;
+  }
+  setCurrentAuthUser({ email: u.email, nome, criadoEm: u.created_at });
+  aoLogar(nome);
+  if (meta.nome || meta.unidadeEducacional || (Array.isArray(meta.disciplinas) && meta.disciplinas.length)) {
+    const disc = meta.disciplinas || (state.dados.professor && state.dados.professor.disciplinas) || [];
+    state.dados.professor = {
+      ...state.dados.professor,
+      nome: meta.nome || (state.dados.professor && state.dados.professor.nome) || nome,
+      unidadeEducacional: meta.unidadeEducacional || (state.dados.professor && state.dados.professor.unidadeEducacional) || '',
+      disciplinas: disc,
+      disciplina: disc[0] || ''
+    };
+    salvarDadosUsuario(nome, state.dados);
+  }
+  if (!state.dados.professor) showConfigProfessor(); else showDashboard();
+}
+
 function normKey(s) {
   return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '_');
 }
@@ -5303,6 +5423,7 @@ function validateEmail(email) {
 }
 
 async function seedAdminAccounts() {
+  if (sbAtivo()) return;
   const users = getUsers();
   for (const email of ADMIN_EMAILS) {
     if (!users[email]) {
@@ -5358,6 +5479,7 @@ function logoutUsuario() {
     salvarDadosUsuario(USER_NOME, state.dados);
     salvarGradeUsuario(USER_NOME, window.SCHEDULE_DATA);
   }
+  if (sbAtivo()) SB.auth.signOut().catch(() => {});
   clearCurrentAuthUser();
   USER_NOME = null;
   state.dados = carregarStorage();
@@ -5419,6 +5541,11 @@ function renderLoginForm() {
     const email = document.getElementById('auth-email').value.trim().toLowerCase();
     const senha = document.getElementById('auth-senha').value;
     if (!email || !senha) return showToast('Preencha email e senha.', 'error');
+    if (sbAtivo()) {
+      const { data, error } = await SB.auth.signInWithPassword({ email, password: senha });
+      if (error) return showToast(msgErroAuth(error), 'error');
+      return entrarAposSessao(data.user);
+    }
     const users = getUsers();
     const user = users[email];
     if (!user) return showToast('Email não encontrado. Crie uma conta.', 'error');
@@ -5481,6 +5608,7 @@ function renderRegisterForm() {
         <label for="reg-senha2">Confirme a senha</label>
         <input class="input" id="reg-senha2" type="password" placeholder="Repita a senha" required minlength="6" autocomplete="new-password" />
       </div>
+      ${sbAtivo() ? '' : `
       <div class="field" style="text-align:left;">
         <label for="reg-pergunta">Pergunta secreta (recuperação)</label>
         <select class="input" id="reg-pergunta" required>
@@ -5495,7 +5623,7 @@ function renderRegisterForm() {
       <div class="field" style="text-align:left;">
         <label for="reg-resposta">Resposta da pergunta secreta</label>
         <input class="input" id="reg-resposta" type="text" placeholder="Sua resposta" required />
-      </div>
+      </div>`}
       <div class="field" style="text-align:left;">
         <label for="reg-apikey">Chave da API Gemini</label>
         <div style="display:flex;gap:6px;">
@@ -5540,8 +5668,8 @@ function renderRegisterForm() {
     const unidade = document.getElementById('reg-unidade').value.trim();
     const senha = document.getElementById('reg-senha').value;
     const senha2 = document.getElementById('reg-senha2').value;
-    const pergunta = document.getElementById('reg-pergunta').value;
-    const resposta = document.getElementById('reg-resposta').value.trim();
+    const pergunta = document.getElementById('reg-pergunta')?.value || '';
+    const resposta = document.getElementById('reg-resposta')?.value?.trim() || '';
     const apikey = document.getElementById('reg-apikey').value.trim();
     if (!validateEmail(email)) return showToast('Use o email no formato: nome@edu.sesisc.org.br', 'error');
     if (!nome) return showToast('Informe seu nome completo.', 'error');
@@ -5549,8 +5677,24 @@ function renderRegisterForm() {
     if (regDisciplinas.length === 0) return showToast('Adicione pelo menos uma disciplina.', 'error');
     if (senha.length < 6) return showToast('A senha deve ter no mínimo 6 caracteres.', 'error');
     if (senha !== senha2) return showToast('As senhas não conferem.', 'error');
-    if (!pergunta || !resposta) return showToast('Escolha uma pergunta e responda.', 'error');
+    if (!sbAtivo() && (!pergunta || !resposta)) return showToast('Escolha uma pergunta e responda.', 'error');
     if (!apikey) return showToast('Informe sua chave da API Gemini.', 'error');
+    if (sbAtivo()) {
+      const { data, error } = await SB.auth.signUp({
+        email, password: senha,
+        options: { data: { nome, unidadeEducacional: unidade, disciplinas: regDisciplinas, geminiApiKey: apikey } }
+      });
+      if (error) return showToast(msgErroAuth(error), 'error');
+      localStorage.setItem('gemini_api_key', apikey);
+      window.GEMINI_API_KEY = apikey;
+      if (data && data.user && data.session) {
+        showToast('Conta criada com sucesso!', 'success');
+        return entrarAposSessao(data.user);
+      }
+      showToast('Conta criada! Confirme seu e-mail (caixa de entrada) e faça login.', 'success');
+      renderLoginForm();
+      return;
+    }
     const users = getUsers();
     if (users[email]) return showToast('Este email já está cadastrado. Faça login.', 'error');
     const hash = await hashSenha(senha);
@@ -5564,6 +5708,34 @@ function renderRegisterForm() {
 }
 
 function renderRecoverForm() {
+  if (sbAtivo()) {
+    document.getElementById('auth-form').innerHTML = `
+      <form id="auth-recover-form">
+        <div class="field" style="text-align:left;">
+          <label for="rec-email">Email SESI</label>
+          <input class="input" id="rec-email" type="email" placeholder="seu.nome@edu.sesisc.org.br" required />
+          <p class="field__hint">Enviaremos um link para você criar uma nova senha.</p>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:4px;">Enviar link de redefinição</button>
+      </form>
+      <div style="margin-top:14px;text-align:center;font-size:.82rem;">
+        <a href="#" id="link-voltar-login2" style="color:var(--primary);">← Voltar ao login</a>
+      </div>
+    `;
+    document.getElementById('link-voltar-login2')?.addEventListener('click', (e) => { e.preventDefault(); renderLoginForm(); });
+    document.getElementById('auth-recover-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('rec-email').value.trim().toLowerCase();
+      if (!email) return showToast('Informe seu email.', 'error');
+      try {
+        const { error } = await SB.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname + '#redefinir' });
+        if (error) return showToast(msgErroAuth(error), 'error');
+      } catch (err) { return showToast(msgErroAuth(err), 'error'); }
+      showToast('Se o email estiver cadastrado, enviamos o link de redefinição. Verifique a caixa de entrada.', 'success');
+      renderLoginForm();
+    });
+    return;
+  }
   const PERGUNTAS = {
     nome_pet: 'Qual o nome do seu primeiro animal de estimação?',
     cidade_nasc: 'Em qual cidade você nasceu?',
@@ -5645,6 +5817,52 @@ function renderRecoverForm() {
   });
 }
 
+function renderRedefinirSenha() {
+  try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+  if (!sbAtivo()) { renderAuth(); return; }
+  appRoot.innerHTML = `
+    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:20px;">
+      <div style="width:100%;max-width:440px;">
+        <div class="page-card" style="text-align:center;">
+          <div class="sesi-brand" style="justify-content:center;margin-bottom:16px;">
+            <div class="sesi-brand__icon"><div class="bars"><span></span><span></span><span></span></div><span class="word">SESI</span></div>
+            <div class="sesi-brand__text">Escola<br/>de Referência</div>
+          </div>
+          <h2 style="margin-bottom:4px;">Redefinir senha</h2>
+          <p style="margin-bottom:20px;font-size:.9rem;color:var(--ink-muted);">Defina uma nova senha para a sua conta SESIGERAL.</p>
+          <form id="form-redefinir">
+            <div class="field" style="text-align:left;">
+              <label for="rs-senha">Nova senha</label>
+              <input class="input" id="rs-senha" type="password" placeholder="Mínimo 6 caracteres" minlength="6" required autocomplete="new-password" />
+            </div>
+            <div class="field" style="text-align:left;">
+              <label for="rs-senha2">Confirme a nova senha</label>
+              <input class="input" id="rs-senha2" type="password" placeholder="Repita a nova senha" minlength="6" required autocomplete="new-password" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top:4px;">Salvar nova senha</button>
+          </form>
+        </div>
+        <p style="text-align:center;margin-top:16px;font-size:.75rem;color:var(--ink-faint);">Sistema exclusivo para professores SESI/SC</p>
+      </div>
+    </div>
+  `;
+  document.getElementById('form-redefinir')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const nova = document.getElementById('rs-senha').value;
+    const nova2 = document.getElementById('rs-senha2').value;
+    if (nova.length < 6) return showToast('A nova senha deve ter no mínimo 6 caracteres.', 'error');
+    if (nova !== nova2) return showToast('As senhas não conferem.', 'error');
+    try {
+      const { error } = await SB.auth.updateUser({ password: nova });
+      if (error) return showToast(msgErroAuth(error), 'error');
+    } catch (err) { return showToast(msgErroAuth(err), 'error'); }
+    showToast('Senha alterada com sucesso!', 'success');
+    const u = await sbSessionUser();
+    if (u) return entrarAposSessao(u);
+    renderAuth();
+  });
+}
+
 // ============================================================================
 // Minha Conta — perfil, configurações, senha, exclusão
 // ============================================================================
@@ -5655,7 +5873,8 @@ function renderMinhaConta() {
   const user = users[authUser.email] || {};
   const professor = state.dados.professor || {};
   const planos = state.dados.planos || [];
-  const criado = user.criadoEm ? new Date(user.criadoEm).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric' }) : '—';
+  const criadoRaw = user.criadoEm || authUser.criadoEm;
+  const criado = criadoRaw ? new Date(criadoRaw).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric' }) : '—';
   const disciplinas = Array.isArray(professor.disciplinas) ? professor.disciplinas : (professor.disciplina ? [professor.disciplina] : []);
   const apiKey = user.geminiApiKey || localStorage.getItem('gemini_api_key') || '';
 
@@ -5767,13 +5986,17 @@ function renderMinhaConta() {
   }
   renderDisciplinasChips();
 
-  document.getElementById('form-editar-perfil')?.addEventListener('submit', (e) => {
+  document.getElementById('form-editar-perfil')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const nome = document.getElementById('edit-nome').value.trim();
     const unidade = document.getElementById('edit-unidade').value.trim();
     if (!nome) return showToast('Informe seu nome.', 'error');
     state.dados.professor = { ...state.dados.professor, nome, unidadeEducacional: unidade, disciplinas: disciplinasEdit, disciplina: disciplinasEdit[0] || '' };
     salvarStorage(state.dados);
+    if (sbAtivo()) {
+      try { await SB.auth.updateUser({ data: { nome, unidadeEducacional: unidade, disciplinas: disciplinasEdit } }); }
+      catch (err) { console.warn('[supabase] perfil', err); }
+    }
     const auth = getCurrentAuthUser();
     if (auth) { auth.nome = nome; setCurrentAuthUser(auth); }
     USER_NOME = nome;
@@ -5784,12 +6007,16 @@ function renderMinhaConta() {
     const inp = document.getElementById('edit-api-key');
     if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
   });
-  document.getElementById('form-api-key')?.addEventListener('submit', (e) => {
+  document.getElementById('form-api-key')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const key = document.getElementById('edit-api-key').value.trim();
     if (!key) return showToast('Informe uma chave válida.', 'error');
     localStorage.setItem('gemini_api_key', key);
     window.GEMINI_API_KEY = key;
+    if (sbAtivo()) {
+      try { await SB.auth.updateUser({ data: { geminiApiKey: key } }); }
+      catch (err) { console.warn('[supabase] apikey', err); }
+    }
     const users = getUsers();
     if (users[authUser.email]) {
       users[authUser.email].geminiApiKey = key;
@@ -5806,6 +6033,17 @@ function renderMinhaConta() {
     if (!atual || !nova || !nova2) return showToast('Preencha todos os campos.', 'error');
     if (nova.length < 6) return showToast('A nova senha deve ter no mínimo 6 caracteres.', 'error');
     if (nova !== nova2) return showToast('As senhas não conferem.', 'error');
+    if (sbAtivo()) {
+      const { error: errLogin } = await SB.auth.signInWithPassword({ email: authUser.email, password: atual });
+      if (errLogin) return showToast('Senha atual incorreta.', 'error');
+      const { error } = await SB.auth.updateUser({ password: nova });
+      if (error) return showToast(msgErroAuth(error), 'error');
+      document.getElementById('senha-atual').value = '';
+      document.getElementById('senha-nova').value = '';
+      document.getElementById('senha-nova2').value = '';
+      showToast('Senha alterada com sucesso!', 'success');
+      return;
+    }
     const hashAtual = await hashSenha(atual);
     if (hashAtual !== user.senhaHash) return showToast('Senha atual incorreta.', 'error');
     user.senhaHash = await hashSenha(nova);
@@ -5821,6 +6059,18 @@ function renderMinhaConta() {
     if (!confirm('Esta ação é IRREVERSÍVEL. Confirma a exclusão da conta?')) return;
     const senha = prompt('Digite sua senha para confirmar a exclusão:');
     if (!senha) return;
+    if (sbAtivo()) {
+      const { error } = await SB.auth.signInWithPassword({ email: authUser.email, password: senha });
+      if (error) return showToast('Senha incorreta. Conta não excluída.', 'error');
+      await SB.auth.signOut().catch(() => {});
+      localStorage.removeItem(getDataKey(authUser.nome));
+      localStorage.removeItem(getSchedKey(authUser.nome));
+      clearCurrentAuthUser();
+      USER_NOME = null;
+      showToast('Conta desconectada e dados locais removidos. Para exclusão definitiva na nuvem, contate o administrador.', 'success');
+      renderAuth();
+      return;
+    }
     const hash = await hashSenha(senha);
     if (hash !== user.senhaHash) return showToast('Senha incorreta. Conta não excluída.', 'error');
     delete users[authUser.email];
@@ -5841,6 +6091,14 @@ const appRoot = document.getElementById('app');
 let currentStepController = null;
 
 async function init() {
+  initSupabaseApp();
+  if (sbAtivo()) {
+    if (location.hash === '#redefinir') return renderRedefinirSenha();
+    const u = await sbSessionUser();
+    if (u) return entrarAposSessao(u);
+    renderAuth();
+    return;
+  }
   await seedAdminAccounts();
   const authUser = getCurrentAuthUser();
   if (authUser && authUser.nome) {
