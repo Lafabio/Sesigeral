@@ -356,8 +356,20 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tx)
       <div class="cad-list" id="capaEdTechList" style="max-height:160px"></div>
       <button type="button" class="cad-btn" style="margin-top:4px;width:100%" onclick="abrirPickerMatriz('edutech')">+ Adicionar da matriz</button>
       <div style="font-size:10px;color:var(--mu);line-height:1.5;margin-top:3px">90 habilidades (DESIGN · Pensamento Computacional · Letramento Digital · Iniciação Científica).</div></div>
-    <div class="fl"><label>Habilidades p/ Rubricas da capa</label><textarea id="capaRubricasHabs" rows="8" placeholder="(SESI.EM13CNT202.s.8) - Texto completo da habilidade…&#10;Uma por linha (código + texto)"> oninput="autoSave()"></textarea>
-      <div style="font-size:10px;color:var(--mu);line-height:1.5;margin-top:3px">Aparecem na tabela de Rubricas (conceitos A · B · C) da capa.</div></div>
+    <div class="fl"><label>Habilidades p/ Rubricas da capa</label><textarea id="capaRubricasHabs" rows="8" placeholder="(SESI.EM13CNT202.s.8) - Texto completo da habilidade…&#10;Uma por linha (código + texto)" oninput="autoSave()"></textarea>
+      <button type="button" class="cad-btn" style="margin-top:4px;width:100%" onclick="abrirPickerHabsBNCC()">📋 Escolher habilidade (lista SESI/BNCC)</button>
+      <div style="font-size:10px;color:var(--mu);line-height:1.5;margin-top:3px">Aparecem na tabela de Rubricas (conceitos A · B · C) da capa. Escolha da lista ou digite uma por linha (código + texto).</div></div>
+  </div>
+  <div class="sb-s">
+    <div class="slbl">Alunos da Turma — Provas Nominais</div>
+    <div class="cad-list" id="alunoList" style="max-height:150px"></div>
+    <textarea id="alunosNovos" rows="3" placeholder="Cole a lista dos alunos — um nome por linha" style="width:100%;margin-top:6px;font-family:'IBM Plex Sans',sans-serif;font-size:11px;border:1px solid var(--br);border-radius:6px;padding:6px 8px;background:var(--card);color:var(--tx);resize:vertical" onkeydown="if(event.key==='Enter'&&event.ctrlKey){event.preventDefault();addAlunosLista();}"></textarea>
+    <div style="display:flex;gap:6px;margin-top:6px">
+      <button class="cad-btn" style="flex:1" onclick="addAlunosLista()">➕ Adicionar</button>
+      <button class="cad-btn" style="flex:2" id="btnNominais" onclick="gerarProvasNominais()">📄 Gerar provas nominais</button>
+    </div>
+    <div id="alunoStatus" style="font-size:10px;color:var(--ok,#16a34a);margin-top:3px;"></div>
+    <div style="font-size:10px;color:var(--mu);line-height:1.5;margin-top:3px">Cada aluno recebe uma via com nome na capa e <strong>questões + alternativas embaralhadas</strong> (anti-cola). O gabarito de cada via aparece na tela, mas não imprime. Lista salva neste navegador.</div>
   </div>
   <div class="sb-s">
     <div class="slbl">Cadastro de Professores</div>
@@ -727,6 +739,8 @@ window.addEventListener('DOMContentLoaded',()=>{
   // Professores cadastrados (persistidos em localStorage)
   try{ const p=JSON.parse(localStorage.getItem('gp_profs')||'[]'); if(Array.isArray(p)) professors=p; }catch(e){}
   renderProfList(); renderProfSelect();
+  // Alunos da turma (provas nominais)
+  loadAlunos(); renderAlunoList();
   // Seleções da matriz na capa
   try{ const s=JSON.parse(sessionStorage.getItem('gp_sel')||'null'); if(s){ capaSocioSel=Array.isArray(s.socio)?s.socio:[]; capaEdTecSel=Array.isArray(s.edutech)?s.edutech:[]; } }catch(e){}
   renderCapaSel();
@@ -1160,10 +1174,73 @@ function delDisc(i){ disciplinas.splice(i,1); renderDiscList(); renderDiscSelect
 function renderDiscList(){ document.getElementById('discList').innerHTML=disciplinas.map((d,i)=>`<div class="cad-item"><span>${d}</span><button class="cad-del" onclick="delDisc(${i})">✕</button></div>`).join(''); }
 function renderDiscSelect(){ const sel=document.getElementById('selDisc'); const cur=sel.value; sel.innerHTML='<option value="">— Selecione —</option>'+disciplinas.map(d=>`<option value="${d}">${d}</option>`).join(''); if(disciplinas.includes(cur)) sel.value=cur; }
 
+// ── Alunos da turma — provas nominais ──
+let alunosTurma=[];
+function loadAlunos(){ try{ const v=JSON.parse(localStorage.getItem('gp_alunos')||'[]'); alunosTurma=Array.isArray(v)?v.filter(n=>typeof n==='string'&&n.trim()):[]; }catch(e){ alunosTurma=[]; } }
+function saveAlunos(){ try{ localStorage.setItem('gp_alunos',JSON.stringify(alunosTurma)); }catch(e){} }
+function renderAlunoList(){
+  const el=document.getElementById('alunoList'); if(!el) return;
+  el.innerHTML=alunosTurma.length
+    ? alunosTurma.map((n,i)=>`<div class="cad-item"><span>${i+1}. ${esc(n)}</span><button class="cad-del" onclick="removerAluno(${i})" title="Remover">✕</button></div>`).join('')
+    : '<div style="font-size:10px;color:var(--mu)">Nenhum aluno cadastrado — cole a lista abaixo.</div>';
+  const b=document.getElementById('btnNominais');
+  if(b) b.textContent='📄 Gerar provas nominais'+(alunosTurma.length?' ('+alunosTurma.length+')':'');
+}
+function removerAluno(i){ alunosTurma.splice(i,1); saveAlunos(); renderAlunoList(); }
+function addAlunosLista(){
+  const ta=document.getElementById('alunosNovos');
+  const linhas=(ta.value||'').split(/\r?\n/).map(s=>s.trim().replace(/\s+/g,' ')).filter(Boolean);
+  if(!linhas.length){ alert('Cole os nomes dos alunos, um por linha.'); return; }
+  let add=0,dup=0;
+  linhas.forEach(n=>{ if(alunosTurma.some(a=>a.toLowerCase()===n.toLowerCase())) dup++; else { alunosTurma.push(n); add++; } });
+  ta.value=''; saveAlunos(); renderAlunoList();
+  const st=document.getElementById('alunoStatus');
+  if(st){ const msg=(add?add+' adicionado(s). ':'')+(dup?dup+' repetido(s). ':'')+'Total: '+alunosTurma.length; st.textContent=msg; setTimeout(()=>{ if(st.textContent===msg) st.textContent=''; },4000); }
+}
+function gerarProvasNominais(){
+  if(!alunosTurma.length){ alert('Cadastre os alunos: cole a lista e clique em "➕ Adicionar".'); return; }
+  if(!questoes.length){ alert('Adicione questões à prova antes de gerar as vias nominais.'); return; }
+  const vazias=questoes.filter(q=>!q.enunciado||!q.enunciado.trim());
+  if(vazias.length && !confirm('⚠ '+vazias.length+' questão(ões) sem enunciado. Deseja continuar mesmo assim?')) return;
+  try{
+    const vias=alunosTurma.map(nome=>{
+      const qs=buildShuffledQuestoes({q:true,a:true});
+      const corpo=buildHTML(qs,null,nome);
+      const gab=buildGabaritoRodape(qs,null,'Aluno(a): '+nome);
+      return corpo+gab;
+    }).join('');
+    const titulo=document.getElementById('tituloAval')?.value||'Avaliação';
+    const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Provas Nominais — ${esc(titulo)}</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;padding:10mm 15mm;background:#fff;}
+@media print{.no-print{display:none}body{padding:0;margin:0}}
+.gab-rodape{margin-top:30px;padding:12px 16px;border:2px solid #333;border-radius:6px;background:#f9f9f9;page-break-inside:avoid;page-break-after:always;}
+.gab-rodape h3{font-size:11pt;margin:0 0 8px 0;}
+.gab-table{border-collapse:collapse;font-size:9pt;}
+.gab-table td,.gab-table th{border:1px solid #333;padding:3px 7px;text-align:center;}
+.gab-table th{background:#e8e8e8;font-weight:bold;}
+.barra{background:#1f2937;color:#fff;padding:8px 14px;font-size:12px;display:flex;justify-content:space-between;align-items:center;margin:-10mm -15mm 10px;}
+.barra button{background:#fff;color:#111;border:0;border-radius:4px;padding:7px 16px;font-weight:700;cursor:pointer;font-size:12px;}
+</style></head><body>
+<div class="barra no-print"><span>${alunosTurma.length} via(s) — questões e alternativas embaralhadas por aluno</span><button onclick="window.print()">🖨️ Imprimir / Salvar PDF</button></div>
+${vias}
+<script>window.onload=function(){setTimeout(function(){window.print();},300);}<\/script>
+</body></html>`;
+    const blob=new Blob([html],{type:'text/html'});
+    const url=URL.createObjectURL(blob);
+    window.open(url,'_blank');
+    setTimeout(()=>URL.revokeObjectURL(url),120000);
+  }catch(err){ alert('Erro ao gerar provas nominais:\n'+err.message); }
+}
+
 // ── Matrizes na capa (Socioemocional + Educação Tecnológica) ──
 function capaSelLabel(tipo, item){
-  if(tipo==='socio') return 'Habilidade Socioemocional'+(item.texto?' — '+item.texto:'');
-  return 'Habilidade Educação Tecnológica'+(item.codigo?' ('+item.codigo+')':'');
+  if(tipo==='socio'){
+    const cod=item.id||'', desc=item.texto||item.nome||'';
+    return 'Habilidade Socioemocional'+(cod?' ('+cod+')':'')+(desc?' — '+desc:'');
+  }
+  const cod=item.codigo||'', desc=item.texto||'';
+  return 'Habilidade Educação Tecnológica'+(cod?' ('+cod+')':'')+(desc?' — '+desc:'');
 }
 function capaSelRemover(tipo, i){
   const arr = tipo==='socio'?capaSocioSel:capaEdTecSel;
@@ -1243,13 +1320,86 @@ function abrirPickerMatriz(tipo){
     if(act==='limpar'){ marcados.clear(); renderLista(); return; }
     if(act==='ok'){
       if(isSocio){
-        marcados.forEach(id=>{ if(!capaSocioSel.some(x=>x.id===id)){ const it=matrizSocioPorId(id); if(it) capaSocioSel.push({id:it.id,competencia:it.competencia,nome:it.nome,conceito:it.conceito,objetivo:it.conceito}); } });
+        marcados.forEach(id=>{ if(!capaSocioSel.some(x=>x.id===id)){ const it=matrizSocioPorId(id); if(it) capaSocioSel.push({id:it.id,competencia:it.competencia,nome:it.nome,texto:it.nome,conceito:it.conceito,objetivo:it.conceito}); } });
         capaSocioSel = capaSocioSel.filter(x=>x.id?marcados.has(x.id):true);
       }else{
         marcados.forEach(cod=>{ if(!capaEdTecSel.some(x=>x.codigo===cod)){ const it=matrizEdTechPorCodigo(cod); if(it) capaEdTecSel.push({codigo:it.codigo,dimensao:it.dimensao,texto:it.texto,descritor:it.descritor,objetivo:it.descritor}); } });
         capaEdTecSel = capaEdTecSel.filter(x=>x.codigo?marcados.has(x.codigo):true);
       }
       renderCapaSel(); autoSave(); ov.remove();
+    }
+  });
+  renderLista();
+}
+
+function abrirPickerHabsBNCC(){
+  const habs=(window.SESI_HABILIDADES||[]).filter(h=>h&&h.codigo);
+  if(!habs.length){ alert('Lista de habilidades não carregada.\nAbra o Gerador de Provas a partir do app principal para sincronizar a base SESI/BNCC.'); return; }
+  const ta=document.getElementById('capaRubricasHabs');
+  const codLinha=(l)=>{ l=String(l).trim(); if(!l) return ''; const i=l.indexOf(')'); if(i>0) return l.slice(0,i).trim(); const m=l.match(/^(\S+)\s+[-–—]/); return m?m[1]:l; };
+  const linhasAtuais=(ta&&ta.value?ta.value:'').split('\n').filter(l=>l.trim());
+  const codigosTexto=new Set(linhasAtuais.map(codLinha).map(c=>c.toUpperCase()));
+  const marcados=new Set(habs.filter(h=>codigosTexto.has(String(h.codigo).toUpperCase())).map(h=>String(h.codigo)));
+  const gruposMap={};
+  habs.forEach(h=>{ const g=h.area||h.componente||'Geral'; (gruposMap[g]=gruposMap[g]||[]).push(h); });
+  const grupos=Object.keys(gruposMap).sort((a,b)=>a.localeCompare(b,'pt')).map(g=>({titulo:g,itens:gruposMap[g]}));
+  const antigo=document.getElementById('modalHabPick'); if(antigo) antigo.remove();
+  const ov=document.createElement('div');
+  ov.className='modal-ov'; ov.id='modalHabPick';
+  ov.innerHTML=`<div class="modal-box" style="max-width:700px;">
+    <div class="modal-hd"><h2>Escolher habilidades — Rubricas da capa</h2><button type="button" data-act="fechar">✕ Fechar</button></div>
+    <div class="modal-bd" style="font-family:'IBM Plex Sans',sans-serif;">
+      <input type="text" id="hbBusca" placeholder="Buscar por código, texto ou área…" style="width:100%;font-size:12px;border:1px solid var(--br);border-radius:6px;padding:7px 10px;background:var(--card);color:var(--tx);margin-bottom:10px">
+      <div id="hbLista" style="max-height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-top:12px;align-items:center;">
+        <span id="hbCont" style="font-size:11px;color:var(--mu)"></span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="cad-btn" data-act="limpar" style="background:var(--bg);color:var(--tx);border:1px solid var(--br)">Limpar</button>
+          <button type="button" class="cad-btn" data-act="fechar">Cancelar</button>
+          <button type="button" class="cad-btn" data-act="ok">Adicionar selecionadas</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  const norm = s => (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  function renderLista(){
+    const termo = norm(document.getElementById('hbBusca').value.trim());
+    const partes = termo?termo.split(/\s+/):[];
+    const html = grupos.map(g=>{
+      const itens = g.itens.filter(it=>{
+        if(!partes.length) return true;
+        const alvo = norm(String(it.codigo)+' '+(it.habilidade||'')+' '+g.titulo+' '+(it.competencia||''));
+        return partes.every(p=>alvo.includes(p));
+      });
+      if(!itens.length) return '';
+      return `<div style="border:1px solid var(--br);border-radius:6px;padding:8px;">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin-bottom:6px;">${g.titulo} <span style="font-weight:400">(${g.itens.length})</span></div>
+        ${itens.map(it=>`<label style="display:flex;gap:7px;align-items:flex-start;padding:3px 0;font-size:11.5px;cursor:pointer;">
+          <input type="checkbox" data-cod="${esc(String(it.codigo))}" ${marcados.has(String(it.codigo))?'checked':''} style="margin-top:2px">
+          <span><b>${esc(String(it.codigo))}</b> — ${esc(it.habilidade||'')}</span></label>`).join('')}
+      </div>`;
+    }).join('');
+    document.getElementById('hbLista').innerHTML = html || '<div style="font-size:12px;color:var(--mu);padding:10px;">Nada encontrado.</div>';
+    document.getElementById('hbLista').querySelectorAll('input[type=checkbox]').forEach(cb=>{
+      cb.addEventListener('change',()=>{ cb.checked?marcados.add(cb.dataset.cod):marcados.delete(cb.dataset.cod); contar(); });
+    });
+    contar();
+  }
+  function contar(){ const c=document.getElementById('hbCont'); if(c) c.textContent=marcados.size+' selecionada(s)'; }
+  ov.querySelector('#hbBusca').addEventListener('input', renderLista);
+  ov.addEventListener('click', e=>{
+    const act=e.target&&e.target.dataset?e.target.dataset.act:null;
+    if(e.target===ov||act==='fechar'){ ov.remove(); return; }
+    if(act==='limpar'){ marcados.clear(); renderLista(); return; }
+    if(act==='ok'){
+      const porCod={}; habs.forEach(h=>{ porCod[String(h.codigo).toUpperCase()]=h; });
+      const mantidas=linhasAtuais.filter(l=>{ const c=codLinha(l).toUpperCase(); const item=porCod[c]; return item?marcados.has(String(item.codigo)):true; });
+      const jaTem=new Set(mantidas.map(codLinha).map(c=>c.toUpperCase()));
+      const novas=habs.filter(h=>marcados.has(String(h.codigo))&&!jaTem.has(String(h.codigo).toUpperCase()))
+        .map(h=>String(h.codigo)+') '+(h.habilidade||''));
+      if(ta){ ta.value=mantidas.concat(novas).join('\n'); autoSave(); }
+      ov.remove();
     }
   });
   renderLista();
@@ -1378,7 +1528,7 @@ function closePreview(){ document.getElementById('modalPreview').classList.add('
 // BUILD HTML — recebe _questoes e _versaoLabel como parâmetros
 // Usado tanto para preview/export normal quanto para versões embaralhadas
 // ══════════════════════════════════════════════════════════════
-function buildHTML(_questoes, _versaoLabel){
+function buildHTML(_questoes, _versaoLabel, _estudante){
   const escola=document.getElementById('nomeEscola').value,cidade=document.getElementById('cidadeEscola').value;
   const titulo=document.getElementById('tituloAval').value,prof=document.getElementById('selProf').value;
   const disc=document.getElementById('selDisc').value,serie=document.getElementById('selSerie').value;
@@ -1386,7 +1536,7 @@ function buildHTML(_questoes, _versaoLabel){
   const instrucoes=document.getElementById('instrucoes').value;
   const dataStr=document.getElementById('calBtn').textContent.trim();
   const capaArea=document.getElementById('capaArea')?.value||'';
-  const capaEstudante=document.getElementById('capaEstudante')?.value||'';
+  const capaEstudante=_estudante||document.getElementById('capaEstudante')?.value||'';
   const capaTurmas=document.getElementById('capaTurmas')?.value||'';
   const capaOrientacoes=document.getElementById('capaOrientacoes')?.value||'';
   const capaRubricasHabs=document.getElementById('capaRubricasHabs')?.value||'';
@@ -1976,10 +2126,9 @@ function shuffleArray(arr){
 // Retorna deep clone com questões e/ou alternativas na nova ordem,
 // garantindo que q.alternativas[i].correta aponta para a letra certa
 // após o embaralhamento.
-function buildShuffledQuestoes(){
-  const doShuffleQ = document.getElementById('shuffleQuestoes').checked;
-  const doShuffleA = document.getElementById('shuffleAlternativas').checked;
-  const letras = tipoProva === 'em' ? [...LEM] : [...LEF];
+function buildShuffledQuestoes(opts){
+  const doShuffleQ = (opts&&opts.q!==undefined)?!!opts.q:document.getElementById('shuffleQuestoes').checked;
+  const doShuffleA = (opts&&opts.a!==undefined)?!!opts.a:document.getElementById('shuffleAlternativas').checked;
 
   // Deep clone
   let qs = JSON.parse(JSON.stringify(questoes));
@@ -1993,10 +2142,11 @@ function buildShuffledQuestoes(){
       if(q.tipo !== 'multipla') return q;
       // Embaralha apenas os conteúdos (texto + flag correta), mantém letras A/B/C/D na ordem
       const conteudos = shuffleArray(q.alternativas.map(a => ({texto: a.texto, correta: a.correta})));
-      q.alternativas = letras.map((l, i) => ({
-        letra: l,
-        texto: conteudos[i].texto,
-        correta: conteudos[i].correta  // a letra que recebeu o conteúdo correto vira o novo gabarito
+      const letrasQ = q.alternativas.map(a => a.letra);
+      q.alternativas = conteudos.map((c, i) => ({
+        letra: letrasQ[i],
+        texto: c.texto,
+        correta: c.correta  // a letra que recebeu o conteúdo correto vira o novo gabarito
       }));
       return q;
     });
@@ -2051,7 +2201,7 @@ function buildHTMLCompleto(qs, versaoLabel){
     </body></html>`;
 }
 
-function buildGabaritoRodape(qs, versaoLabel){
+function buildGabaritoRodape(qs, versaoLabel, rotulo){
   const letras = tipoProva === 'em' ? [...LEM] : [...LEF];
   let rows = '';
   qs.forEach((q, i) => {
@@ -2064,7 +2214,7 @@ function buildGabaritoRodape(qs, versaoLabel){
     rows += `<tr><td>${i+1}</td><td>${resposta}</td></tr>`;
   });
   return `<div class="gab-rodape no-print">
-    <h3>🗝 Gabarito — Versão ${versaoLabel} (uso exclusivo do professor)</h3>
+    <h3>🗝 Gabarito — ${rotulo||('Versão '+versaoLabel)} (uso exclusivo do professor)</h3>
     <table class="gab-table"><tr><th>Questão</th><th>Resposta</th></tr>${rows}</table>
   </div>`;
 }
@@ -2141,6 +2291,7 @@ function salvarAvaliacao(){
     tipoProva,
     selectedDate: fmtDataISO(selectedDate) || null,
     professors,
+    alunos: [...alunosTurma],
     disciplinas,
     qId,
     questoes,
@@ -2166,6 +2317,7 @@ function carregarAvaliacao(inp){
       disciplinas = st.disciplinas||[];
       renderProfList(); renderProfSelect();
       renderDiscList(); renderDiscSelect();
+      if(Array.isArray(st.alunos)){ alunosTurma=st.alunos.filter(n=>typeof n==='string'&&n.trim()); saveAlunos(); renderAlunoList(); }
       document.getElementById('nomeEscola').value  = st.escola||'';
       document.getElementById('cidadeEscola').value= st.cidade||'';
       document.getElementById('tituloAval').value  = st.titulo||'';
