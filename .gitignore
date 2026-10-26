@@ -3,6 +3,8 @@
 *.docx.pdf
 *.pdf
 *.zip
+*.xlsx
+indexbom.html
 
 # Pasta de livros
 livros sesi/
