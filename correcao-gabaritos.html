@@ -188,9 +188,14 @@ main.content{width:100%;max-width:880px;margin:0 auto;padding:24px 20px 120px;}
 
     <div class="upload-zone" id="upload-zone">
       <input type="file" id="file-input" multiple accept="image/*,.pdf"/>
-      <div class="upload-zone__icon">📄</div>
-      <div class="upload-zone__text">Arraste arquivos aqui ou clique para selecionar</div>
-      <div class="upload-zone__hint">JPG, PNG, WEBP ou PDF — cada página será processada individualmente</div>
+      <input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none;"/>
+      <div class="upload-zone__icon">📸</div>
+      <div class="upload-zone__text">Arraste fotos ou PDFs das folhas aqui ou clique para selecionar</div>
+      <div class="upload-zone__hint">JPG, PNG, WEBP ou PDF — de fotos tiradas pelo celular ou arquivos escaneados</div>
+      <div style="margin-top:12px;display:flex;gap:10px;justify-content:center;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="event.stopPropagation();document.getElementById('file-input').click();">📁 Escolher Arquivos / Fotos</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="event.stopPropagation();document.getElementById('camera-input').click();" style="background:#059669;border-color:#059669;">📷 Tirar Foto com a Câmera</button>
+      </div>
     </div>
 
     <div class="file-list" id="file-list"></div>
@@ -536,6 +541,7 @@ document.getElementById('btn-new-process').addEventListener('click', () => {
 // ============================================================================
 const uploadZone = document.getElementById('upload-zone');
 const fileInput = document.getElementById('file-input');
+const cameraInput = document.getElementById('camera-input');
 
 uploadZone.addEventListener('click', () => fileInput.click());
 uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
@@ -546,6 +552,9 @@ uploadZone.addEventListener('drop', (e) => {
   addFiles(e.dataTransfer.files);
 });
 fileInput.addEventListener('change', (e) => addFiles(e.target.files));
+if (cameraInput) {
+  cameraInput.addEventListener('change', (e) => addFiles(e.target.files));
+}
 
 function addFiles(fileList) {
   for (const f of fileList) {

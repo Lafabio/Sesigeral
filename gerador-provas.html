@@ -272,6 +272,8 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tx)
     <button class="tbtn" onclick="openPreview()">👁 Pré-visualizar</button>
     <button class="tbtn" id="btnIA" onclick="openModalIA()" style="background:linear-gradient(135deg,rgba(139,92,246,.9),rgba(59,130,246,.9));border-color:rgba(139,92,246,.5);">🤖 Gerar com IA</button>
     <button class="tbtn" id="btnShuffle" onclick="openShuffleModal()" title="Gerar versões embaralhadas para evitar cola">🔀 Embaralhar Prova</button>
+    <button class="tbtn" onclick="abrirModalFolhaGabarito()" title="Gerar Folha de Respostas OMR para correção por foto no celular" style="background:linear-gradient(135deg,#0284c7,#0369a1);border-color:#38bdf8;font-weight:700;">📸 Folha de Gabarito (Foto)</button>
+    <button class="tbtn" onclick="window.open('correcao-gabaritos.html','correcaoGabaritos')" title="Corretor de Gabaritos por Foto (Celular / Webcam)" style="background:linear-gradient(135deg,#059669,#047857);border-color:#34d399;">📷 Corretor OMR</button>
     <button class="tbtn" onclick="salvarAvaliacao()" title="Salvar avaliação em arquivo .gprova para editar depois">💾 Salvar</button>
     <button class="tbtn" onclick="document.getElementById('inputCarregar').click()" title="Carregar avaliação salva">📂 Carregar<input type="file" id="inputCarregar" accept=".gprova" style="display:none" onchange="carregarAvaliacao(this)"></button>
     <button class="tbtn" onclick="window.open('gerenciador-sala.html','salaAula')" title="Abrir Gerenciador de Sala de Aula e Turmas" style="background:linear-gradient(135deg,rgba(59,130,246,.9),rgba(99,102,241,.9));border-color:rgba(59,130,246,.5);">👥 Turmas</button>
@@ -605,10 +607,11 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tx)
       <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:7px;padding:10px 13px;font-size:11.5px;color:#1e40af;margin-bottom:16px;">
         ℹ️ <strong>HTML:</strong> Cada versão abre em nova aba para impressão. <strong>DOCX:</strong> Baixa um arquivo .docx por versão com gabarito incluso.
       </div>
-      <div style="display:flex;gap:8px;">
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
         <button onclick="gerarVersoesEmbaralhadas()" style="flex:1;background:var(--ac);color:#fff;border:none;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:700;padding:11px;border-radius:7px;cursor:pointer;">🔀 Gerar Versões (HTML)</button>
         <button onclick="gerarVersoesDocx()" style="flex:1;background:#166534;color:#fff;border:none;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:700;padding:11px;border-radius:7px;cursor:pointer;" id="btnShuffleDocx">📝 Exportar Versões DOCX</button>
       </div>
+      <button onclick="gerarFolhasRespostasVersoes()" style="width:100%;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;border:none;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:700;padding:10px;border-radius:7px;cursor:pointer;">📸 Gerar Folhas de Resposta OMR das Versões (para Foto)</button>
     </div>
   </div>
 </div>
@@ -617,6 +620,61 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tx)
   <div class="modal-box">
     <div class="modal-hd"><h2>Pré-visualização da Prova</h2><button onclick="closePreview()">✕ Fechar</button></div>
     <div class="modal-bd" id="modalBd" style="background:#fff;color:#111;"></div>
+  </div>
+</div>
+
+<!-- MODAL FOLHA DE GABARITO / RESPOSTAS OMR -->
+<div class="modal-ov hidden" id="modalFolhaGabarito">
+  <div class="modal-box" style="max-width:560px;">
+    <div class="modal-hd">
+      <h2>📸 Gerar Folha de Respostas OMR (Correção por Foto)</h2>
+      <button onclick="fecharModalFolhaGabarito()">✕ Fechar</button>
+    </div>
+    <div class="modal-bd" style="font-family:'IBM Plex Sans',sans-serif;display:flex;flex-direction:column;gap:14px;">
+      <p style="font-size:12px;color:var(--mu);line-height:1.5;">
+        Gera a <strong>Folha de Respostas oficial com bolhas e marcadores de canto de alta precisão (OMR)</strong> para escaneamento ou foto direta pelo celular / câmera. A folha é dimensionada proporcionalmente à quantidade de questões e tipo de prova (A–D ou A–E).
+      </p>
+
+      <div style="background:var(--bg);border:1px solid var(--br);border-radius:8px;padding:12px;">
+        <label style="font-size:11px;font-weight:700;color:var(--mu);display:block;margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em;">Modo de Geração</label>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="radio" name="omrModo" id="omrModoNominal" value="nominal" checked style="accent-color:var(--ac);width:16px;height:16px;">
+            <span><strong>Folhas Nominais (1 por aluno da turma)</strong> <span style="font-size:11px;color:var(--mu);" id="omrQtdAlunosInfo"></span></span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="radio" name="omrModo" id="omrModoAvulso" value="avulso" style="accent-color:var(--ac);width:16px;height:16px;">
+            <span><strong>Folha Padrão Avulsa</strong> (para preenchimento manual do nome)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="radio" name="omrModo" id="omrModoVersoes" value="versoes" style="accent-color:var(--ac);width:16px;height:16px;">
+            <span><strong>Folhas por Versão de Prova (A, B, C...)</strong></span>
+          </label>
+        </div>
+      </div>
+
+      <div style="background:var(--bg);border:1px solid var(--br);border-radius:8px;padding:12px;">
+        <label style="font-size:11px;font-weight:700;color:var(--mu);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.08em;">Disposição na Página A4</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <label class="nee-chip" style="justify-content:center;">
+            <input type="radio" name="omrLayout" value="auto" checked> 📐 Automática (Otimizada)
+          </label>
+          <label class="nee-chip" style="justify-content:center;">
+            <input type="radio" name="omrLayout" value="compacta2"> ✂️ 2 folhas por folha A4
+          </label>
+        </div>
+      </div>
+
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:7px;padding:10px 12px;font-size:12px;color:#166534;line-height:1.5;">
+        ✓ <strong>Compatível com Leitor de Celular:</strong> Possui marcadores de enquadramento nos 4 cantos e bolhas de alto contraste em preto sólido (#000) e cinza de apoio, garantindo leitura instantânea pelo módulo de <strong>📷 Correção OMR</strong>.
+      </div>
+
+      <div style="display:flex;gap:8px;">
+        <button onclick="executarGeracaoFolhaGabarito()" style="flex:1;background:var(--ac);color:#fff;border:none;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:700;padding:12px;border-radius:7px;cursor:pointer;">
+          🖨️ Gerar / Imprimir Folhas OMR
+        </button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1257,6 +1315,543 @@ ${vias}
     window.open(url,'_blank');
     setTimeout(()=>URL.revokeObjectURL(url),120000);
   }catch(err){ alert('Erro ao gerar provas nominais:\n'+err.message); }
+}
+
+// ══════════════════════════════════════════════════════════════
+// FOLHA DE RESPOSTAS OMR (CORREÇÃO POR FOTO NO CELULAR)
+// ══════════════════════════════════════════════════════════════
+function abrirModalFolhaGabarito(){
+  const infoEl = document.getElementById('omrQtdAlunosInfo');
+  if(infoEl) {
+    infoEl.textContent = alunosTurma.length ? `(${alunosTurma.length} alunos cadastrados)` : '(Nenhum aluno cadastrado na barra lateral)';
+  }
+  document.getElementById('modalFolhaGabarito').classList.remove('hidden');
+}
+
+function fecharModalFolhaGabarito(){
+  document.getElementById('modalFolhaGabarito').classList.add('hidden');
+}
+
+function executarGeracaoFolhaGabarito(){
+  if(!questoes.length){
+    alert('Adicione ao menos uma questão à prova antes de gerar as folhas de resposta.');
+    return;
+  }
+  const modo = document.querySelector('input[name="omrModo"]:checked')?.value || 'nominal';
+  const layout = document.querySelector('input[name="omrLayout"]:checked')?.value || 'auto';
+
+  fecharModalFolhaGabarito();
+
+  if(modo === 'nominal' && !alunosTurma.length){
+    alert('Nenhum aluno cadastrado para gerar folhas nominais. Selecionando modo avulso.');
+    gerarFolhasRespostasImpressao([{ nome: '', versao: 'A' }], layout);
+    return;
+  }
+
+  if(modo === 'nominal'){
+    const itens = alunosTurma.map((nome, idx) => ({
+      nome,
+      numero: idx + 1,
+      versao: 'A'
+    }));
+    gerarFolhasRespostasImpressao(itens, layout);
+  } else if(modo === 'versoes'){
+    const VERSOES = ['A','B','C','D'].slice(0, numVersoes || 2);
+    const itens = VERSOES.map(v => ({
+      nome: '',
+      versao: v
+    }));
+    gerarFolhasRespostasImpressao(itens, layout);
+  } else {
+    // Avulso padrão
+    gerarFolhasRespostasImpressao([{ nome: '', versao: 'A' }], layout);
+  }
+}
+
+function gerarFolhasRespostasVersoes(){
+  closeShuffleModal();
+  const VERSOES = ['A','B','C','D'].slice(0, numVersoes || 2);
+  const itens = VERSOES.map(v => ({
+    nome: '',
+    versao: v
+  }));
+  gerarFolhasRespostasImpressao(itens, 'auto');
+}
+
+function gerarFolhasRespostasImpressao(itens, layoutPref){
+  try {
+    extrairESalvarGabarito();
+  } catch(e){}
+
+  const escola = document.getElementById('nomeEscola')?.value || 'SESI Escola';
+  const cidade = document.getElementById('cidadeEscola')?.value || '';
+  const titulo = document.getElementById('tituloAval')?.value || 'AVALIAÇÃO';
+  const disciplina = document.getElementById('selDisc')?.value || '';
+  const prof = document.getElementById('selProf')?.value || '';
+  const turma = document.getElementById('selTurma')?.value || '';
+  const dataStr = document.getElementById('calBtn')?.textContent.trim();
+  const dataFmt = (dataStr && dataStr !== 'Selecionar data…') ? dataStr : '___/___/____';
+
+  const totalQ = questoes.length;
+  const letras = tipoProva === 'em' ? [...LEM] : [...LEF];
+
+  // Determinar layout proporcional
+  // Se for <= 20 questões e o usuário escolheu 2 folhas por folha A4 (ou auto com poucas questões)
+  let compacta2PorPagina = (layoutPref === 'compacta2') || (layoutPref === 'auto' && totalQ <= 20);
+
+  // Divide em colunas proporcionais de questões
+  // <= 15 questões: 1 coluna
+  // 16 a 30 questões: 2 colunas
+  // > 30 questões: 3 colunas
+  const numColunasQuestoes = totalQ <= 15 ? 1 : (totalQ <= 30 ? 2 : 3);
+  const qPorColuna = Math.ceil(totalQ / numColunasQuestoes);
+
+  function renderBlocoQuestoes(offsetInicio, qtd){
+    let html = '<div class="omr-col-questoes">';
+    for(let i = 0; i < qtd; i++){
+      const qNum = offsetInicio + i;
+      if(qNum > totalQ) break;
+      const qObj = questoes[qNum - 1];
+      const tipo = qObj ? qObj.tipo : 'multipla';
+
+      html += `<div class="omr-linha-q">`;
+      html += `<span class="omr-num-q">${String(qNum).padStart(2, '0')}</span>`;
+
+      if(tipo === 'discursiva'){
+        html += `<span class="omr-aviso-disc">[ Questão Discursiva ]</span>`;
+      } else if(tipo === 'somatoria'){
+        html += `<div class="omr-bolhas-soma">`;
+        [1, 2, 4, 8, 16, 32, 64].forEach(val => {
+          html += `<div class="omr-item-soma"><span class="omr-rot-soma">${String(val).padStart(2,'0')}</span><span class="omr-bubble"></span></div>`;
+        });
+        html += `</div>`;
+      } else {
+        html += `<div class="omr-bolhas-letras">`;
+        letras.forEach(l => {
+          html += `<div class="omr-item-letra"><span class="omr-rot-letra">${l}</span><span class="omr-bubble"></span></div>`;
+        });
+        html += `</div>`;
+      }
+
+      html += `</div>`;
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function renderCardOMR(item){
+    let colunasHtml = '';
+    for(let c = 0; c < numColunasQuestoes; c++){
+      const inicio = c * qPorColuna + 1;
+      const fim = Math.min(inicio + qPorColuna - 1, totalQ);
+      if(inicio <= totalQ){
+        colunasHtml += renderBlocoQuestoes(inicio, fim - inicio + 1);
+      }
+    }
+
+    return `
+    <div class="omr-card ${compacta2PorPagina ? 'omr-card-compacta' : ''}">
+      <!-- Marcadores OMR nos 4 cantos para alinhamento por câmera/celular -->
+      <div class="omr-marker omr-marker-tl"></div>
+      <div class="omr-marker omr-marker-tr"></div>
+      <div class="omr-marker omr-marker-bl"></div>
+      <div class="omr-marker omr-marker-br"></div>
+
+      <!-- Barra de Calibração Topo -->
+      <div class="omr-calib-top">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <!-- Cabeçalho da Folha -->
+      <div class="omr-header">
+        <div class="omr-header-left">
+          <div class="omr-logo-title">${logoB64 ? `<img src="${logoB64}" style="max-height:36px;object-fit:contain;">` : '<strong>SESI</strong> Escola de Referência'}</div>
+          <div class="omr-sub">${esc(escola)} ${cidade ? '— ' + esc(cidade) : ''}</div>
+          <div class="omr-prova-nome">${esc(titulo)}</div>
+        </div>
+        <div class="omr-header-right">
+          <div class="omr-badge-versao">VERSÃO <strong>${item.versao || 'A'}</strong></div>
+          <div class="omr-badge-tipo">${tipoProva === 'em' ? 'EM (A–E)' : 'EF (A–D)'} · ${totalQ} Questões</div>
+        </div>
+      </div>
+
+      <!-- Dados do Estudante / Turma -->
+      <div class="omr-dados-estudante">
+        <div class="omr-linha-dado">
+          <span class="omr-lbl">Estudante:</span>
+          <span class="omr-val ${item.nome ? 'omr-val-preenchido' : 'omr-val-linha'}">${esc(item.nome) || ''}</span>
+          ${item.numero ? `<span class="omr-num-chamada">Nº ${item.numero}</span>` : ''}
+        </div>
+        <div class="omr-linha-dado omr-grid-dados">
+          <div><span class="omr-lbl">Turma:</span> <span>${esc(turma) || '________'}</span></div>
+          <div><span class="omr-lbl">Disciplina:</span> <span>${esc(disciplina) || '________________'}</span></div>
+          <div><span class="omr-lbl">Prof(a):</span> <span>${esc(prof) || '________________'}</span></div>
+          <div><span class="omr-lbl">Data:</span> <span>${dataFmt}</span></div>
+        </div>
+      </div>
+
+      <!-- Instruções de Preenchimento -->
+      <div class="omr-instrucoes">
+        <strong>INSTRUÇÕES:</strong> Pinte totalmente a bolha com caneta preta ou azul escura. Não rasure. Exemplo: 
+        <span class="omr-ex-bubble omr-ex-correto">● Correto</span>
+        <span class="omr-ex-bubble omr-ex-errado">✕ Errado</span>
+        <span class="omr-ex-bubble omr-ex-errado">✓ Errado</span>
+      </div>
+
+      <!-- Grid de Questões e Bolhas -->
+      <div class="omr-grid-questoes">
+        ${colunasHtml}
+      </div>
+
+      <!-- Rodapé OMR -->
+      <div class="omr-footer">
+        <span>SESI OMR Scan System · Sistema Oficial de Correção por Foto</span>
+        <span class="omr-footer-code">[OMR-${totalQ}Q-${letras.length}L-V${item.versao || 'A'}]</span>
+      </div>
+    </div>
+    `;
+  }
+
+  // Agrupamento de páginas
+  let paginasHtml = '';
+  if(compacta2PorPagina){
+    for(let i = 0; i < itens.length; i += 2){
+      const card1 = renderCardOMR(itens[i]);
+      const card2 = (i + 1 < itens.length) ? renderCardOMR(itens[i + 1]) : '';
+      paginasHtml += `
+      <div class="omr-pagina-dupla">
+        ${card1}
+        ${card2 ? '<div class="omr-linha-corte">✂ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - ✂</div>' + card2 : ''}
+      </div>`;
+    }
+  } else {
+    paginasHtml = itens.map(item => `
+      <div class="omr-pagina-individual">
+        ${renderCardOMR(item)}
+      </div>
+    `).join('');
+  }
+
+  const html = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Folhas de Gabarito OMR — ${esc(titulo)}</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: #fff;
+  color: #000;
+  -webkit-font-smoothing: antialiased;
+}
+@media print {
+  .no-print { display: none !important; }
+  body { padding: 0; margin: 0; }
+  @page { margin: 8mm; size: A4 portrait; }
+  .omr-pagina-dupla, .omr-pagina-individual {
+    break-before: page !important;
+    page-break-before: always !important;
+    break-inside: avoid !important;
+  }
+}
+.barra {
+  background: #0f172a;
+  color: #fff;
+  padding: 10px 18px;
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 999;
+}
+.barra button {
+  background: #38bdf8;
+  color: #042f2e;
+  border: 0;
+  border-radius: 5px;
+  padding: 7px 18px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 13px;
+}
+.omr-pagina-dupla {
+  padding: 8mm;
+  min-height: 280mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  page-break-after: always;
+  break-after: page;
+}
+.omr-pagina-individual {
+  padding: 10mm;
+  min-height: 280mm;
+  page-break-after: always;
+  break-after: page;
+}
+.omr-linha-corte {
+  text-align: center;
+  font-size: 10px;
+  color: #64748b;
+  letter-spacing: 2px;
+  padding: 6px 0;
+}
+.omr-card {
+  position: relative;
+  background: #ffffff;
+  border: 2px solid #000000;
+  padding: 18px 24px;
+  width: 100%;
+}
+.omr-card-compacta {
+  padding: 12px 18px;
+  border: 1.5px solid #000;
+}
+/* Marcadores de canto de alto contraste para calibração por câmera */
+.omr-marker {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #000000;
+}
+.omr-marker-tl { top: 4px; left: 4px; }
+.omr-marker-tr { top: 4px; right: 4px; }
+.omr-marker-bl { bottom: 4px; left: 4px; }
+.omr-marker-br { bottom: 4px; right: 4px; }
+
+.omr-calib-top {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.omr-calib-top span {
+  display: inline-block;
+  width: 16px;
+  height: 4px;
+  background: #000;
+}
+.omr-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1.5px solid #000;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+}
+.omr-logo-title {
+  font-size: 14pt;
+  font-weight: 700;
+  color: #000;
+}
+.omr-sub {
+  font-size: 8.5pt;
+  color: #333;
+}
+.omr-prova-nome {
+  font-size: 11pt;
+  font-weight: 700;
+  color: #000;
+  margin-top: 2px;
+}
+.omr-header-right {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.omr-badge-versao {
+  background: #000;
+  color: #fff;
+  padding: 4px 10px;
+  font-size: 11pt;
+  font-weight: 700;
+  border-radius: 4px;
+  display: inline-block;
+}
+.omr-badge-tipo {
+  font-size: 8pt;
+  color: #333;
+  font-weight: 600;
+}
+.omr-dados-estudante {
+  border: 1px solid #000;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  background: #fdfdfd;
+}
+.omr-linha-dado {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.omr-lbl {
+  font-size: 8.5pt;
+  font-weight: 700;
+  color: #000;
+}
+.omr-val {
+  flex: 1;
+  font-size: 9.5pt;
+  color: #000;
+}
+.omr-val-linha {
+  border-bottom: 1px dotted #000;
+  height: 14px;
+}
+.omr-val-preenchido {
+  font-weight: 700;
+  border-bottom: 1px solid #000;
+}
+.omr-num-chamada {
+  font-size: 9pt;
+  font-weight: 700;
+  background: #e2e8f0;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+.omr-grid-dados {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1.5fr 1fr;
+  font-size: 8pt;
+  border-top: 1px dashed #ccc;
+  padding-top: 4px;
+  margin-bottom: 0;
+}
+.omr-instrucoes {
+  font-size: 7.5pt;
+  color: #222;
+  border: 1px solid #999;
+  background: #f8fafc;
+  padding: 4px 8px;
+  border-radius: 3px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.omr-ex-bubble {
+  font-size: 7.5pt;
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+.omr-ex-correto { background: #dcfce7; color: #166534; font-weight: bold; }
+.omr-ex-errado { background: #fee2e2; color: #991b1b; }
+.omr-grid-questoes {
+  display: flex;
+  justify-content: space-around;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+.omr-col-questoes {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.omr-linha-q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 6px;
+  border-bottom: 1px solid #e2e8f0;
+  height: 24px;
+}
+.omr-linha-q:nth-child(even) {
+  background: #f8fafc;
+}
+.omr-num-q {
+  font-size: 8.5pt;
+  font-weight: 700;
+  color: #000;
+  min-width: 20px;
+}
+.omr-bolhas-letras {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.omr-item-letra {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.omr-rot-letra {
+  font-size: 7pt;
+  font-weight: 700;
+  color: #333;
+}
+.omr-bubble {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid #000;
+  border-radius: 50%;
+  background: #fff;
+  display: inline-block;
+}
+.omr-bolhas-soma {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.omr-item-soma {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.omr-rot-soma {
+  font-size: 6.5pt;
+  font-weight: 700;
+  color: #333;
+}
+.omr-aviso-disc {
+  font-size: 7.5pt;
+  color: #64748b;
+  font-style: italic;
+}
+.omr-footer {
+  border-top: 1px solid #000;
+  padding-top: 4px;
+  margin-top: 4px;
+  font-size: 7pt;
+  color: #475569;
+  display: flex;
+  justify-content: space-between;
+}
+.omr-footer-code {
+  font-family: monospace;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+<div class="barra no-print">
+  <div>
+    <strong>📸 Folhas de Resposta OMR — ${itens.length} via(s)</strong>
+    <span style="font-size:11px;opacity:0.8;margin-left:8px;">Proporcional a ${totalQ} questões · Tipo ${tipoProva === 'em' ? 'Médio (A–E)' : 'Fundamental (A–D)'}</span>
+  </div>
+  <div style="display:flex;gap:10px;">
+    <button onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>
+  </div>
+</div>
+
+${paginasHtml}
+
+<script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script>
+</body>
+</html>`;
+
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank');
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
 }
 
 // ── Matrizes na capa (Socioemocional + Educação Tecnológica) ──
