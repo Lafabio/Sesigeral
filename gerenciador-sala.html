@@ -1066,6 +1066,11 @@ let stateDB = {
 };
 
 // Carregar banco de dados
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
 function carregarDB() {
   try {
     const raw = localStorage.getItem(DB_STORAGE_KEY);
@@ -1076,7 +1081,25 @@ function carregarDB() {
     console.warn('Erro ao carregar DB:', e);
   }
 
-  // Se banco vazio, inicia com turma demonstrativa baseada nas matrizes do 3º ano
+  // Importa alunos do Gerador de Provas (gp_alunos) se houver
+  let alunosImportados = [];
+  try {
+    const rawGp = localStorage.getItem('gp_alunos');
+    if (rawGp) {
+      const arr = JSON.parse(rawGp);
+      if (Array.isArray(arr) && arr.length) {
+        alunosImportados = arr.map((nome, i) => ({
+          id: 'al-gp-' + (i + 1),
+          numero: i + 1,
+          nome: String(nome).trim(),
+          matricula: '2026' + String(i + 1).padStart(2, '0'),
+          status: 'ativo'
+        })).filter(a => !!a.nome);
+      }
+    }
+  } catch(e) {}
+
+  // Se banco vazio ou turma sem alunos, garante turma padrão com alunos
   if (!stateDB.turmas || !stateDB.turmas.length) {
     stateDB.turmas = [
       {
@@ -1086,7 +1109,7 @@ function carregarDB() {
         turno: "Matutino",
         disciplina: "Introdução às Engenharias",
         anoLetivo: 2026,
-        alunos: [
+        alunos: alunosImportados.length ? alunosImportados : [
           { id: "al-1", numero: 1, nome: "Ana Clara Martins", matricula: "202601", status: "ativo" },
           { id: "al-2", numero: 2, nome: "Bruno Henrique Souza", matricula: "202602", status: "ativo" },
           { id: "al-3", numero: 3, nome: "Camila Duarte Silveira", matricula: "202603", status: "ativo" },
@@ -1172,11 +1195,32 @@ function carregarDB() {
   if (!stateDB.turmaAtivaId && stateDB.turmas.length) {
     stateDB.turmaAtivaId = stateDB.turmas[0].id;
   }
+
+  // Se a turma ativa atual estiver com lista de alunos vazia, mas houver gp_alunos ou lista padrão, popula automaticamente
+  const tAtiva = getTurmaAtiva();
+  if (tAtiva && (!tAtiva.alunos || !tAtiva.alunos.length)) {
+    if (alunosImportados.length) {
+      tAtiva.alunos = alunosImportados;
+    } else {
+      tAtiva.alunos = [
+        { id: "al-1", numero: 1, nome: "Ana Clara Martins", matricula: "202601", status: "ativo" },
+        { id: "al-2", numero: 2, nome: "Bruno Henrique Souza", matricula: "202602", status: "ativo" },
+        { id: "al-3", numero: 3, nome: "Camila Duarte Silveira", matricula: "202603", status: "ativo" },
+        { id: "al-4", numero: 4, nome: "Diego Ramos da Silva", matricula: "202604", status: "ativo" },
+        { id: "al-5", numero: 5, nome: "Eduarda Lima Pereira", matricula: "202605", status: "ativo" },
+        { id: "al-6", numero: 6, nome: "Felipe Augusto Medeiros", matricula: "202606", status: "ativo" },
+        { id: "al-7", numero: 7, nome: "Gabriela Rocha Nunes", matricula: "202607", status: "ativo" },
+        { id: "al-8", numero: 8, nome: "Lucas Zanoni Costa", matricula: "202608", status: "ativo" }
+      ];
+    }
+    salvarDB();
+  }
 }
 
 function salvarDB() {
   try {
     localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(stateDB));
+    renderSelectTurmas();
   } catch (e) {
     console.error('Erro ao salvar DB:', e);
   }
