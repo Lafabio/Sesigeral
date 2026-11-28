@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -402,12 +402,93 @@ body {
   padding: 18px;
   margin-top: 14px;
 }
-.criterio-card {
+/* Rubrica idêntica ao Plano de Aula SESI */
+.disseccao__partes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+@media (max-width: 860px) {
+  .disseccao__partes { grid-template-columns: 1fr; }
+}
+.parte-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 14px;
-  margin-bottom: 14px;
+  cursor: pointer;
+  transition: all .2s ease;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 120px;
+}
+.parte-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-2px);
+}
+.parte-card__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: .75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.parte-card__texto {
+  font-size: .88rem;
+  color: var(--ink);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+/* Validação Visual de Seleção (Mudança de Cor e Realce) */
+.parte-card.opt-A { border-top: 4px solid var(--success); }
+.parte-card.opt-A.is-selected {
+  border-color: var(--success) !important;
+  background: var(--success-soft) !important;
+  box-shadow: 0 0 0 2px var(--success-border), 0 4px 12px rgba(46,125,50,.18);
+}
+.parte-card.opt-A.is-selected .parte-card__label {
+  background: var(--success) !important;
+  color: #fff !important;
+}
+
+.parte-card.opt-B { border-top: 4px solid var(--warning); }
+.parte-card.opt-B.is-selected {
+  border-color: var(--warning) !important;
+  background: var(--warning-soft) !important;
+  box-shadow: 0 0 0 2px var(--warning-border), 0 4px 12px rgba(230,129,0,.18);
+}
+.parte-card.opt-B.is-selected .parte-card__label {
+  background: var(--warning) !important;
+  color: #fff !important;
+}
+
+.parte-card.opt-C { border-top: 4px solid var(--danger); }
+.parte-card.opt-C.is-selected {
+  border-color: var(--danger) !important;
+  background: var(--danger-soft) !important;
+  box-shadow: 0 0 0 2px var(--danger-border), 0 4px 12px rgba(211,47,47,.18);
+}
+.parte-card.opt-C.is-selected .parte-card__label {
+  background: var(--danger) !important;
+  color: #fff !important;
+}
+
+.criterio-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  margin-bottom: 18px;
 }
 .criterio-card__header {
   display: flex;
@@ -1206,10 +1287,11 @@ function renderGradeTrimestral() {
   avals.forEach(a => {
     const isRubrica = a.tipo === 'rubrica';
     thHtml += `
-      <th style="min-width:130px;text-align:center;">
+      <th style="min-width:140px;text-align:center;">
         <div style="font-size:12px;font-weight:700;color:var(--ink);">${escapeHtml(a.titulo)}</div>
+        ${a.habilidade ? `<div style="margin-top:3px;"><span class="badge-codigo" style="font-size:9.5px;padding:1px 6px;">${escapeHtml(a.habilidade)}</span></div>` : ''}
         <div style="font-size:10px;color:var(--ink-muted);font-weight:400;margin-top:2px;">
-          ${isRubrica ? '🎯 Rúbrica' : '📝 ' + a.tipo} · Peso ${a.peso || 1}
+          ${isRubrica ? '🎯 Rúbrica SESI' : '📝 ' + a.tipo} · Peso ${a.peso || 1}
         </div>
       </th>
     `;
@@ -1418,52 +1500,104 @@ function renderCriteriosAlunoAtual(aval, aluno) {
   // Preencher campo de feedback
   document.getElementById('textoFeedbackAluno').value = notasAluno.feedback || '';
 
-  // Renderizar cada critério com os 3 níveis A, B, C clicáveis
-  let html = `<div style="margin-bottom:12px;font-size:12.5px;color:var(--ink-muted);">Avaliando: <strong style="color:var(--ink);">${aluno.nome}</strong> | Habilidade: <strong>${aval.habilidade || 'Geral'}</strong></div>`;
+  // Informações da Habilidade vinculada (idêntico ao cabeçalho do Plano)
+  let habTopoHtml = '';
+  if (aval.habilidade) {
+    habTopoHtml = `
+      <div class="habilidade-card__texto mb-16" style="background:var(--surface-alt);padding:14px 16px;border-radius:var(--radius-md);border:1px solid var(--border);margin-bottom:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <span class="badge-codigo" style="font-size:.82rem;">${escapeHtml(aval.habilidade)}</span>
+          <span style="font-size:11.5px;color:var(--ink-muted);font-weight:600;">Habilidade Vinculada à Turma</span>
+        </div>
+        <div style="font-size:13px;color:var(--ink);line-height:1.45;">
+          ${escapeHtml(aval.habilidadeDesc || (rubrica.titulo || 'Critérios de desempenho e evidências da habilidade'))}
+        </div>
+        ${rubrica.objetivoAprendizagem ? `<div style="font-size:11.5px;color:var(--ink-muted);margin-top:8px;"><strong>Objetivo de Aprendizagem:</strong> ${escapeHtml(rubrica.objetivoAprendizagem)}</div>` : ''}
+        ${rubrica.evidenciaAprendizagem ? `<div style="font-size:11.5px;color:var(--ink-muted);margin-top:4px;"><strong>Evidência Esperada:</strong> ${escapeHtml(rubrica.evidenciaAprendizagem)}</div>` : ''}
+      </div>
+    `;
+  }
 
-  rubrica.criterios.forEach(crit => {
+  let html = `
+    ${habTopoHtml}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding:6px 2px;">
+      <div style="font-size:13px;color:var(--ink-muted);">
+        Estudante em Avaliação: <strong style="color:var(--primary);font-size:14px;">${escapeHtml(aluno.nome)}</strong>
+      </div>
+      <div style="font-size:11.5px;color:var(--ink-faint);">
+        Toque na caixa do conceito para registrar na tabela de notas
+      </div>
+    </div>
+  `;
+
+  // Renderizar cada critério com a estrutura exata do plano: disseccao__partes e parte-card
+  rubrica.criterios.forEach((crit, critIdx) => {
     const conceitoMarcado = criteriosFeitos[crit.id] || null;
 
     html += `
       <div class="criterio-card">
-        <div class="criterio-card__header">
+        <div class="criterio-card__header" style="margin-bottom:12px;">
           <div>
-            <div class="criterio-card__title">${escapeHtml(crit.titulo)}</div>
-            ${crit.descricao ? `<div class="criterio-card__desc">${escapeHtml(crit.descricao)}</div>` : ''}
+            <div class="criterio-card__title" style="font-size:14px;display:flex;align-items:center;gap:8px;">
+              <span style="background:var(--primary-soft);color:var(--primary);font-size:11px;padding:2px 8px;border-radius:4px;font-weight:700;">Critério ${critIdx + 1}</span>
+              ${escapeHtml(crit.titulo)}
+            </div>
+            ${crit.descricao ? `<div class="criterio-card__desc" style="font-size:12.5px;margin-top:4px;color:var(--ink-muted);">${escapeHtml(crit.descricao)}</div>` : ''}
           </div>
           <div>
-            <span class="badge-conceito ${conceitoMarcado ? 'c-' + conceitoMarcado : 'c-none'}">
-              ${conceitoMarcado || '—'}
+            <span class="badge-conceito ${conceitoMarcado ? 'c-' + conceitoMarcado : 'c-none'}" style="font-size:14px;padding:4px 12px;">
+              ${conceitoMarcado ? 'Conceito: ' + conceitoMarcado : 'Pendente'}
             </span>
           </div>
         </div>
 
-        <div class="niveis-grid">
-          <!-- Opção A -->
-          <div class="nivel-opcao opt-A ${conceitoMarcado === 'A' ? 'is-selected' : ''}" onclick="atribuirConceitoCriterio('${aval.id}', '${aluno.id}', '${crit.id}', 'A')">
-            <div class="nivel-opcao__topo">
-              <span class="nivel-tag tag-A">A — Pleno / Avançado</span>
-              ${conceitoMarcado === 'A' ? '<span>✓ Atribuído</span>' : ''}
+        <div class="disseccao__partes" style="grid-template-columns:repeat(3,1fr);">
+          <!-- Caixa Conceito A: Desenvolveu de forma plena -->
+          <div class="parte-card opt-A ${conceitoMarcado === 'A' ? 'is-selected' : ''}" onclick="atribuirConceitoCriterio('${aval.id}', '${aluno.id}', '${crit.id}', 'A')" title="Clique para atribuir Conceito A">
+            <div>
+              <span class="parte-card__label" style="background:var(--success-soft);color:var(--success);">
+                <span>A — Desenvolveu de forma plena</span>
+                ${conceitoMarcado === 'A' ? '<span style="font-size:11px;font-weight:900;">✓ SELECIONADO</span>' : ''}
+              </span>
+              <div class="parte-card__texto">
+                ${escapeHtml(crit.niveis.A || 'Desenvolveu de forma plena com autonomia e precisão técnica.')}
+              </div>
             </div>
-            <div class="nivel-texto">${escapeHtml(crit.niveis.A || 'Demonstra domínio aprofundado e autonomia na resolução.')}</div>
+            <div style="font-size:10.5px;color:var(--ink-faint);margin-top:8px;border-top:1px dashed var(--border);padding-top:4px;">
+              ${conceitoMarcado === 'A' ? 'Salvo na planilha de notas da turma' : 'Clique para atribuir'}
+            </div>
           </div>
 
-          <!-- Opção B -->
-          <div class="nivel-opcao opt-B ${conceitoMarcado === 'B' ? 'is-selected' : ''}" onclick="atribuirConceitoCriterio('${aval.id}', '${aluno.id}', '${crit.id}', 'B')">
-            <div class="nivel-opcao__topo">
-              <span class="nivel-tag tag-B">B — Básico / Parcial</span>
-              ${conceitoMarcado === 'B' ? '<span>✓ Atribuído</span>' : ''}
+          <!-- Caixa Conceito B: Desenvolveu parcialmente -->
+          <div class="parte-card opt-B ${conceitoMarcado === 'B' ? 'is-selected' : ''}" onclick="atribuirConceitoCriterio('${aval.id}', '${aluno.id}', '${crit.id}', 'B')" title="Clique para atribuir Conceito B">
+            <div>
+              <span class="parte-card__label" style="background:var(--warning-soft);color:var(--warning);">
+                <span>B — Desenvolveu parcialmente</span>
+                ${conceitoMarcado === 'B' ? '<span style="font-size:11px;font-weight:900;">✓ SELECIONADO</span>' : ''}
+              </span>
+              <div class="parte-card__texto">
+                ${escapeHtml(crit.niveis.B || 'Desenvolveu parcialmente os objetivos com apoio eventual.')}
+              </div>
             </div>
-            <div class="nivel-texto">${escapeHtml(crit.niveis.B || 'Atinge os objetivos essenciais com auxílio pontual.')}</div>
+            <div style="font-size:10.5px;color:var(--ink-faint);margin-top:8px;border-top:1px dashed var(--border);padding-top:4px;">
+              ${conceitoMarcado === 'B' ? 'Salvo na planilha de notas da turma' : 'Clique para atribuir'}
+            </div>
           </div>
 
-          <!-- Opção C -->
-          <div class="nivel-opcao opt-C ${conceitoMarcado === 'C' ? 'is-selected' : ''}" onclick="atribuirConceitoCriterio('${aval.id}', '${aluno.id}', '${crit.id}', 'C')">
-            <div class="nivel-opcao__topo">
-              <span class="nivel-tag tag-C">C — Em Construção</span>
-              ${conceitoMarcado === 'C' ? '<span>✓ Atribuído</span>' : ''}
+          <!-- Caixa Conceito C: Não desenvolveu / Em construção -->
+          <div class="parte-card opt-C ${conceitoMarcado === 'C' ? 'is-selected' : ''}" onclick="atribuirConceitoCriterio('${aval.id}', '${aluno.id}', '${crit.id}', 'C')" title="Clique para atribuir Conceito C">
+            <div>
+              <span class="parte-card__label" style="background:var(--danger-soft);color:var(--danger);">
+                <span>C — Não desenvolveu</span>
+                ${conceitoMarcado === 'C' ? '<span style="font-size:11px;font-weight:900;">✓ SELECIONADO</span>' : ''}
+              </span>
+              <div class="parte-card__texto">
+                ${escapeHtml(crit.niveis.C || 'Não desenvolveu ou em fase inicial de construção; requer suporte.')}
+              </div>
             </div>
-            <div class="nivel-texto">${escapeHtml(crit.niveis.C || 'Demonstra compreensão inicial; necessita de apoio e reformulação.')}</div>
+            <div style="font-size:10.5px;color:var(--ink-faint);margin-top:8px;border-top:1px dashed var(--border);padding-top:4px;">
+              ${conceitoMarcado === 'C' ? 'Salvo na planilha de notas da turma' : 'Clique para atribuir'}
+            </div>
           </div>
         </div>
       </div>
@@ -1473,7 +1607,7 @@ function renderCriteriosAlunoAtual(aval, aluno) {
   cont.innerHTML = html;
 }
 
-// O clique sobre o campo da rubrica salva DIRETO na grade do aluno!
+// O clique sobre o campo da rubrica salva DIRETO na grade do aluno e revalida visualmente na tabela de notas
 function atribuirConceitoCriterio(avalId, alunoId, critId, conceito) {
   const t = getTurmaAtiva();
   if (!t) return;
@@ -1484,10 +1618,10 @@ function atribuirConceitoCriterio(avalId, alunoId, critId, conceito) {
   aval.notas[alunoId] = aval.notas[alunoId] || { criterios: {} };
   aval.notas[alunoId].criterios = aval.notas[alunoId].criterios || {};
 
-  // Atribui o conceito no critério
+  // Atribui o conceito no critério selecionado
   aval.notas[alunoId].criterios[critId] = conceito;
 
-  // Recalcular conceito final do trabalho (média dos critérios)
+  // Recalcular conceito final do trabalho (média ponderada dos critérios: A=3, B=2, C=1)
   const valores = Object.values(aval.notas[alunoId].criterios);
   const mapaVal = { 'A': 3, 'B': 2, 'C': 1 };
   let soma = 0;
@@ -1500,14 +1634,40 @@ function atribuirConceitoCriterio(avalId, alunoId, critId, conceito) {
 
   aval.notas[alunoId].conceito = final;
 
+  // Persistência imediata (autosalvamento) no banco de dados da turma
   salvarDB();
 
-  // Re-renderizar o corretor para destacar o item clicado
+  // Re-renderizar o corretor para aplicar a validação visual (mudança de cor e realce da caixa)
   const al = t.alunos[alunoCorretorIndex];
   renderCriteriosAlunoAtual(aval, al);
 
-  // Notificação visual suave
-  console.log(`[Rúbrica] Aluno ${al.nome} -> Critério ${critId} = ${conceito} | Conceito Final = ${final}`);
+  // Atualizar a linha correspondente no seletor de alunos
+  const selAluno = document.getElementById('selectAlunoCorretor');
+  if (selAluno) {
+    const opt = selAluno.querySelector(`option[value="${alunoId}"]`);
+    if (opt) {
+      opt.textContent = `${al.numero || alunoCorretorIndex + 1}. ${al.nome} [${final}]`;
+    }
+  }
+
+  // Notificação visual rápida e discreta no topo
+  mostrarToastConfirmacao(`✅ Conceito ${conceito} registrado para ${al.nome} na habilidade ${aval.habilidade || aval.titulo}!`);
+}
+
+function mostrarToastConfirmacao(msg) {
+  let toast = document.getElementById('toastAutosalvamento');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'toastAutosalvamento';
+    toast.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#1e293b;color:#f8fafc;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 10px 25px rgba(0,0,0,.3);transition:opacity .3s ease;opacity:0;pointer-events:none;display:flex;align-items:center;gap:8px;border-left:4px solid var(--success);';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.style.opacity = '1';
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => {
+    toast.style.opacity = '0';
+  }, 2200);
 }
 
 function salvarFeedbackAlunoAtual(texto) {
@@ -1605,28 +1765,32 @@ function carregarRubricaDePlano() {
       const selAval = document.getElementById('selectAvaliacaoCorretor');
       const aval = (t.avaliacoes || []).find(a => a.id === selAval.value);
       if (aval) {
+        const habObj = (planoSel.habilidades || []).find(h => h.codigo === cod) || {};
         aval.habilidade = cod;
+        aval.habilidadeDesc = habObj.habilidade || "";
         aval.rubrica = {
-          titulo: `Rúbrica do Plano: ${cod}`,
+          titulo: `Rúbrica: ${cod}`,
+          objetivoAprendizagem: r.objetivoAprendizagem || habObj.objetivoAprendizagem || "",
+          evidenciaAprendizagem: r.evidenciaAprendizagem || "",
           criterios: [
             {
               id: "c-1",
-              titulo: r.criterio1?.titulo || "Critério 1",
+              titulo: r.criterio1?.titulo || "Critério 1 — Investigação e Domínio Teórico-Metodológico",
               descricao: r.criterio1?.descricao || "",
               niveis: {
-                A: (r.conceitoA && r.conceitoA[0]) || "Desenvolveu plenamente",
-                B: (r.conceitoB && r.conceitoB[0]) || "Desenvolveu parcialmente",
-                C: (r.conceitoC && r.conceitoC[0]) || "Não desenvolveu"
+                A: (r.conceitoA && r.conceitoA[0]) || "Desenvolveu de forma plena os conceitos e procedimentos com autonomia.",
+                B: (r.conceitoB && r.conceitoB[0]) || "Desenvolveu parcialmente os conceitos essenciais com auxílio pontual.",
+                C: (r.conceitoC && r.conceitoC[0]) || "Não desenvolveu ou em construção inicial; necessita de revisão teórica."
               }
             },
             {
               id: "c-2",
-              titulo: r.criterio2?.titulo || "Critério 2",
+              titulo: r.criterio2?.titulo || "Critério 2 — Aplicação Prática, Prototipagem ou Resolução",
               descricao: r.criterio2?.descricao || "",
               niveis: {
-                A: (r.conceitoA && r.conceitoA[1]) || "Excelente aplicação prática",
-                B: (r.conceitoB && r.conceitoB[1]) || "Aplicação prática básica",
-                C: (r.conceitoC && r.conceitoC[1]) || "Necessita de apoio e reformulação"
+                A: (r.conceitoA && (r.conceitoA[1] || r.conceitoA[0])) || "Execução e representação técnica exemplar, atendendo plenamente à proposta.",
+                B: (r.conceitoB && (r.conceitoB[1] || r.conceitoB[0])) || "Aplicação prática básica satisfatória com pequenas inconsistências.",
+                C: (r.conceitoC && (r.conceitoC[1] || r.conceitoC[0])) || "Dificuldade na aplicação prática ou proposta incompleta."
               }
             }
           ]
