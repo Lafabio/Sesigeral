@@ -99,6 +99,7 @@ main.content{width:100%;max-width:880px;margin:0 auto;padding:24px 20px 120px;}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
 </head>
 <body>
@@ -225,6 +226,7 @@ main.content{width:100%;max-width:880px;margin:0 auto;padding:24px 20px 120px;}
     <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
       <button class="btn btn-secondary" id="btn-new-process">🔄 Nova correção</button>
       <button class="btn btn-primary" id="btn-download-csv">⬇ Baixar CSV</button>
+      <button class="btn btn-primary" id="btn-export-turma" style="background:#059669;border-color:#059669;" onclick="exportarNotasParaPlanilhaTurma()">📊 Sincronizar com Planilha da Turma</button>
     </div>
 
     <div id="error-list" style="margin-top:16px;"></div>
@@ -786,10 +788,33 @@ async function processarCanvas(canvas, fileName) {
   const status = document.getElementById('result-desc');
   status.textContent = `Analisando: ${fileName}...`;
 
+  // Leitura inteligente de QR Code oficial (se presente)
+  let qrInfo = null;
+  try {
+    if (typeof jsQR !== 'undefined') {
+      const ctx = canvas.getContext('2d');
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const code = jsQR(imgData.data, imgData.width, imgData.height, {
+        inversionAttempts: "dontInvert"
+      }) || jsQR(imgData.data, imgData.width, imgData.height, {
+        inversionAttempts: "attemptBoth"
+      });
+      if (code && code.data) {
+        try {
+          qrInfo = JSON.parse(code.data);
+        } catch(e) {
+          qrInfo = { raw: code.data };
+        }
+      }
+    }
+  } catch(e) {
+    console.warn('Erro ao decodificar QR Code:', e);
+  }
+
   let ocrData = null;
   try { ocrData = await ocrCanvas(canvas); } catch(e) {}
 
-  const nomeAluno = ocrData ? extrairNomeAluno(ocrData) : '';
+  let nomeAluno = (qrInfo && qrInfo.a) ? qrInfo.a : (ocrData ? extrairNomeAluno(ocrData) : '');
 
   let respPorImagem = detectarRespostasPorImagem(canvas);
   let respPorOCR = ocrData ? detectarRespostasPorOCR(ocrData) : {};
@@ -839,7 +864,7 @@ async function processarCanvas(canvas, fileName) {
     } catch(e) {}
   }
 
-  return { nome: nomeAluno, obj: objFinal, arquivo: fileName, metodo, confianca };
+  return { nome: nomeAluno, obj: objFinal, arquivo: fileName, metodo, confianca, qrInfo: qrInfo };
 }
 
 function canvasToBase64(canvas) {
@@ -1009,6 +1034,116 @@ document.getElementById('btn-download-csv').addEventListener('click', () => {
   URL.revokeObjectURL(url);
   showToast('CSV baixado com sucesso!', 'success');
 });
+
+function exportarNotasParaPlanilhaTurma() {
+  if (!resultados.length) {
+    showToast('Nenhum resultado de correção para sincronizar.', 'warning');
+    return;
+  }
+
+  const rawDB = localStorage.getItem('sesigeral_turmas_db');
+  let db = null;
+  try { db = rawDB ? JSON.parse(rawDB) : null; } catch(e){}
+
+  if (!db || !db.turmas || !db.turmas.length) {
+    alert('Nenhuma turma cadastrada no Gerenciador de Sala de Aula. Cadastre uma turma no Gerenciador primeiro.');
+    return;
+  }
+
+  // Tenta identificar a turma pelo QR Code ou usa a turma ativa
+  let turmaAlvo = null;
+  const qrTurmaNome = resultados.find(r => r.qrInfo && r.qrInfo.t)?.qrInfo?.t;
+  if (qrTurmaNome) {
+    turmaAlvo = db.turmas.find(t => t.nome && t.nome.toLowerCase().includes(qrTurmaNome.toLowerCase()));
+  }
+  if (!turmaAlvo) {
+    turmaAlvo = db.turmas.find(t => t.id === db.turmaAtivaId) || db.turmas[0];
+  }
+
+  if (!turmaAlvo) {
+    alert('Turma não encontrada para sincronização.');
+    return;
+  }
+
+  const questoesObj = questoesGeradas
+    ? Array.from({length: questoesGeradas._total || 10}, (_, i) => String(i + 1)).filter(q => (questoesGeradas['tipo_' + q] || 'multipla') !== 'discursiva')
+    : getQuestoesObjetivasFromGabarito();
+  const totalValidas = questoesObj.length;
+
+  if (totalValidas === 0) {
+    alert('Gabarito sem questões objetivas válidas para cálculo de acertos.');
+    return;
+  }
+
+  // Cria ou localiza uma avaliação no banco da turma para receber as notas
+  if (!turmaAlvo.avaliacoes) turmaAlvo.avaliacoes = [];
+  const avalTitulo = (questoesGeradas && questoesGeradas._titulo) ? questoesGeradas._titulo : `Prova Objetiva - ${new Date().toLocaleDateString('pt-BR')}`;
+  
+  let aval = turmaAlvo.avaliacoes.find(a => a.titulo === avalTitulo);
+  if (!aval) {
+    aval = {
+      id: 'av-' + Date.now(),
+      titulo: avalTitulo,
+      tipo: 'prova',
+      trimestre: db.trimestreFiltro || 1,
+      peso: 1,
+      data: new Date().toISOString().slice(0, 10),
+      habilidade: 'Avaliação Objetiva',
+      notas: {}
+    };
+    turmaAlvo.avaliacoes.push(aval);
+  }
+  if (!aval.notas) aval.notas = {};
+
+  let atualizados = 0;
+  let naoEncontrados = [];
+
+  resultados.forEach(r => {
+    if (r.erro || !r.obj) return;
+    const nomeNormalizado = (r.nome || '').trim().toLowerCase();
+    if (!nomeNormalizado) return;
+
+    // Localiza o aluno na turma
+    const aluno = turmaAlvo.alunos.find(a => {
+      const aNome = (a.nome || '').trim().toLowerCase();
+      return aNome === nomeNormalizado || aNome.includes(nomeNormalizado) || nomeNormalizado.includes(aNome);
+    });
+
+    if (aluno) {
+      let acertos = 0;
+      questoesObj.forEach(q => {
+        if (gabarito[q] && r.obj[q] === gabarito[q]) acertos++;
+      });
+
+      const taxa = acertos / totalValidas;
+      // Regra de conceito SESI ABC: >= 70% A (Evidenciado), >= 50% B (Em Processo), < 50% C (Não Evidenciado)
+      const conceito = taxa >= 0.7 ? 'A' : (taxa >= 0.5 ? 'B' : 'C');
+      const nota10 = (taxa * 10).toFixed(1);
+
+      aval.notas[aluno.id] = {
+        conceito: conceito,
+        acertos: acertos,
+        totalQuestoes: totalValidas,
+        nota10: nota10,
+        feedback: `Acertos: ${acertos}/${totalValidas} (${(taxa*100).toFixed(0)}%) · Correção OMR por Foto.`
+      };
+      atualizados++;
+    } else {
+      naoEncontrados.push(r.nome || r.arquivo);
+    }
+  });
+
+  localStorage.setItem('sesigeral_turmas_db', JSON.stringify(db));
+
+  let msg = `✅ Sincronização concluída com sucesso!\n\n• Turma: ${turmaAlvo.nome}\n• Avaliação: ${aval.titulo}\n• Notas inseridas/atualizadas: ${atualizados} estudante(s).`;
+  if (naoEncontrados.length > 0) {
+    msg += `\n\n⚠️ ${naoEncontrados.length} estudante(s) não foram localizados na turma:\n- ` + naoEncontrados.join('\n- ');
+  }
+  msg += `\n\nVocê pode abrir o "Gerenciador de Sala de Aula" para visualizar o boletim e a planilha trimestral atualizada!`;
+
+  alert(msg);
+  showToast(`${atualizados} notas exportadas para a turma!`, 'success');
+}
 
 function escapeHtml(s = '') {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');

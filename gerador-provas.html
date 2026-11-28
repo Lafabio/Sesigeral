@@ -1272,43 +1272,109 @@ function gerarProvasNominais(){
     const vias=alunosTurma.map((nome, idx)=>{
       const qs=buildShuffledQuestoes({q:true,a:true});
       const corpo=buildHTML(qs,null,nome);
-      const gab=buildGabaritoRodape(qs,null,'Aluno(a): '+nome);
-      return `<div class="via-estudante" data-aluno-index="${idx}">${corpo}${gab}</div>`;
+      // Gabarito rodapé apenas para o professor na tela/última página se desejado,
+      // mas na via do aluno garantimos que termine e force folha ímpar
+      return `
+      <div class="via-estudante" data-aluno-index="${idx}">
+        ${corpo}
+      </div>
+      <!-- Separador físico duplex: força a próxima prova a iniciar numa nova folha ímpar (frente) -->
+      <div class="duplex-page-breaker"></div>
+      `;
     }).join('');
     const titulo=document.getElementById('tituloAval')?.value||'Avaliação';
     const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Provas Nominais — ${esc(titulo)}</title>
 <style>
-body{font-family:Arial,sans-serif;margin:0;padding:10mm 15mm;background:#fff;color:#000;-webkit-font-smoothing:antialiased;}
-@media print{
-  .no-print{display:none !important;}
-  body{padding:0;margin:0;color:#000;background:#fff;}
-  @page{margin:10mm 12mm;}
-  .via-estudante{
-    break-before:right !important;
-    page-break-before:right !important;
-    break-after:page !important;
-    page-break-after:always !important;
+* { box-sizing: border-box; }
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 10mm 15mm;
+  background: #fff;
+  color: #000;
+  -webkit-font-smoothing: antialiased;
+}
+@media print {
+  .no-print { display: none !important; }
+  body { padding: 0; margin: 0; color: #000; background: #fff; }
+  @page { margin: 10mm 12mm; }
+  .via-estudante {
+    break-before: page !important;
+    page-break-before: always !important;
+    break-inside: auto !important;
+  }
+  .duplex-page-breaker {
+    display: block !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    break-before: right !important;
+    page-break-before: right !important;
+    break-after: page !important;
+    page-break-after: always !important;
   }
 }
-.via-estudante{
-  break-before:right;
-  page-break-before:right;
-  break-after:page;
-  page-break-after:always;
-  margin-bottom:30px;
-  color:#000;
+.via-estudante {
+  margin-bottom: 25px;
+  color: #000;
+  break-before: page;
+  page-break-before: always;
 }
-.gab-rodape{margin-top:30px;padding:12px 16px;border:2px solid #000;border-radius:6px;background:#f9f9f9;color:#000;break-inside:avoid;page-break-inside:avoid;}
-.gab-rodape h3{font-size:11pt;margin:0 0 8px 0;color:#000;}
-.gab-table{border-collapse:collapse;font-size:9pt;color:#000;}
-.gab-table td,.gab-table th{border:1px solid #000;padding:4px 8px;text-align:center;color:#000;}
-.gab-table th{background:#e8e8e8;font-weight:bold;color:#000;}
-.barra{background:#1f2937;color:#fff;padding:8px 14px;font-size:12px;display:flex;justify-content:space-between;align-items:center;margin:-10mm -15mm 10px;}
-.barra button{background:#fff;color:#111;border:0;border-radius:4px;padding:7px 16px;font-weight:700;cursor:pointer;font-size:12px;}
+.duplex-page-breaker {
+  display: block;
+  height: 0;
+  break-before: right;
+  page-break-before: right;
+}
+.barra {
+  background: #1f2937;
+  color: #fff;
+  padding: 8px 14px;
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: -10mm -15mm 10px;
+}
+.barra button {
+  background: #38bdf8;
+  color: #042f2e;
+  border: 0;
+  border-radius: 4px;
+  padding: 7px 16px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 12px;
+}
 </style></head><body>
 <div class="barra no-print"><span>${alunosTurma.length} via(s) — questões e alternativas embaralhadas por aluno</span><button onclick="window.print()">🖨️ Imprimir / Salvar PDF</button></div>
 ${vias}
-<script>window.onload=function(){setTimeout(function(){window.print();},300);}<\/script>
+<script>
+// Mede a paridade das páginas de cada prova para injetar página em branco caso termine em página ímpar
+window.addEventListener('load', function(){
+  try {
+    const vias = document.querySelectorAll('.via-estudante');
+    // Altura aproximada de uma página A4 útil em pixels a 96DPI (277mm ≈ 1046px)
+    const pageH = 1045;
+    vias.forEach(v => {
+      const rect = v.getBoundingClientRect();
+      const pages = Math.ceil((rect.height + 20) / pageH);
+      if (pages % 2 !== 0) {
+        // Se a prova ocupa número ímpar de páginas (ex: 1 página ou 3 páginas),
+        // no verso seria impresso o próximo aluno!
+        // Injetamos um verso em branco institucional "Página em branco para rascunho"
+        const blank = document.createElement('div');
+        blank.className = 'folha-verso-rascunho';
+        blank.style.cssText = 'height:' + pageH + 'px;break-before:page;page-break-before:always;display:flex;flex-direction:column;justify-content:space-between;border:1px dashed #ccc;padding:25mm 20mm;color:#888;font-size:10pt;text-align:center;box-sizing:border-box;margin-top:20px;';
+        blank.innerHTML = '<div>SESI — Escola de Referência</div><div style="font-size:12pt;font-weight:bold;color:#444;">Espaço reservado para rascunho / cálculos</div><div style="font-size:8.5pt;">Esta folha encerra a avaliação do estudante.</div>';
+        v.appendChild(blank);
+      }
+    });
+  } catch(e) {}
+  setTimeout(function(){ window.print(); }, 400);
+});
+<\/script>
 </body></html>`;
     const blob=new Blob([html],{type:'text/html'});
     const url=URL.createObjectURL(blob);
@@ -1439,7 +1505,7 @@ function gerarFolhasRespostasImpressao(itens, layoutPref){
     return html;
   }
 
-  function renderCardOMR(item){
+  function renderCardOMR(item, cardIndex){
     let colunasHtml = '';
     for(let c = 0; c < numColunasQuestoes; c++){
       const inicio = c * qPorColuna + 1;
@@ -1449,8 +1515,17 @@ function gerarFolhasRespostasImpressao(itens, layoutPref){
       }
     }
 
+    const qrPayload = JSON.stringify({
+      t: turma || '',
+      d: disciplina || '',
+      a: item.nome || '',
+      n: item.numero || '',
+      v: item.versao || 'A',
+      q: totalQ
+    });
+
     return `
-    <div class="omr-card ${compacta2PorPagina ? 'omr-card-compacta' : ''}">
+    <div class="omr-card ${compacta2PorPagina ? 'omr-card-compacta' : ''}" data-qr="${encodeURIComponent(qrPayload)}">
       <!-- Marcadores OMR nos 4 cantos para alinhamento por câmera/celular -->
       <div class="omr-marker omr-marker-tl"></div>
       <div class="omr-marker omr-marker-tr"></div>
@@ -1470,8 +1545,13 @@ function gerarFolhasRespostasImpressao(itens, layoutPref){
           <div class="omr-prova-nome">${esc(titulo)}</div>
         </div>
         <div class="omr-header-right">
-          <div class="omr-badge-versao">VERSÃO <strong>${item.versao || 'A'}</strong></div>
-          <div class="omr-badge-tipo">${tipoProva === 'em' ? 'EM (A–E)' : 'EF (A–D)'} · ${totalQ} Questões</div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div id="qrcode-${cardIndex}" class="omr-qrcode-box" title="Código de Sincronização Automática"></div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+              <div class="omr-badge-versao">VERSÃO <strong>${item.versao || 'A'}</strong></div>
+              <div class="omr-badge-tipo">${tipoProva === 'em' ? 'EM (A–E)' : 'EF (A–D)'} · ${totalQ}Q</div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1514,10 +1594,11 @@ function gerarFolhasRespostasImpressao(itens, layoutPref){
 
   // Agrupamento de páginas
   let paginasHtml = '';
+  let cardCount = 0;
   if(compacta2PorPagina){
     for(let i = 0; i < itens.length; i += 2){
-      const card1 = renderCardOMR(itens[i]);
-      const card2 = (i + 1 < itens.length) ? renderCardOMR(itens[i + 1]) : '';
+      const card1 = renderCardOMR(itens[i], cardCount++);
+      const card2 = (i + 1 < itens.length) ? renderCardOMR(itens[i + 1], cardCount++) : '';
       paginasHtml += `
       <div class="omr-pagina-dupla">
         ${card1}
@@ -1527,7 +1608,7 @@ function gerarFolhasRespostasImpressao(itens, layoutPref){
   } else {
     paginasHtml = itens.map(item => `
       <div class="omr-pagina-individual">
-        ${renderCardOMR(item)}
+        ${renderCardOMR(item, cardCount++)}
       </div>
     `).join('');
   }
@@ -1829,7 +1910,23 @@ body {
   font-family: monospace;
   font-weight: bold;
 }
+.omr-qrcode-box {
+  width: 58px;
+  height: 58px;
+  background: #ffffff;
+  border: 1px solid #000000;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.omr-qrcode-box img, .omr-qrcode-box canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
 </head>
 <body>
 <div class="barra no-print">
@@ -1844,7 +1941,27 @@ body {
 
 ${paginasHtml}
 
-<script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script>
+<script>
+window.onload = function(){
+  try {
+    document.querySelectorAll('.omr-card').forEach(function(card, idx){
+      var raw = card.getAttribute('data-qr');
+      var qrEl = document.getElementById('qrcode-' + idx);
+      if(qrEl && raw && typeof QRCode !== 'undefined'){
+        new QRCode(qrEl, {
+          text: decodeURIComponent(raw),
+          width: 54,
+          height: 54,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+    });
+  } catch(e){
+    console.error('Erro render QRCode', e);
+  }
+  setTimeout(function(){ window.print(); }, 450);
+};
+<\/script>
 </body>
 </html>`;
 
@@ -2234,7 +2351,7 @@ function buildHTML(_questoes, _versaoLabel, _estudante){
   </table>
   <div style="font-size:9.5pt;font-weight:bold;color:#000;margin:8px 0 3px;border-bottom:1px solid #000;padding-bottom:2px;">Orientações</div>
   <table style="width:100%;border-collapse:collapse;margin-bottom:6px;color:#000;">
-    <tr>${_th('Habilidade')}${_th('Objetivo nesta avaliação')}${_thC('Evidenciado','55px')}${_thC('Em Processo','60px')}${_thC('Não evid.','60px')}</tr>
+    <tr>${_th('Habilidade')}${_th('Objetivo nesta avaliação')}${_thC('Evidenciado (A)','80px')}${_thC('Em Processo (B)','85px')}${_thC('Não Evidenciado (C)','95px')}</tr>
     ${socioRows}${tecRows}
   </table>
   ${capaOrientacoes?`<div style="font-size:8.5pt;color:#111;margin-bottom:8px;padding:5px 7px;border:1px solid #999;background:#f9f9f9;white-space:pre-wrap;line-height:1.4;">${esc(capaOrientacoes)}</div>`:''}
@@ -2247,7 +2364,6 @@ function buildHTML(_questoes, _versaoLabel, _estudante){
     <div style="font-weight:bold;font-size:9.5pt;margin-bottom:3px;color:#000;">Descrição da Avaliação</div>
     <div style="font-size:9pt;color:#111;line-height:1.4;">${instrucoes?esc(instrucoes):'<em style="color:#555;">Descrição da avaliação...</em>'}</div>
   </div>
-  <div style="margin-top:10px;">${gabHtml}</div>
 </div>`;
 
   // ── QUESTÕES: usa _questoes (já embaralhado) ──
