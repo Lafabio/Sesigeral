@@ -292,11 +292,23 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tx)
   <button class="sb-toggle" id="sbToggleBtn" onclick="toggleSidebar()" title="Recolher/expandir menu">◀</button>
   <!-- Campos internos -->
   <input type="hidden" id="selDisc" value="">
+  <input type="hidden" id="capaTurmas" value="">
+
   <div class="sb-s">
-    <div class="slbl">Dados da Avaliação</div>
-    <div class="fl"><label>Nome da Escola</label><input id="nomeEscola" placeholder="Ex: Colégio Municipal..." oninput="autoSave()"></div>
+    <div class="slbl">Turma & Dados da Avaliação</div>
+    <div class="fl">
+      <label style="display:flex;justify-content:space-between;align-items:center;">
+        <span>Turma Cadastrada</span>
+        <button type="button" onclick="carregarTurmasCadastradas()" style="background:none;border:none;color:var(--ac);font-size:11px;cursor:pointer;padding:0;" title="Atualizar turmas">🔄 Atualizar</button>
+      </label>
+      <select id="selTurmaCadastrada" onchange="selecionarTurmaCadastrada(this.value)">
+        <option value="">— Selecione uma turma ou digite livre —</option>
+      </select>
+    </div>
+    <div class="fl"><label>Nome / Identificação da Turma</label><input id="selTurma" placeholder="Ex: 301 - EM, Turma A…" oninput="sincronizarTurma(this.value)"></div>
+    <div class="fl"><label>Título da Avaliação</label><input id="tituloAval" placeholder="Ex: AVALIAÇÃO MENSAL 1" oninput="autoSave()"></div>
+    <div class="fl"><label>Nome da Escola</label><input id="nomeEscola" placeholder="Ex: SESI Escola de Referência..." oninput="autoSave()"></div>
     <div class="fl"><label>Cidade / UF</label><input id="cidadeEscola" placeholder="Ex: Tubarão – SC" oninput="autoSave()"></div>
-    <div class="fl"><label>Título</label><input id="tituloAval" placeholder="Ex: AVALIAÇÃO MENSAL 1" oninput="autoSave()"></div>
     <div class="fl"><label>Série / Ano</label>
       <select id="selSerie" onchange="autoSave()">
         <option value="">— Selecione —</option>
@@ -305,7 +317,6 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tx)
         <optgroup label="Ens. Médio"><option>1ª Série – EM</option><option>2ª Série – EM</option><option>3ª Série – EM</option></optgroup>
       </select>
     </div>
-    <div class="fl"><label>Turma</label><input id="selTurma" placeholder="Ex: A, 9B…" oninput="autoSave()"></div>
     <div class="fl"><label>Trimestre</label>
       <select id="selTrim" onchange="autoSave()">
         <option value="">— Selecione —</option><option>1º</option><option>2º</option><option>3º</option>
@@ -314,7 +325,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tx)
   </div>
   <div class="sb-s">
     <div class="slbl">Capa SESI 2026</div>
-    <div class="fl"><label>Área do Conhecimento</label><input id="capaArea" placeholder="Selecione ou digite…" list="listaAreas" oninput="autoSave()">
+    <div class="fl"><label>Área do Conhecimento / Disciplina</label><input id="capaArea" placeholder="Selecione ou digite…" list="listaAreas" oninput="autoSave()">
       <datalist id="listaAreas">
         <option value="LINGUAGENS E SUAS TECNOLOGIAS">
         <option value="CIÊNCIAS DA NATUREZA E SUAS TECNOLOGIAS">
@@ -341,9 +352,13 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tx)
         <option value="ENSINO RELIGIOSO">
       </datalist>
     </div>
-    <div class="fl"><label>Professor(a)</label><select id="selProf" onchange="autoSave()"><option value="">— Selecione —</option></select></div>
-    <div class="fl"><label>Turma</label><input id="capaTurmas" placeholder="Ex: 101, 102, 201" oninput="autoSave()"></div>
-    <div class="fl"><label>Estudante</label><input id="capaEstudante" placeholder="Nome do(a) estudante" oninput="autoSave()"></div>
+    <div class="fl"><label>Professor(a)</label>
+      <div style="display:flex;gap:4px;">
+        <select id="selProf" onchange="autoSave()" style="flex:1;"><option value="">— Selecione —</option></select>
+        <button type="button" class="cad-btn" onclick="addProfRapido()" title="Cadastrar novo professor" style="padding:0 8px;">+ Add</button>
+      </div>
+    </div>
+    <div class="fl"><label>Estudante (opcional p/ folha individual)</label><input id="capaEstudante" placeholder="Em branco para gerar nominal" oninput="autoSave()"></div>
     <div class="fl"><label>Data da Prova</label>
       <div class="cal-wrap">
         <button type="button" class="cal-btn" id="calBtn" onclick="toggleCal(event)">Selecionar data…</button>
@@ -357,7 +372,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tx)
         </div>
       </div>
     </div>
-    <div class="fl"><label>Orientações da capa</label><textarea id="capaOrientacoes" rows="7" oninput="autoSave()"></textarea></div>
+    <div class="fl"><label>Orientações da capa</label><textarea id="capaOrientacoes" rows="5" oninput="autoSave()"></textarea></div>
     <div class="fl"><label>Habilidades Socioemocionais (matriz SESI)</label>
       <div class="cad-list" id="capaSocioList" style="max-height:160px"></div>
       <button type="button" class="cad-btn" style="margin-top:4px;width:100%" onclick="abrirPickerMatriz('socio')">+ Adicionar da matriz</button>
@@ -366,7 +381,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tx)
       <div class="cad-list" id="capaEdTechList" style="max-height:160px"></div>
       <button type="button" class="cad-btn" style="margin-top:4px;width:100%" onclick="abrirPickerMatriz('edutech')">+ Adicionar da matriz</button>
       <div style="font-size:10px;color:var(--mu);line-height:1.5;margin-top:3px">90 habilidades (DESIGN · Pensamento Computacional · Letramento Digital · Iniciação Científica).</div></div>
-    <div class="fl"><label>Habilidades p/ Rubricas da capa</label><textarea id="capaRubricasHabs" rows="8" placeholder="(SESI.EM13CNT202.s.8) - Texto completo da habilidade…&#10;Uma por linha (código + texto)" oninput="autoSave()"></textarea>
+    <div class="fl"><label>Habilidades p/ Rubricas da capa</label><textarea id="capaRubricasHabs" rows="6" placeholder="(SESI.EM13CNT202.s.8) - Texto completo da habilidade…&#10;Uma por linha (código + texto)" oninput="autoSave()"></textarea>
       <button type="button" class="cad-btn" style="margin-top:4px;width:100%" onclick="abrirPickerHabsBNCC()">📋 Escolher habilidade (lista SESI/BNCC)</button>
       <div style="font-size:10px;color:var(--mu);line-height:1.5;margin-top:3px">Aparecem na tabela de Rubricas (conceitos A · B · C) da capa. Escolha da lista ou digite uma por linha (código + texto).</div></div>
   </div>
@@ -380,23 +395,6 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tx)
     </div>
     <div id="alunoStatus" style="font-size:10px;color:var(--ok,#16a34a);margin-top:3px;"></div>
     <div style="font-size:10px;color:var(--mu);line-height:1.5;margin-top:3px">Cada aluno recebe uma via com nome na capa e <strong>questões + alternativas embaralhadas</strong> (anti-cola). O gabarito de cada via aparece na tela, mas não imprime. Lista salva neste navegador.</div>
-  </div>
-  <div class="sb-s">
-    <div class="slbl">Cadastro de Professores</div>
-    <div class="cad-list" id="profList"></div>
-    <div class="cad-row">
-      <input type="text" id="profNovo" placeholder="Nome do(a) professor(a)…" onkeydown="if(event.key==='Enter')addProf()">
-      <button class="cad-btn" onclick="addProf()">+ Add</button>
-    </div>
-    <button type="button" class="cad-btn" style="width:100%" onclick="novoProf()">Criar novo</button>
-  </div>
-  <div class="sb-s">
-    <div class="slbl">Cadastro de Disciplinas</div>
-    <div class="cad-list" id="discList"></div>
-    <div class="cad-row">
-      <input type="text" id="discNova" placeholder="Nome da disciplina…" onkeydown="if(event.key==='Enter')addDisc()">
-      <button class="cad-btn" onclick="addDisc()">+ Add</button>
-    </div>
   </div>
   <div class="sb-s">
     <div class="slbl">Plano de Aula Vinculado</div>
@@ -821,6 +819,8 @@ window.addEventListener('DOMContentLoaded',()=>{
   renderCal();
   document.addEventListener('click',e=>{ if(!e.target.closest('.cal-wrap')) document.getElementById('calPop').classList.remove('open'); });
   try{ const e=sessionStorage.getItem('gp_e'); if(e) document.getElementById('nomeEscola').value=e; }catch(e){}
+  // Carregar turmas do gerenciador de sala de aula
+  carregarTurmasCadastradas();
 });
 
 function loadLogo(inp){
@@ -1227,18 +1227,119 @@ function printNEE(){
   win.onload=()=>{ win.focus(); win.print(); };
 }
 
-function addProf(){ const inp=document.getElementById('profNovo'); const v=inp.value.trim(); if(!v||professors.includes(v))return; professors.push(v); inp.value=''; renderProfList(); renderProfSelect(); saveProfessors(); const sel=document.getElementById('selProf'); if(sel&&!sel.value)sel.value=v; autoSave(); }
-function delProf(i){ professors.splice(i,1); renderProfList(); renderProfSelect(); saveProfessors(); autoSave(); }
-function novoProf(){ const inp=document.getElementById('profNovo'); if(inp){ inp.value=''; inp.focus(); } }
-function saveProfessors(){ try{ localStorage.setItem('gp_profs', JSON.stringify(professors)); }catch(e){} }
-function renderProfList(){ document.getElementById('profList').innerHTML=professors.map((p,i)=>`<div class="cad-item"><span>${p}</span><button class="cad-del" onclick="delProf(${i})">✕</button></div>`).join(''); }
-function renderProfSelect(){ const sel=document.getElementById('selProf'); const cur=sel.value; sel.innerHTML='<option value="">— Selecione —</option>'+professors.map(p=>`<option value="${p}">${p}</option>`).join(''); if(professors.includes(cur)) sel.value=cur; }
+function sincronizarTurma(v){
+  const elCapa = document.getElementById('capaTurmas');
+  if(elCapa) elCapa.value = v;
+  autoSave();
+}
 
-function addDisc(){ const inp=document.getElementById('discNova'); const v=inp.value.trim(); if(!v||disciplinas.includes(v))return; addDiscItem(v); inp.value=''; }
+function carregarTurmasCadastradas(){
+  const sel = document.getElementById('selTurmaCadastrada');
+  if(!sel) return;
+  const valorAtual = sel.value;
+  sel.innerHTML = '<option value="">— Selecione uma turma ou digite livre —</option>';
+
+  try {
+    const rawDB = localStorage.getItem('sesigeral_turmas_db');
+    if(rawDB){
+      const db = JSON.parse(rawDB);
+      if(db && db.turmas && db.turmas.length){
+        db.turmas.forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = `${t.nome} (${(t.alunos||[]).length} alunos)`;
+          opt.dataset.turma = JSON.stringify(t);
+          sel.appendChild(opt);
+        });
+      }
+    }
+  } catch(e){
+    console.warn('Erro ao carregar turmas:', e);
+  }
+
+  if(valorAtual) sel.value = valorAtual;
+}
+
+function selecionarTurmaCadastrada(turmaId){
+  if(!turmaId){
+    return;
+  }
+  const sel = document.getElementById('selTurmaCadastrada');
+  const opt = sel.options[sel.selectedIndex];
+  if(!opt || !opt.dataset.turma) return;
+
+  try {
+    const t = JSON.parse(opt.dataset.turma);
+
+    // Preenche campo de identificação da turma
+    const inpTurma = document.getElementById('selTurma');
+    if(inpTurma) inpTurma.value = t.nome || '';
+    sincronizarTurma(t.nome || '');
+
+    // Preenche série/ano se compatível
+    if(t.anoSerie){
+      const selSerie = document.getElementById('selSerie');
+      if(selSerie){
+        for(let i=0; i<selSerie.options.length; i++){
+          if(selSerie.options[i].text.toLowerCase().includes(t.anoSerie.toLowerCase())){
+            selSerie.selectedIndex = i;
+            break;
+          }
+        }
+      }
+    }
+
+    // Preenche Trimestre se houver
+    if(t.trimestre){
+      const selTrim = document.getElementById('selTrim');
+      if(selTrim) selTrim.value = t.trimestre + 'º';
+    }
+
+    // Carrega automaticamente a lista de alunos da turma para as provas nominais
+    if(t.alunos && t.alunos.length){
+      alunosTurma = t.alunos.map(a => a.nome).filter(Boolean);
+      saveAlunos();
+      renderAlunoList();
+      const st = document.getElementById('alunoStatus');
+      if(st){
+        st.textContent = `✓ ${alunosTurma.length} alunos importados da turma "${t.nome}"!`;
+        setTimeout(() => { if(st.textContent.includes('importados')) st.textContent = ''; }, 4000);
+      }
+    }
+
+    autoSave();
+  } catch(e){
+    console.error('Erro ao aplicar turma selecionada:', e);
+  }
+}
+
+function addProfRapido(){
+  const nome = prompt('Digite o nome do(a) professor(a):');
+  if(!nome || !nome.trim()) return;
+  const n = nome.trim();
+  if(!professors.includes(n)){
+    professors.push(n);
+    saveProfessors();
+    renderProfList();
+    renderProfSelect();
+  }
+  const sel = document.getElementById('selProf');
+  if(sel) sel.value = n;
+  autoSave();
+}
+
+function addProf(){ const inp=document.getElementById('profNovo'); if(!inp) return; const v=inp.value.trim(); if(!v||professors.includes(v))return; professors.push(v); inp.value=''; renderProfList(); renderProfSelect(); saveProfessors(); const sel=document.getElementById('selProf'); if(sel&&!sel.value)sel.value=v; autoSave(); }
+function delProf(i){ professors.splice(i,1); renderProfList(); renderProfSelect(); saveProfessors(); autoSave(); }
+function novoProf(){ addProfRapido(); }
+function saveProfessors(){ try{ localStorage.setItem('gp_profs', JSON.stringify(professors)); }catch(e){} }
+function renderProfList(){ const el=document.getElementById('profList'); if(el) el.innerHTML=professors.map((p,i)=>`<div class="cad-item"><span>${p}</span><button class="cad-del" onclick="delProf(${i})">✕</button></div>`).join(''); }
+function renderProfSelect(){ const sel=document.getElementById('selProf'); if(!sel) return; const cur=sel.value; sel.innerHTML='<option value="">— Selecione —</option>'+professors.map(p=>`<option value="${p}">${p}</option>`).join(''); if(professors.includes(cur)) sel.value=cur; }
+
+function addDisc(){ const inp=document.getElementById('discNova'); if(!inp) return; const v=inp.value.trim(); if(!v||disciplinas.includes(v))return; addDiscItem(v); inp.value=''; }
 function addDiscItem(v){ if(disciplinas.includes(v))return; disciplinas.push(v); renderDiscList(); renderDiscSelect(); }
 function delDisc(i){ disciplinas.splice(i,1); renderDiscList(); renderDiscSelect(); }
-function renderDiscList(){ document.getElementById('discList').innerHTML=disciplinas.map((d,i)=>`<div class="cad-item"><span>${d}</span><button class="cad-del" onclick="delDisc(${i})">✕</button></div>`).join(''); }
-function renderDiscSelect(){ const sel=document.getElementById('selDisc'); const cur=sel.value; sel.innerHTML='<option value="">— Selecione —</option>'+disciplinas.map(d=>`<option value="${d}">${d}</option>`).join(''); if(disciplinas.includes(cur)) sel.value=cur; }
+function renderDiscList(){ const el=document.getElementById('discList'); if(el) el.innerHTML=disciplinas.map((d,i)=>`<div class="cad-item"><span>${d}</span><button class="cad-del" onclick="delDisc(${i})">✕</button></div>`).join(''); }
+function renderDiscSelect(){ const sel=document.getElementById('selDisc'); if(!sel) return; const cur=sel.value; sel.innerHTML='<option value="">— Selecione —</option>'+disciplinas.map(d=>`<option value="${d}">${d}</option>`).join(''); if(disciplinas.includes(cur)) sel.value=cur; }
 
 // ── Alunos da turma — provas nominais ──
 let alunosTurma=[];
@@ -2428,12 +2529,26 @@ function buildHTML(_questoes, _versaoLabel, _estudante){
       <td colspan="2" style="border:1px solid #000;padding:5px 8px;font-size:9.5pt;color:#000;"><strong>Estudante:</strong> <u>${esc(capaEstudante)||'___________________________________________________________'}</u></td>
     </tr>
   </table>
-  <div style="font-size:9.5pt;font-weight:bold;color:#000;margin:8px 0 3px;border-bottom:1px solid #000;padding-bottom:2px;">Orientações</div>
+  <div style="font-size:9.5pt;font-weight:bold;color:#000;margin:8px 0 3px;border-bottom:1px solid #000;padding-bottom:2px;">Orientações e Normas da Avaliação</div>
   <table style="width:100%;border-collapse:collapse;margin-bottom:6px;color:#000;">
     <tr>${_th('Habilidade')}${_th('Objetivo nesta avaliação')}${_thC('Evidenciado (A)','80px')}${_thC('Em Processo (B)','85px')}${_thC('Não Evidenciado (C)','95px')}</tr>
     ${socioRows}${tecRows}
   </table>
-  ${capaOrientacoes?`<div style="font-size:8.5pt;color:#111;margin-bottom:8px;padding:5px 7px;border:1px solid #999;background:#f9f9f9;white-space:pre-wrap;line-height:1.4;">${esc(capaOrientacoes)}</div>`:''}
+  <div style="font-size:8.2pt;color:#000;margin-bottom:8px;padding:6px 9px;border:1.2px solid #000;background:#fcfcfc;line-height:1.45;">
+    <div style="font-weight:bold;margin-bottom:4px;text-transform:uppercase;font-size:8.5pt;letter-spacing:.03em;">Orientações Gerais ao Estudante:</div>
+    <ul style="margin:0;padding-left:16px;">
+      <li>Utilize exclusivamente caneta esferográfica de tinta azul ou preta; respostas a lápis não serão consideradas.</li>
+      <li>Preencha seu nome completo, turma e data de forma legível antes de iniciar a prova.</li>
+      <li>Pinte totalmente o círculo correspondente à alternativa escolhida, sem ultrapassar os limites da marcação.</li>
+      <li>Não rasure, não amasse, não dobre e não utilize corretivo no cartão-resposta.</li>
+      <li>Marcar mais de uma alternativa na mesma questão ou deixar o campo em branco anula o item.</li>
+      <li>A avaliação é individual e sem consulta a materiais ou colegas.</li>
+      <li>Mantenha celulares, smartwatches e fones de ouvido desligados e guardados na mochila durante toda a prova.</li>
+      <li>Reserve os minutos finais para transferir suas respostas, pois não haverá tempo extra para preenchimento do gabarito.</li>
+      <li>Confira se a numeração das questões corresponde exatamente às linhas preenchidas no cartão-resposta antes de entregar.</li>
+    </ul>
+    ${capaOrientacoes?`<div style="margin-top:5px;padding-top:4px;border-top:1px dashed #777;font-style:italic;"><strong>Orientações complementares do professor:</strong><br>${esc(capaOrientacoes)}</div>`:''}
+  </div>
   <div style="font-size:9.5pt;font-weight:bold;color:#000;margin:8px 0 3px;border-bottom:1px solid #000;padding-bottom:2px;">Rubricas</div>
   <table style="width:100%;border-collapse:collapse;margin-bottom:4px;color:#000;">
     <tr>${_thL('Habilidade da área de conhecimento ou UCs')}${_thCabc('A')}${_thCabc('B')}${_thCabc('C')}</tr>
