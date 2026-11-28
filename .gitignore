@@ -5,6 +5,7 @@
 *.zip
 *.xlsx
 indexbom.html
+scratch/
 
 # Pasta de livros
 livros sesi/

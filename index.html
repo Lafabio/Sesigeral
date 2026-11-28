@@ -2815,16 +2815,28 @@ function renderStep1(container, { onNext }) {
       </div>
       <form id="form-identificacao">
         <div class="input-row">
-          <div class="field"><label for="disciplina">Disciplina *</label>
+          <div class="field"><label for="disciplina">Disciplina / Unidade Curricular *</label>
             ${usarSelect ? `
             <select class="select" id="disciplina" required>
               <option value="">Selecione</option>
               ${disciplinasCadastradas.map((d) => `<option value="${escapeHtml(d)}" ${disciplinaAtual === d ? 'selected' : ''}>${escapeHtml(d)}</option>`).join('')}
+              <optgroup label="Novas UCs — 3º Ano Ensino Médio (Engenharias/Tecnologias)">
+                <option value="Introdução às Engenharias" ${disciplinaAtual === 'Introdução às Engenharias' ? 'selected' : ''}>Introdução às Engenharias</option>
+                <option value="Indústria 4.0 e tecnologia dos materiais" ${disciplinaAtual === 'Indústria 4.0 e tecnologia dos materiais' ? 'selected' : ''}>Indústria 4.0 e tecnologia dos materiais</option>
+                <option value="Produção e Inovação Aberta" ${disciplinaAtual === 'Produção e Inovação Aberta' ? 'selected' : ''}>Produção e Inovação Aberta</option>
+                <option value="Robótica e Inteligência Artificial" ${disciplinaAtual === 'Robótica e Inteligência Artificial' ? 'selected' : ''}>Robótica e Inteligência Artificial</option>
+              </optgroup>
               <option value="__outra__" ${disciplinaNaoCadastrada ? 'selected' : ''}>+ Outra disciplina...</option>
             </select>
             <input class="input mt-8" id="disciplina-outra" value="${escapeHtml(disciplinaNaoCadastrada ? disciplinaAtual : '')}" placeholder="Digite a disciplina" style="${disciplinaNaoCadastrada ? '' : 'display:none;'}" />
             ` : `
-            <input class="input" id="disciplina" required value="${escapeHtml(disciplinaAtual)}" placeholder="Ex: Matemática" />
+            <input class="input" id="disciplina" list="lista-ucs-sugeridas" required value="${escapeHtml(disciplinaAtual)}" placeholder="Ex: Introdução às Engenharias" />
+            <datalist id="lista-ucs-sugeridas">
+              <option value="Introdução às Engenharias">
+              <option value="Indústria 4.0 e tecnologia dos materiais">
+              <option value="Produção e Inovação Aberta">
+              <option value="Robótica e Inteligência Artificial">
+            </datalist>
             <p class="field__hint">Cadastre suas disciplinas em <strong>Config</strong> para escolher por uma lista da próxima vez.</p>
             `}
           </div>
@@ -3682,6 +3694,7 @@ function abrirModalHabilidade({ onSelecionar }) {
             </span>
           </div>
           <div class="habilidade-card__texto">${destacarTermosHabilidade(h.habilidade, termosAtuais)}</div>
+          ${h.competencia ? `<div class="text-faint text-xs mt-4" style="line-height:1.3;color:var(--ink-muted);">${h.bimestre ? `<strong>${h.bimestre}º Bimestre</strong> · ` : ''}${destacarTermosHabilidade(h.competencia, termosAtuais)}</div>` : ''}
         </div>
       `);
       card.addEventListener('click', () => { onSelecionar(h); fechar(); });
@@ -3797,7 +3810,41 @@ function renderStep2(container, { onNext }) {
             <button class="btn-icon btn-remover" data-codigo="${escapeHtml(hab.codigo)}">✕</button>
           </div>
         </div>
-        <div class="habilidade-card__texto mt-8 mb-16">${escapeHtml(hab.habilidade)}</div>
+        <div class="habilidade-card__texto mt-8 mb-8">${escapeHtml(hab.habilidade)}</div>
+        ${hab.competencia ? `<div style="font-size:.78rem;color:var(--ink-muted);margin-bottom:10px;"><strong>Competência:</strong> ${escapeHtml(hab.competencia)}</div>` : ''}
+        ${hab.objetivosAprendizagem?.length ? `
+          <details style="margin:4px 0 14px 0;font-size:.8rem;background:var(--surface-alt);border:1px solid var(--border);border-radius:6px;padding:8px 12px;">
+            <summary style="cursor:pointer;font-weight:600;color:var(--primary);">🎯 Objetivos de Aprendizagem, Objetos e Conexões SESI (${hab.objetivosAprendizagem.length})</summary>
+            <div style="margin-top:8px;">
+              <div style="font-weight:600;color:var(--ink);margin-bottom:4px;">Objetivos de Aprendizagem:</div>
+              <ul style="margin:0 0 8px 18px;padding:0;line-height:1.45;">
+                ${hab.objetivosAprendizagem.map(o => `<li>${escapeHtml(o)}</li>`).join('')}
+              </ul>
+              ${hab.objetosConhecimento?.length ? `
+                <div style="font-weight:600;color:var(--ink);margin-bottom:4px;">Objetos de Conhecimento por Habilidade:</div>
+                <ul style="margin:0 0 8px 18px;padding:0;line-height:1.45;">
+                  ${hab.objetosConhecimento.map(oc => `<li>${escapeHtml(oc)}</li>`).join('')}
+                </ul>
+              ` : ''}
+              ${hab.conhecimentosTematicos ? `
+                <div style="font-weight:600;color:var(--ink);margin-bottom:2px;">Conexões Temáticas / Contextualização:</div>
+                <p style="margin:0 0 8px 0;line-height:1.45;color:var(--ink-muted);">${escapeHtml(hab.conhecimentosTematicos)}</p>
+              ` : ''}
+              ${hab.conhecimentosArea ? `
+                <div style="font-weight:600;color:var(--ink);margin-bottom:2px;">Conhecimentos Integrados das Áreas:</div>
+                <div style="font-size:.75rem;color:var(--ink-muted);line-height:1.4;">
+                  ${hab.conhecimentosArea.matematica?.length ? `<div style="margin-bottom:3px;"><strong>📐 Matemática:</strong> ${hab.conhecimentosArea.matematica.map(escapeHtml).join(' ')}</div>` : ''}
+                  ${hab.conhecimentosArea.fisica?.length ? `<div style="margin-bottom:3px;"><strong>⚡ Física:</strong> ${hab.conhecimentosArea.fisica.map(escapeHtml).join(' ')}</div>` : ''}
+                  ${hab.conhecimentosArea.quimica?.length ? `<div style="margin-bottom:3px;"><strong>🧪 Química:</strong> ${hab.conhecimentosArea.quimica.map(escapeHtml).join(' ')}</div>` : ''}
+                  ${hab.conhecimentosArea.biologia?.length ? `<div style="margin-bottom:3px;"><strong>🧬 Biologia:</strong> ${hab.conhecimentosArea.biologia.map(escapeHtml).join(' ')}</div>` : ''}
+                </div>
+              ` : ''}
+              ${hab.habilidadesFGB && (hab.habilidadesFGB.ciencias?.length || hab.habilidadesFGB.matematica?.length) ? `
+                <div style="margin-top:8px;font-size:.75rem;"><strong>Habilidades FGB Relacionadas:</strong> ${[...(hab.habilidadesFGB.ciencias || []), ...(hab.habilidadesFGB.matematica || [])].join(', ')}</div>
+              ` : ''}
+            </div>
+          </details>
+        ` : ''}
         <div id="analise-${id}"></div>
       </div>
     `);
@@ -3868,8 +3915,23 @@ function renderStep2(container, { onNext }) {
     if (jaExiste) { showToast('Esta habilidade já foi adicionada.', 'error'); return; }
 
     state.plano.habilidades = [...(state.plano.habilidades || []), {
-      codigo: h.codigo, habilidade: h.habilidade, componente: h.componente, area: h.area,
-      competencia: h.competencia, bimestres: h.bimestres || [], conteudosVinculados: h.conteudos || [], analiseIA: null
+      codigo: h.codigo,
+      habilidade: h.habilidade,
+      componente: h.componente,
+      area: h.area,
+      competencia: h.competencia,
+      bimestres: h.bimestres || [],
+      bimestre: h.bimestre,
+      conteudosVinculados: h.conteudos || [],
+      unidadeCurricular: h.unidadeCurricular || h.componente,
+      eixosEstruturantes: h.eixosEstruturantes || [],
+      objetivosAprendizagem: h.objetivosAprendizagem || [],
+      objetosConhecimento: h.objetosConhecimento || [],
+      conhecimentosTematicos: h.conhecimentosTematicos || '',
+      conhecimentosArea: h.conhecimentosArea || null,
+      habilidadesFGB: h.habilidadesFGB || null,
+      recursos: h.recursos || [],
+      analiseIA: null
     }];
     salvarPlanoAtual();
     render();

@@ -112,7 +112,14 @@
     r += '\n=== HABILIDADES BNCC/SESI SELECIONADAS ===\n';
     if (habs.length) {
       habs.forEach(function (h, idx) {
-        r += '[' + (idx + 1) + '] Código: ' + h.codigo + ' | Área: ' + (h.area || '—') + ' | Componente: ' + (h.componente || '—') + '\nDescrição: ' + h.habilidade + '\n';
+        r += '[' + (idx + 1) + '] Código: ' + h.codigo + ' | Área: ' + (h.area || '—') + ' | Componente/UC: ' + (h.componente || h.unidadeCurricular || '—') + '\nDescrição: ' + h.habilidade + '\n';
+        if (h.competencia) r += 'Competência: ' + h.competencia + '\n';
+        if (h.objetivosAprendizagem && h.objetivosAprendizagem.length) {
+          r += 'Objetivos de Aprendizagem SESI: ' + h.objetivosAprendizagem.join('; ') + '\n';
+        }
+        if (h.conhecimentosTematicos) {
+          r += 'Conexão Temática / Contexto: ' + h.conhecimentosTematicos + '\n';
+        }
       });
     } else {
       r += 'Nenhuma habilidade selecionada.\n';

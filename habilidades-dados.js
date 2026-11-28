@@ -1,6 +1,11 @@
 /* ============================================================================
-   habilidades-dados.js — Matriz de Habilidades SESI / BNCC
-   270 habilidades curriculares para o Planejamento de Aulas SESI.
+   habilidades-dados.js — Matriz de Habilidades SESI / BNCC e UCs
+   301 habilidades curriculares para o Planejamento de Aulas SESI
+   Inclui as Unidades Curriculares e Habilidades IFA/ES do 3º Ano do Ensino Médio:
+   - Introdução às Engenharias
+   - Indústria 4.0 e tecnologia dos materiais
+   - Produção e Inovação Aberta
+   - Robótica e Inteligência Artificial
    ============================================================================ */
 (function (global) {
   'use strict';
@@ -3838,8 +3843,2334 @@
     "versao": 2,
     "bimestres": [],
     "conteudos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.101",
+    "habilidade": "Compreender as habilidades do profissional de engenharia como parte de uma formação mais ampla, envolvendo questões que incluem as dimensões humana e social, econômica, científica e política.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Introdução às Engenharias",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C1 - Analisar a relevância do profissional das Engenharias e suas tecnologias para o desenvolvimento da sociedade, que impliquem em resolução de problemas, frente às questões de diferentes naturezas que impactam o mundo contemporâneo.",
+    "versao": 2,
+    "bimestres": [
+      1
+    ],
+    "conteudos": [
+      "Mercado de trabalho das engenharias",
+      "Campo de trabalho de engenheiros em outros países",
+      "Evolução histórica do perfil do profissional de engenharia ao longo do tempo",
+      "Base técnica e lógica sistêmica na organização da produção",
+      "Gerenciamento de pessoas e processos",
+      "Presença e representatividade de mulheres nas engenharias"
+    ],
+    "unidadeCurricular": "Introdução às Engenharias",
+    "bimestre": 1,
+    "eixosEstruturantes": [
+      "Mediação e intervenção sociocultural",
+      "Mundo do Trabalho e Transformação Social"
+    ],
+    "objetivosAprendizagem": [
+      "Compreender o profissional da engenharia como indivíduo que combina conhecimentos das ciências, da matemática, das tecnologias e da economia para solucionar problemas técnicos com os quais a sociedade se depara.",
+      "Compreender as mudanças ocorridas na organização do trabalho do profissional de engenharia, ao longo dos tempos, relacionando o componente intelectual do trabalhador e o componente físico-manual.",
+      "Compreender a articulação entre a base técnica e a lógica sistêmica de organização da produção e formas participativas de atuação.",
+      "Conhecer os perfis de profissionais de engenharia no mercado de trabalho.",
+      "Identificar a representatividade de mulheres nas engenharias."
+    ],
+    "objetosConhecimento": [
+      "Mercado de trabalho das engenharias: autônomos, construtoras, indústrias química, alimentícia, siderúrgica, automobilística, eletroeletrônicos, materiais de construção, bancos, vendas e pesquisa.",
+      "Campo de trabalho de engenheiros em outros países.",
+      "Evolução histórica do perfil do profissional de engenharia ao longo do tempo.",
+      "Base técnica e lógica sistêmica na organização da produção e na atuação do profissional de engenharia, incluindo gerenciamento de pessoas e processos.",
+      "Perfis de profissionais de engenharia no mercado de trabalho, evidenciando a presença das mulheres na área."
+    ],
+    "conhecimentosTematicos": "Conectar: apresentar fatos/fenômenos/tragédias como enchentes do RS ou seca na Amazônia para analisar e buscar soluções (plano de ação para minimizar impactos sociais, ambientais e de saúde). Condições estruturais de moradias (Civil), geração e transmissão elétrica (Elétrica), poluição dos rios (Ambiental), distribuição de alimentos (Alimentos), softwares de previsão e monitoramento (Computação), máquinas de recuperação de áreas devastadas (Mecânica) e gerenciamento de equipes (Produção). Comparar caminhos entre Brasil e outros países (ex: enchentes na Espanha). Relação com ODS.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Introdução ao uso da estatística para analisar dados ambientais (chuvas, risco de enchentes).",
+        "Utilização de funções para modelar situações reais (fluxo de água em rios e reservatórios, suporte de infraestrutura urbana).",
+        "Exploração de conceitos de área e volume para calcular espaços e materiais em construção em áreas de risco."
+      ],
+      "fisica": [
+        "Pressão exercida pela água em enchentes e desastres naturais; forças em estruturas e dimensionamento de sistemas de contenção.",
+        "Princípios básicos de eletricidade para levar energia a locais isolados ou afetados (circuitos elétricos simples e geração de energia).",
+        "Conceito de força e resistência dos materiais na construção civil (esforços mecânicos e estruturas seguras)."
+      ],
+      "quimica": [
+        "Poluição e qualidade da água em enchentes; métodos de purificação e preservação ambiental.",
+        "Tipos de materiais na construção civil (concreto, metais) e suas propriedades para áreas de risco.",
+        "Reações químicas no tratamento de poluentes ou resíduos de desastres naturais."
+      ],
+      "biologia": [
+        "Ecossistemas locais afetados por enchentes e secas; papel da engenharia ambiental na recuperação de áreas degradadas.",
+        "Saneamento básico e saúde pública em áreas afetadas.",
+        "Biotecnologia e uso de microrganismos para tratamento de águas poluídas e sustentabilidade."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT203.d.9",
+        "SESI.EM13CNT302.a.17",
+        "SESI.EM13CNT101.d.1",
+        "SESI.EM13CNT205.d.11",
+        "SESI.EM13CNT207.e.13",
+        "SESI.EM13CNT103.s.3",
+        "SESI.EM13CNT208.d.14",
+        "SESI.EM13CNT301.a.16",
+        "SESI.EM13CNT303.a.18",
+        "SESI.EM13CNT106.s.6",
+        "SESI.EM13CNT107.a.7",
+        "SESI.EM13CNT307.s.22",
+        "SESI.EM13CNT308.a.23",
+        "SESI.EM13CNT104.s.4",
+        "SESI.EM13CNT206.s.12"
+      ],
+      "matematica": [
+        "SESI.EM13MAT101.s.1",
+        "SESI.EM13MAT307.s.21",
+        "SESI.EM13MAT201.s.8",
+        "SESI.EM13MAT102.s.2",
+        "SESI.EM13MAT104.s.4"
+      ]
+    },
+    "recursos": [
+      "https://www.creaba.org.br/engenheiros-lideram-esforcos-contra-enchentes-e-doencas-hidricas-no-rs/",
+      "https://engenharia360.com/solucoes-de-paises-para-combate-das-enchentes/",
+      "https://www.confea.org.br/especialistas-listam-acoes-para-reconstruir-o-rs-e-evitar-novos-desastres",
+      "https://ligasteam.com.br/steam-no-brasil"
+    ]
+  },
+  {
+    "codigo": "SESI.IFA.ES.102",
+    "habilidade": "Analisar áreas de formação e atuação profissional nas diversas engenharias, alinhando-as às demandas tecnológicas, socioeconômicas e ambientais do mundo contemporâneo, com reconhecimento e valorização da contribuição das mulheres na profissão.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Introdução às Engenharias",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C1 - Analisar a relevância do profissional das Engenharias e suas tecnologias para o desenvolvimento da sociedade, que impliquem em resolução de problemas, frente às questões de diferentes naturezas que impactam o mundo contemporâneo.",
+    "versao": 2,
+    "bimestres": [
+      1
+    ],
+    "conteudos": [
+      "Proposta pedagógica dos cursos de engenharia",
+      "Universidades e mercado de trabalho das engenharias",
+      "Campos de atuação e trabalho colaborativo",
+      "Protagonismo das mulheres na engenharia",
+      "Método de projeto de engenharia",
+      "Metodologias de resolução de problemas (Matriz GUT, Decisão Racional, SWOT)",
+      "Impactos sociais e ambientais gerados pelas engenharias"
+    ],
+    "unidadeCurricular": "Introdução às Engenharias",
+    "bimestre": 1,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Mundo do Trabalho e Transformação Social"
+    ],
+    "objetivosAprendizagem": [
+      "Conhecer a proposta pedagógica e as universidades que ofertam os cursos superiores de engenharia.",
+      "Identificar possíveis campos de atuação das engenharias para viabilizar seu projeto de vida.",
+      "Reconhecer o trabalho colaborativo de profissionais de áreas correlatas às engenharias.",
+      "Retomar o método de projeto de engenharia.",
+      "Analisar alternativas para a resolução de problemas, fundamentando a escolha da solução mais adequada com base em critérios racionais e técnicos.",
+      "Analisar os impactos sociais e ambientais das engenharias, considerando seus benefícios, desafios e possíveis soluções."
+    ],
+    "objetosConhecimento": [
+      "Proposta pedagógica dos cursos de engenharia (Civil, Mecânica, Elétrica, Produção, Química, Controle e Automação).",
+      "Universidades que ofertam cursos de engenharia (grade curricular, estágio, ENADE).",
+      "Campos de atuação das engenharias, evidenciando trabalhos colaborativos e protagonismo feminino.",
+      "Metodologias para resolução de problemas (Matriz GUT, Método de análise de decisão racional, análise SWOT).",
+      "Impactos sociais e ambientais gerados pelas Engenharias.",
+      "Método de projeto de engenharia: síntese, análise, comunicação e implementação."
+    ],
+    "conhecimentosTematicos": "Onde estudar? Formação de engenheiros em outros países e herança cultural brasileira. Proposta pedagógica de faculdades públicas e privadas. Obras de engenharia que mudaram o mundo. Relação com ODS e interferência da territorialidade na formação profissional.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Funções (lineares, exponenciais, logarítmicas) para modelagem de crescimento urbano e populacional.",
+        "Geometria e trigonometria no cálculo de áreas, volumes e forças para estruturas.",
+        "Análise de dados e probabilidade para variabilidade, controle de qualidade e tomada de decisões ligadas a ODS.",
+        "Conceitos financeiros (juros, análise de custos) para viabilidade econômica de projetos de engenharia."
+      ],
+      "fisica": [
+        "Leis de Newton, trabalho, energia e impulso aplicados ao design de estruturas e movimento.",
+        "Princípios de tensão, corrente e resistência para circuitos e sistemas de controle.",
+        "Calor, energia e eficiência térmica com foco em soluções sustentáveis de baixo impacto.",
+        "Reflexão, refração e ondas para sensoriamento, telecomunicações e eletrônica.",
+        "Energias renováveis e eficiência energética integradas à territorialidade."
+      ],
+      "quimica": [
+        "Propriedades dos elementos e ligações químicas na escolha de materiais estruturais.",
+        "Cinética e equilíbrio químico em processos industriais sustentáveis.",
+        "Compostos orgânicos e aplicações em petróleo, bioprocessos e bioenergia.",
+        "Termoquímica (entalpia, entropia) e eficiência energética em processos industriais.",
+        "Química verde, controle de emissões e baixo impacto ambiental."
+      ],
+      "biologia": [
+        "Ecossistemas, cadeias alimentares e ciclos biogeoquímicos na mitigação de impactos de obras de engenharia.",
+        "Genética e biotecnologia em bioprocessos e tratamento de resíduos.",
+        "Microrganismos e controle biológico para tratamento de água e efluentes.",
+        "Ciclos de carbono, nitrogênio e água no planejamento de desenvolvimento sustentável territorial."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT202.s.8",
+        "SESI.EM13CNT208.d.14",
+        "SESI.EM13CNT301.a.16",
+        "SESI.EM13CNT203.d.9",
+        "SESI.EM13CNT302.a.17",
+        "SESI.EM13CNT103.s.3",
+        "SESI.EM13CNT207.d.13",
+        "SESI.EM13CNT307.s.22",
+        "SESI.EM13CNT308.a.23",
+        "SESI.EM13CNT104.s.4",
+        "SESI.EM13CNT206.s.12",
+        "SESI.EM13CNT306.a.21"
+      ],
+      "matematica": [
+        "SESI.EM13MAT201.s.8",
+        "SESI.EM13MAT104.s.4",
+        "SESI.EM13MAT303.s.16",
+        "SESI.EM13MAT106.s.6"
+      ]
+    },
+    "recursos": [
+      "https://tabula.com.br/blog/post/10-paises-para-um-engenheiro-trabalhar",
+      "https://youtu.be/TMKTgHCbofM?si=DdO93ObQ3vRMOzUS",
+      "https://www.feicon.com.br/pt-br/blog/construtores---engenheiros---projetistas/7-obras-de-engenharia-que-mudaram-o-mundo.html"
+    ]
+  },
+  {
+    "codigo": "SESI.IFA.ES.201",
+    "habilidade": "Descrever a influência das tecnologias ancestrais para fabricação de produtos na contemporaneidade.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Indústria 4.0 e tecnologia dos materiais",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C2 - Investigar a evolução tecnológica na fabricação de produtos, distinguindo a influência das tecnologias ancestrais, as inovações da Indústria 4.0, e os materiais mais adequados para diferentes processos de engenharia.",
+    "versao": 2,
+    "bimestres": [
+      1
+    ],
+    "conteudos": [
+      "Tecnologias ancestrais na indústria moderna",
+      "Fibras naturais (coco, sisal, bambu) e compósitos modernos",
+      "Economia circular e reaproveitamento de materiais",
+      "Biomimética e design inspirado na natureza",
+      "Compósitos de fibras naturais e resinas biodegradáveis",
+      "Responsabilidade social e impacto em comunidades produtoras"
+    ],
+    "unidadeCurricular": "Indústria 4.0 e tecnologia dos materiais",
+    "bimestre": 1,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Mundo do Trabalho e Transformação Social",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Conhecer as tecnologias ancestrais como parte inovadora e sustentável na indústria moderna.",
+      "Explorar a aplicação contemporânea das tecnologias ancestrais.",
+      "Compreender de que maneira as tecnologias ancestrais podem oferecer soluções para desafios sociais, econômicos e ambientais na contemporaneidade."
+    ],
+    "objetosConhecimento": [
+      "Identificação e uso de fibras naturais (coco, sisal, bambu) na engenharia moderna.",
+      "Economia circular aplicada ao reaproveitamento de materiais na indústria.",
+      "Biomimética e design inspirado em estruturas biológicas para engenharia sustentável.",
+      "Combinação de fibras e resinas biodegradáveis na criação de compósitos para construção civil e transportes.",
+      "Impacto socioeconômico em comunidades produtoras e responsabilidade socioambiental na engenharia de materiais."
+    ],
+    "conhecimentosTematicos": "Tecnologias ancestrais e biomimética: uso de fibras naturais na composição de novos ambientes e produtos, reciclagem de materiais e redução do impacto ecológico.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Padrões geométricos inspirados na natureza (hexágonos, espirais) para resistência de materiais.",
+        "Média, mediana e desvio padrão na interpretação de ensaios de tração e elasticidade de fibras.",
+        "Modelagem de crescimento e decomposição de materiais com funções exponenciais e lineares."
+      ],
+      "fisica": [
+        "Resistência dos materiais, tração e compressão em fibras naturais (Lei de Hooke e módulo de elasticidade).",
+        "Conceitos térmicos e isolamento térmico de construções com materiais naturais.",
+        "Eficiência energética e pegada de energia na fabricação de produtos naturais versus sintéticos."
+      ],
+      "quimica": [
+        "Componentes estruturais de fibras vegetais (celulose, lignina) e suas propriedades biodegradáveis.",
+        "Mecanismos de biodegradação por reações com microrganismos.",
+        "Química de polímeros naturais e compósitos sustentáveis."
+      ],
+      "biologia": [
+        "Estruturas resistentes em plantas e animais como inspiração para novos compósitos estruturais.",
+        "Ciclos biogeoquímicos de materiais orgânicos (ciclo do carbono e celulose).",
+        "Preservação da biodiversidade associada ao manejo sustentável de fibras naturais."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT202.s.8",
+        "SESI.EM13CNT204.d.10",
+        "SESI.EM13CNT208.d.14",
+        "SESI.EM13CNT101.d.1",
+        "SESI.EM13CNT201.d.7",
+        "SESI.EM13CNT303.a.18"
+      ],
+      "matematica": [
+        "SESI.EM13MAT104.s.4",
+        "SESI.EM13MAT303.s.16",
+        "SESI.EM13MAT106.s.6"
+      ]
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.202",
+    "habilidade": "Distinguir técnicas da Indústria 4.0 para automação avançada, eficiência operacional, customização e cadeia de suprimentos conectada.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Indústria 4.0 e tecnologia dos materiais",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C2 - Investigar a evolução tecnológica na fabricação de produtos, distinguindo a influência das tecnologias ancestrais, as inovações da Indústria 4.0, e os materiais mais adequados para diferentes processos de engenharia.",
+    "versao": 2,
+    "bimestres": [
+      1
+    ],
+    "conteudos": [
+      "Internet das Coisas (IoT) industrial",
+      "Big Data Analytics e Computação em Nuvem",
+      "Inteligência Artificial e Machine Learning na indústria",
+      "Manufatura Aditiva (impressão 3D) e customização em massa",
+      "Robótica avançada e Sistemas Ciber-físicos (CPS)",
+      "Realidade Virtual (VR) e Realidade Aumentada (AR)",
+      "Manutenção preditiva",
+      "Gestão inteligente de energia e Segurança Cibernética"
+    ],
+    "unidadeCurricular": "Indústria 4.0 e tecnologia dos materiais",
+    "bimestre": 1,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Mundo do Trabalho e Transformação Social",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Diferenciar as técnicas utilizadas na indústria 4.0.",
+      "Compreender os impactos da indústria 4.0 como automação avançada, eficiência operacional, customização em massa, manufatura aditiva, manutenção preditiva e cadeia de suprimentos conectada."
+    ],
+    "objetosConhecimento": [
+      "IoT na comunicação máquina-a-máquina (M2M) e processos industriais eficientes.",
+      "Big Data e Machine Learning aplicados à otimização da produção e manutenção preditiva.",
+      "Manufatura aditiva (impressão 3D) para prototipagem rápida e personalização.",
+      "Sistemas ciber-físicos (CPS), robótica colaborativa e integração físico-digital.",
+      "Realidade virtual/aumentada no treinamento e simulação de plantas industriais.",
+      "Computação em nuvem, cibersegurança e gestão sustentável de recursos naturais e energia na indústria."
+    ],
+    "conhecimentosTematicos": "Como a Indústria 4.0 transforma o mercado de trabalho, a logística e a sustentabilidade? Automação avançada, redução de erros, impacto na qualificação profissional e otimização do uso de água, energia e matérias-primas.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Estatística descritiva (média, desvio padrão) e gráficos para interpretação de sensores IoT.",
+        "Geometria espacial para manufatura aditiva (fatiamento 3D) e cinemática de robôs.",
+        "Funções e regressões na previsão de consumo elétrico e ajustes de modelos de machine learning."
+      ],
+      "fisica": [
+        "Mecânica e dinâmica em robôs industriais e sistemas ciber-físicos.",
+        "Circuitos eletrônicos, transdutores e sensores em redes IoT industriais.",
+        "Óptica e ondas eletromagnéticas aplicadas a sensores de visão computacional, VR e AR."
+      ],
+      "quimica": [
+        "Química de materiais e polímeros específicos para filamentos e resinas de impressão 3D.",
+        "Propriedades físico-químicas de novos materiais para robótica avançada.",
+        "Química ambiental para avaliação de emissões e desenvolvimento de processos industriais limpos."
+      ],
+      "biologia": [
+        "Bionica e biomimética aplicadas ao design de manipuladores robóticos.",
+        "Avaliação do ciclo de vida de produtos e biodegradabilidade de resíduos industriais.",
+        "Gestão de recursos hídricos e controle de impacto em ecossistemas fabris."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT208.d.14",
+        "SESI.EM13CNT101.d.1",
+        "SESI.EM13CNT205.d.11",
+        "SESI.EM13CNT207.e.13",
+        "SESI.EM13CNT308.a.23",
+        "SESI.EM13CNT309.d.24",
+        "SESI.EM13CNT106.s.6"
+      ],
+      "matematica": [
+        "SESI.EM13MAT104.s.4",
+        "SESI.EM13MAT303.s.16",
+        "SESI.EM13MAT106.s.6",
+        "SESI.EM13MAT315.s.30",
+        "SESI.EM13MAT405.s.37"
+      ]
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.301",
+    "habilidade": "Analisar as normas regulamentadoras e a identificação de riscos ocupacionais, visando a promoção de um ambiente seguro, com base na segurança e saúde no trabalho.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Produção e Inovação Aberta",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C3 - Discutir a segurança e a saúde no trabalho, a gestão produtiva, a logística, a viabilidade do produto, suas limitações e impactos sociais, econômicos e ambientais, além das perspectivas para o futuro da indústria com foco na sustentabilidade.",
+    "versao": 2,
+    "bimestres": [
+      1
+    ],
+    "conteudos": [
+      "Normas Regulamentadoras (NR 6, NR 12, NR 35)",
+      "Programa de Gestão de Riscos (PGR)",
+      "Riscos Ocupacionais (físicos, químicos, biológicos, ergonômicos e mecânicos)",
+      "Comissão Interna de Prevenção de Acidentes (CIPA)",
+      "Equipamentos de Proteção Individual e Coletiva (EPI e EPC)",
+      "Primeiros socorros e planos de emergência",
+      "Ergonomia e saúde ocupacional"
+    ],
+    "unidadeCurricular": "Produção e Inovação Aberta",
+    "bimestre": 1,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Mediação e intervenção sociocultural",
+      "Mundo do Trabalho e Transformação Social"
+    ],
+    "objetivosAprendizagem": [
+      "Conhecer os princípios de segurança do trabalho e as normas regulamentadoras (NR) aplicáveis à indústria e aos espaços da escola (maker e laboratórios), incluindo prevenção de acidentes (PGR), uso correto de EPIs e procedimentos de emergência.",
+      "Compor uma CIPA (Comissão Interna de Prevenção de Acidentes).",
+      "Identificar os riscos ocupacionais associados aos processos produtivos com foco em um ambiente de trabalho seguro."
+    ],
+    "objetosConhecimento": [
+      "Noções das NRs do Ministério do Trabalho e Emprego (NR 6 - EPI, NR 12 - Máquinas e Equipamentos, NR 35 - Altura).",
+      "Identificação e avaliação de riscos ocupacionais (físicos, químicos, biológicos, ergonômicos e mecânicos).",
+      "Medidas de controle de risco, cultura de segurança e prevenção de sinistros.",
+      "Noções de ergonomia e planos de emergência/brigada escolar."
+    ],
+    "conhecimentosTematicos": "Construção de plano de ação na indústria química/manufatura e no espaço maker escolar: análise de incidentes por exposição química e ruído, cálculo de frequência de acidentes, determinação de limites de tolerância e adequação ergonômica de postos de trabalho.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Estatística de frequência e taxa de gravidade de acidentes de trabalho.",
+        "Gráficos de controle e limites de tolerância para ruído e substâncias químicas."
+      ],
+      "fisica": [
+        "Acústica e ruído industrial (nível de pressão sonora e decibéis).",
+        "Termodinâmica e estresse térmico em ambientes industriais.",
+        "Mecânica, forças e resistência de materiais em EPIs e proteção de máquinas."
+      ],
+      "quimica": [
+        "Toxicidade, volatilidade e reatividade de substâncias perigosas.",
+        "FISPQ e rotulagem preventiva (GHS) para armazenamento e descarte de reagentes.",
+        "Resistência de materiais poliméricos frente a solventes e ácidos."
+      ],
+      "biologia": [
+        "Fisiologia do trabalho e lesões por esforços repetitivos (LER/DORT).",
+        "Contaminação biológica em laboratórios e medidas de assepsia.",
+        "Efeitos de poluentes e poeiras no sistema respiratório dos trabalhadores."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT101.d.1",
+        "SESI.EM13CNT306.a.21",
+        "SESI.EM13CNT301.a.16",
+        "SESI.EM13CNT104.s.4",
+        "SESI.EM13CNT207.d.13",
+        "SESI.EM13CNT208.d.14"
+      ],
+      "matematica": [
+        "SESI.EM13MAT104.s.4",
+        "SESI.EM13MAT303.s.16",
+        "SESI.EM13MAT106.s.6"
+      ]
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.302",
+    "habilidade": "Articular metodologias de gestão, princípios de planejamento, análise de processos e identificação de oportunidades de melhoria, para otimizar fluxos e reduzir desperdícios da produção.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Produção e Inovação Aberta",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C3 - Discutir a segurança e a saúde no trabalho, a gestão produtiva, a logística, a viabilidade do produto, suas limitações e impactos sociais, econômicos e ambientais, além das perspectivas para o futuro da indústria com foco na sustentabilidade.",
+    "versao": 2,
+    "bimestres": [
+      1
+    ],
+    "conteudos": [
+      "Lean Manufacturing e Six Sigma",
+      "Ferramentas de Planejamento (Ciclo PDCA, 5W2H)",
+      "Mapeamento do Fluxo de Valor (VSM) e Fluxogramas",
+      "Kanban e Diagrama de Gantt",
+      "Melhoria contínua (Kaizen)",
+      "Indicadores de Desempenho (KPIs: tempo de ciclo, taxa de defeitos, OEE)",
+      "Sustentabilidade e eficiência energética na produção"
+    ],
+    "unidadeCurricular": "Produção e Inovação Aberta",
+    "bimestre": 1,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Mediação e intervenção sociocultural",
+      "Mundo do Trabalho e Transformação Social"
+    ],
+    "objetivosAprendizagem": [
+      "Conhecer metodologias de gestão da produção, como o sistema Kanban, Gantt ou produção enxuta, para otimização do fluxo de trabalho e redução de desperdícios.",
+      "Compreender os princípios da gestão da produção, incluindo planejamento de processos, análise de tempos e movimentos, otimização de fluxo de trabalho e layout de fábrica.",
+      "Identificar oportunidades de melhoria nos processos produtivos, implementando práticas de manutenção preditiva e preventiva, gestão da qualidade e eliminação de desperdícios."
+    ],
+    "objetosConhecimento": [
+      "Metodologias de gestão da produção: Lean Manufacturing, Six Sigma e 5S.",
+      "Ferramentas de planejamento (PDCA e cronogramas de Gantt).",
+      "Análise e mapeamento de processos (VSM e fluxograma de operações).",
+      "Filosofia Kaizen de melhoria contínua.",
+      "KPIs industriais: tempo de ciclo, lead time, produtividade e taxa de defeitos."
+    ],
+    "conhecimentosTematicos": "Estudo de caso de otimização na indústria de alimentos/manufatura: identificação de gargalos de produção, redução de desperdício de matéria-prima e consumo de água/energia, reutilização de subprodutos e diminuição de emissões.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Estatística e probabilidade no controle de qualidade e taxas de defeito.",
+        "Modelagem de tempos de ciclo, balanceamento de linhas e teoria das filas.",
+        "Cálculos de KPIs de eficiência operacional (OEE) e análise de custos de não-qualidade."
+      ],
+      "fisica": [
+        "Mecânica e dinamômetro de movimentação de materiais no layout fabril.",
+        "Termodinâmica e conservação de energia em maquinários térmicos e motores.",
+        "Desgaste por atrito e lubrificação em componentes mecânicos industriais."
+      ],
+      "quimica": [
+        "Controle de reações químicas e rendimento estequiométrico em processos produtivos.",
+        "Minimização de resíduos químicos e reutilização de solventes industriais."
+      ],
+      "biologia": [
+        "Tratamento biológico de efluentes e redução da geração de lodo orgânico.",
+        "Controle sanitário e boas práticas de fabricação (BPF) no processamento de alimentos."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT101.d.1",
+        "SESI.EM13CNT203.d.9",
+        "SESI.EM13CNT206.s.12",
+        "SESI.EM13CNT105.a.5",
+        "SESI.EM13CNT306.a.21"
+      ],
+      "matematica": [
+        "SESI.EM13MAT104.s.4",
+        "SESI.EM13MAT303.s.16",
+        "SESI.EM13MAT106.s.6"
+      ]
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.401",
+    "habilidade": "Resolver problemas do cotidiano voltados às engenharias, utilizando princípios e fundamentos do pensamento computacional, algoritmos, estrutura de dados, lógica de programação e fluxograma.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Robótica e Inteligência Artificial",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C4 - Resolver problemas de maneira crítica por meio do pensamento computacional e do desenvolvimento de algoritmos, utilizando linguagens de programação aplicadas às Engenharias.",
+    "versao": 2,
+    "bimestres": [
+      1
+    ],
+    "conteudos": [
+      "Fundamentos do pensamento computacional (decomposição, padrões, abstração, algoritmos)",
+      "Lógica de programação e operadores booleanos",
+      "Estruturas de dados básicas (variáveis, vetores, matrizes)",
+      "Fluxogramas e diagramação de processos",
+      "Automação de cálculos em engenharias",
+      "Softwares de modelagem e simulação (AutoCAD, Revit, MATLAB, Python)",
+      "Transformações na engenharia com o advento da robótica"
+    ],
+    "unidadeCurricular": "Robótica e Inteligência Artificial",
+    "bimestre": 1,
+    "eixosEstruturantes": [
+      "Mediação e intervenção sociocultural",
+      "Mundo do Trabalho e Transformação Social",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Compreender estruturas lógicas de programação e os fundamentos do pensamento computacional, como decomposição, reconhecimento de padrões, abstração e algoritmos.",
+      "Identificar a aplicabilidade de estruturas lógicas de programação e dos fundamentos do pensamento computacional.",
+      "Relacionar os princípios do pensamento computacional com situações práticas encontradas na engenharia.",
+      "Desenvolver fluxogramas que ilustrem a execução de algoritmos e facilitem a compreensão da sequência lógica das operações.",
+      "Comparar as realidades das indústrias com e sem o uso de processos autônomos e demais tecnologias emergentes."
+    ],
+    "objetosConhecimento": [
+      "Pensamento computacional nos quatro pilares.",
+      "Algoritmos, estruturas de controle de fluxo e repetição.",
+      "Elaboração e leitura de fluxogramas técnicos.",
+      "Automação industrial e evolução da computação aplicada às engenharias."
+    ],
+    "conhecimentosTematicos": "Comparação histórica: evolução da engenharia e da medicina (ex: cirurgia por robô vs tradicional), algoritmos para otimização de tráfego urbano em horários de pico, ferramentas essenciais de desenho e cálculo (Python, MATLAB, AutoCAD) e resolução de problemas alinhados a ODS.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Sistemas de equações lineares resolvidos computacionalmente.",
+        "Geometria analítica e coordenadas cartesianas em simulações numéricas.",
+        "Tratamento de dados estatísticos e algoritmos de decisão probabilística."
+      ],
+      "fisica": [
+        "Algoritmos para modelagem do movimento retilíneo e circular.",
+        "Simulação computacional das Leis de Newton e predição de trajetórias mecânicas."
+      ],
+      "quimica": [
+        "Algoritmos para balanceamento estequiométrico e proporções de reagentes.",
+        "Simulação de propriedades de materiais (densidade, temperatura, pressão de gases)."
+      ],
+      "biologia": [
+        "Modelagem computacional de propagação de epidemias e curvas de contaminação.",
+        "Árvores genealógicas e algoritmos probabilísticos de genética mendeliana.",
+        "Simulação de trocas gasosas e circulação em sistemas biológicos."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT101.d.1",
+        "SESI.EM13CNT308.a.23",
+        "SESI.EM13CNT309.d.24"
+      ],
+      "matematica": [
+        "SESI.EM13MAT101.s.1",
+        "SESI.EM13MAT307.s.21",
+        "SESI.EM13MAT201.s.8",
+        "SESI.EM13MAT104.s.4",
+        "SESI.EM13MAT303.s.16",
+        "SESI.EM13MAT106.s.6",
+        "SESI.EM13MAT315.s.30",
+        "SESI.EM13MAT405.s.37"
+      ]
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.402",
+    "habilidade": "Explorar conceitos de inteligência artificial, compreendendo sua influência na sociedade contemporânea para tomada de decisões, a partir de contextos socioeconômicos, éticos, culturais, ambientais ou tecnológicos.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Robótica e Inteligência Artificial",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C4 - Resolver problemas de maneira crítica por meio do pensamento computacional e do desenvolvimento de algoritmos, utilizando linguagens de programação aplicadas às Engenharias.",
+    "versao": 2,
+    "bimestres": [
+      1
+    ],
+    "conteudos": [
+      "Conceitos de Inteligência Artificial (estreita, geral, superinteligência)",
+      "Machine Learning e Redes Neurais",
+      "Engenharia de Prompt para IA generativa",
+      "Ética, privacidade e regulação de dados (LGPD / GDPR)",
+      "Vieses algorítmicos e tomada de decisão",
+      "Aplicações em saúde, transporte, meio ambiente e indústria",
+      "Robótica e IA integradas à indústria 4.0"
+    ],
+    "unidadeCurricular": "Robótica e Inteligência Artificial",
+    "bimestre": 1,
+    "eixosEstruturantes": [
+      "Mediação e intervenção sociocultural",
+      "Mundo do Trabalho e Transformação Social",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Analisar as implicações da inteligência artificial nos diferentes contextos socioeconômicos, culturais, ambientais e tecnológicos.",
+      "Apresentar a utilização da inteligência artificial nos processos de monitoramento e controle ambiental.",
+      "Discutir, a partir de fundamentos científicos, os vieses amplificados pela inteligência artificial.",
+      "Elaborar prompts que possam gerar resultados ou informações mais efetivos na geração de imagens, sons e textos, dentre outros, utilizando inteligência artificial.",
+      "Debater a ética e proteção de dados para uso da inteligência artificial.",
+      "Identificar o uso da robótica e IA no cotidiano das indústrias e na prática das engenharias."
+    ],
+    "objetosConhecimento": [
+      "Tipos de IA: Narrow AI (estreita), General AI e Superinteligência.",
+      "Áreas de aplicação: saúde, educação, transporte, meio ambiente e linhas fabris.",
+      "Engenharia de prompts para geração textual e multimodal.",
+      "Ética em IA, privacidade de dados e dilemas morais em sistemas autônomos."
+    ],
+    "conhecimentosTematicos": "Podemos confiar em diagnósticos médicos feitos por IA? Leitura crítica de dados, assistentes virtuais em atendimento corporativo, vigilância de dados, combate à discriminação algorítmica e monitoramento ambiental preditivo.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Matrizes, vetores e tensores como representação de dados em redes neurais.",
+        "Probabilidade condicional e modelos preditivos em aprendizado de máquina.",
+        "Lógica booleana e tabelas-verdade em regras de decisão de sistemas especialistas."
+      ],
+      "fisica": [
+        "Circuitos eletrônicos de hardware para processamento de IA (GPUs, TPUs, sensores).",
+        "Propagação de ondas eletromagnéticas nas redes de telecomunicação 5G/Wi-Fi que alimentam a IA."
+      ],
+      "quimica": [
+        "Materiais semicondutores e nanotecnologia em microchips de alta capacidade de cálculo.",
+        "Uso de IA no design computacional de novas moléculas e medicamentos (quimioinformática)."
+      ],
+      "biologia": [
+        "Redes neurais biológicas versus redes neurais artificiais.",
+        "IA na análise genômica e medicina personalizada.",
+        "Sistemas de visão computacional e IA para monitoramento de desmatamento e biodiversidade."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT106.s.6",
+        "SESI.EM13CNT107.a.7",
+        "SESI.EM13CNT104.s.4",
+        "SESI.EM13CNT206.s.12",
+        "SESI.EM13CNT302.a.17",
+        "SESI.EM13CNT303.a.18",
+        "SESI.EM13CNT304.a.19",
+        "SESI.EM13CNT305.a.20",
+        "SESI.EM13CNT306.a.21"
+      ],
+      "matematica": [
+        "SESI.EM13MAT000.n.12",
+        "SESI.EM13MAT315.s.30",
+        "SESI.EM13MAT405.s.37"
+      ]
+    },
+    "recursos": [
+      "https://www.engenhariahibrida.com.br/post/10-principais-aplicacoes-inteligencia-artificial-engenharia"
+    ]
+  },
+  {
+    "codigo": "SESI.IFA.ES.501",
+    "habilidade": "Aplicar conceitos de Estática em situações ligadas ao campo das Engenharias, e ao contexto do estudante e do mundo do trabalho, a partir de experimentações, cálculos e simulações.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Introdução às Engenharias",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C5 - Utilizar conhecimentos de Física e Matemática para solucionar desafios do mundo contemporâneo, estabelecendo conexões com as Ciências, Engenharias, Tecnologias, Sociedade, Meio Ambiente e Mundo do Trabalho.",
+    "versao": 2,
+    "bimestres": [
+      2
+    ],
+    "conteudos": [
+      "Princípios da Estática e Leis de Newton",
+      "Força, momento e torque em corpos rígidos",
+      "Tensões e deformações em corpos deformáveis",
+      "Resistência dos materiais e elasticidade",
+      "Estruturas: treliças, vigas, pórticos e grelhas",
+      "Dimensionamento de elementos de fixação (parafusos, soldas, buchas)",
+      "Fatores de segurança e análise de falhas estruturais"
+    ],
+    "unidadeCurricular": "Introdução às Engenharias",
+    "bimestre": 2,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Mundo do Trabalho e Transformação Social",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Aplicar as Leis de Newton ao equilíbrio estático.",
+      "Aplicar os princípios da Estática para analisar o comportamento de corpos em repouso ou em eminência de movimento.",
+      "Correlacionar as equações que regem a Estática com aplicações práticas.",
+      "Diferenciar problemas típicos do equilíbrio de corpos dentro da engenharia."
+    ],
+    "objetosConhecimento": [
+      "Análise estática de estruturas: força resultante e momento de força (torque).",
+      "Condições de equilíbrio estático no plano e no espaço.",
+      "Tensões mecânicas (tração, compressão, cisalhamento) e deformações elásticas/plásticas.",
+      "Treliças e vigas na construção civil e mecânica.",
+      "Dimensionamento prático e critérios de segurança de fixações (parafusos e ancoragens)."
+    ],
+    "conhecimentosTematicos": "Construção de pontes de espaguete/madeira, dimensionamento de parafusos para suporte de TV ou mezanino, análise de fadiga mecânica, tipos de parafusos e normas (ISO/DIN/ASTM) e estabilidade de estruturas em situações do cotidiano.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Álgebra vetorial para decomposição de forças e somatório de momentos.",
+        "Geometria de triângulos na rigidez de treliças (Teorema de Pitágoras, lei dos senos e cossenos).",
+        "Cálculo de áreas, volumes e momento de inércia em sólidos de rotação e perfis estruturais."
+      ],
+      "fisica": [
+        "Primeira e terceira leis de Newton no equilíbrio de forças coplanares e espaciais.",
+        "Conceitos de torque (momento de uma força) e centro de gravidade.",
+        "Módulo de Young, elasticidade, limite de escoamento e ruptura de materiais."
+      ],
+      "quimica": [
+        "Comportamento mecânico de ligas de aço, alumínio e polímeros sob esforços.",
+        "Mecanismos de corrosão e técnicas de proteção superficial de metais estruturais."
+      ],
+      "biologia": [
+        "Biomecânica e equilíbrio estático no sistema locomotor humano.",
+        "Bionica: arquitetura óssea e estruturas vegetais inspirando pontes e edifícios leves e resistentes."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [],
+      "matematica": [
+        "SESI.EM13MAT101.s.1",
+        "SESI.EM13MAT307.s.21",
+        "SESI.EM13MAT201.s.8"
+      ]
+    },
+    "recursos": [
+      "https://www.livrosabertos.abcd.usp.br/portaldelivrosUSP/catalog/view/950/861/3130"
+    ]
+  },
+  {
+    "codigo": "SESI.IFA.ES.502",
+    "habilidade": "Correlacionar propriedades e aplicações da mecânica dos fluídos em problemas reais, a partir de experimentações, cálculos e simuladores.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Introdução às Engenharias",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C5 - Utilizar conhecimentos de Física e Matemática para solucionar desafios do mundo contemporâneo, estabelecendo conexões com as Ciências, Engenharias, Tecnologias, Sociedade, Meio Ambiente e Mundo do Trabalho.",
+    "versao": 2,
+    "bimestres": [
+      2
+    ],
+    "conteudos": [
+      "Princípios da Mecânica dos Fluidos",
+      "Massa específica, densidade e viscosidade",
+      "Pressão hidrostática e Princípio de Pascal",
+      "Princípio de Arquimedes e empuxo",
+      "Dinâmica de fluidos: Equação da Continuidade e Princípio de Bernoulli",
+      "Sistemas hidráulicos e pneumáticos",
+      "Perda de carga em tubulações e escoamento em canais"
+    ],
+    "unidadeCurricular": "Introdução às Engenharias",
+    "bimestre": 2,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Compreender os conceitos básicos da Mecânica dos Fluidos.",
+      "Aplicar os princípios da mecânica dos fluidos e suas equações para analisar o comportamento de fluidos em repouso ou em movimento.",
+      "Identificar problemas típicos da mecânica dos fluidos dentro da engenharia."
+    ],
+    "objetosConhecimento": [
+      "Propriedades fundamentais dos fluidos (densidade, viscosidade, pressão).",
+      "Hidrostática: pressão em tanques, vasos comunicantes e empuxo.",
+      "Hidrodinâmica: vazão, velocidade de escoamento e equação de Bernoulli.",
+      "Física experimental e simuladores de sistemas hidráulicos."
+    ],
+    "conhecimentosTematicos": "Montagem de braços hidráulicos com seringas e mangueiras, ensaios de flutuabilidade de navios, perda de carga em redes de água tratada, aerodinâmica de pás eólicas e veículos, e modelagem de circulação cardiovascular.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Funções e equações algébricas para cálculo de vazão volumétrica e velocidade de fluxo.",
+        "Cálculo de volume e área transversal em tubulações circulares e canais retangulares."
+      ],
+      "fisica": [
+        "Leis da hidrostática (Stevin, Pascal, Arquimedes).",
+        "Conservação da energia mecânica em fluidos em movimento (Bernoulli e venturímetro).",
+        "Regimes de escoamento laminar e turbulento."
+      ],
+      "quimica": [
+        "Forças intermoleculares, viscosidade e comportamento de líquidos reais.",
+        "Propriedades de misturas fluidas, gases comprimidos e fluidos refrigerantes ecológicos."
+      ],
+      "biologia": [
+        "Hemodinâmica: pressão arterial e fluxo sanguíneo em vasos e capilares.",
+        "Transporte de seiva bruta e elaborada nas plantas por capilaridade e pressão osmótica."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT308.a.23",
+        "SESI.EM13CNT202.s.8",
+        "SESI.EM13CNT304.a.19"
+      ],
+      "matematica": [
+        "SESI.EM13MAT101.s.1"
+      ]
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.203",
+    "habilidade": "Classificar os materiais de acordo com suas características, estrutura, propriedades e possibilidades de aplicação na fabricação de produtos.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Indústria 4.0 e tecnologia dos materiais",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C2 - Investigar a evolução tecnológica na fabricação de produtos, distinguindo a influência das tecnologias ancestrais, as inovações da Indústria 4.0, e os materiais mais adequados para diferentes processos de engenharia.",
+    "versao": 2,
+    "bimestres": [
+      2
+    ],
+    "conteudos": [
+      "Classes de materiais (polímeros, metais, cerâmicas, compósitos, semicondutores, biomateriais)",
+      "Propriedades físicas, mecânicas, térmicas, elétricas e magnéticas",
+      "Materiais avançados (grafeno, nanotubos de carbono, silício avançado)",
+      "Ensaios de materiais e caracterização laboratorial",
+      "Materiais biocompatíveis em medicina (próteses, órteses)",
+      "Materiais recicláveis vs não recicláveis e sustentabilidade"
+    ],
+    "unidadeCurricular": "Indústria 4.0 e tecnologia dos materiais",
+    "bimestre": 2,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Mundo do Trabalho e Transformação Social",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Conhecer as classificações dos materiais: polímeros, cerâmicos, compósitos, metálicos, biomateriais e semicondutores.",
+      "Compreender as propriedades físicas e químicas dos materiais.",
+      "Utilizar gráficos, planilhas e tabelas para apresentar a classificação dos materiais.",
+      "Conhecer os materiais de alta tecnologia como compostos à base de carbono (grafeno, nanotubos) e silício."
+    ],
+    "objetosConhecimento": [
+      "Estrutura atômica e cristalina dos materiais e correlação com propriedades macroscópicas.",
+      "Famílias de materiais e seus critérios de seleção na engenharia.",
+      "Nanomateriais e compostos de alta tecnologia (grafeno, óxidos, sulfetos).",
+      "Biomateriais e engenharia de tecidos."
+    ],
+    "conhecimentosTematicos": "Evolução dos materiais na produção de remédios e próteses médicas (engenharia de proteínas, caso do AZT), testes práticos de elasticidade e dureza, comparação de custo x benefício e descarte responsável.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Estatística de dados de ensaios de materiais (tensão x deformação).",
+        "Interpretação e interpolação em tabelas e gráficos comparativos de propriedades."
+      ],
+      "fisica": [
+        "Condutividade térmica e elétrica de metais versus isolantes cerâmicos.",
+        "Propriedades magnéticas em materiais ferromagnéticos para motores elétricos."
+      ],
+      "quimica": [
+        "Ligações metálicas, iônicas e covalentes e sua influência no ponto de fusão e dureza.",
+        "Polimerização, degradação química, corrosão e oxidação de materiais."
+      ],
+      "biologia": [
+        "Biocompatibilidade celular e resposta imunológica a materiais implantáveis.",
+        "Bioinspiração na arquitetura de materiais ultrarresistentes (teias de aranha, carapaças)."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT101.d.1",
+        "SESI.EM13CNT201.d.7",
+        "SESI.EM13CNT303.a.18",
+        "SESI.EM13CNT206.s.12",
+        "SESI.EM13CNT105.a.5",
+        "SESI.EM13CNT106.s.6",
+        "SESI.EM13CNT107.a.7",
+        "SESI.EM13CNT104.s.4"
+      ],
+      "matematica": [
+        "SESI.EM13MAT101.s.1",
+        "SESI.EM13MAT104.s.4",
+        "SESI.EM13MAT303.s.16"
+      ]
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.204",
+    "habilidade": "Explicar a escolha dos materiais na fabricação de produtos, em diversas engenharias, apresentando justificativas fundamentadas em conhecimentos científicos e tecnológicos.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Indústria 4.0 e tecnologia dos materiais",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C2 - Investigar a evolução tecnológica na fabricação de produtos, distinguindo a influência das tecnologias ancestrais, as inovações da Indústria 4.0, e os materiais mais adequados para diferentes processos de engenharia.",
+    "versao": 2,
+    "bimestres": [
+      2
+    ],
+    "conteudos": [
+      "Critérios de seleção de materiais em engenharia civil, mecânica, elétrica e ambiental",
+      "Propriedades mecânicas (tenacidade, dureza, ductilidade, fadiga)",
+      "Dilatação térmica e resistência à temperatura",
+      "Materiais compósitos de alta performance (fibra de carbono, kevlar)",
+      "Degradabilidade e ciclo de vida do produto",
+      "Análise de custos e impacto ambiental da matéria-prima"
+    ],
+    "unidadeCurricular": "Indústria 4.0 e tecnologia dos materiais",
+    "bimestre": 2,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Mundo do Trabalho e Transformação Social",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Compreender a escolha dos materiais na fabricação de produtos, em diversas Engenharias (Civil, Mecânica, Elétrica, Ambiental).",
+      "Justificar o uso de materiais de acordo com as suas propriedades físicas, químicas e/ou biológicas."
+    ],
+    "objetosConhecimento": [
+      "Aplicabilidade e critérios técnicos de seleção de materiais nas diversas modalidades de engenharia.",
+      "Justificativa físico-química e ambiental do uso de materiais convencionais e alternativos.",
+      "Comportamento de materiais sob fadiga, variação térmica e ambientes corrosivos."
+    ],
+    "conhecimentosTematicos": "Seleção de materiais para carros elétricos (baterias de lítio vs chassis leve), próteses esportivas de fibra de carbono, tubulações resistentes a ácidos e seleção de agregados sustentáveis para concreto.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Otimização geométrica de peças para redução de massa mantendo a resistência mecânica.",
+        "Cálculos de volume, área superficial e proporções de componentes em compósitos."
+      ],
+      "fisica": [
+        "Dilatação térmica linear e volumétrica em juntas de dilatação de pontes e trilhos.",
+        "Resistência à fadiga sob carregamentos dinâmicos repetitivos."
+      ],
+      "quimica": [
+        "Cinética de reações corrosivas e métodos de passivação e galvanização.",
+        "Resistência química de polímeros frente a hidrocarbonetos e agentes oxidantes."
+      ],
+      "biologia": [
+        "Avaliação do ciclo de vida (ACV) e impacto ecológico na extração de minérios e petróleo.",
+        "Degradação microbiana de bioplásticos em aterros e composteiras industriais."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT206.s.12",
+        "SESI.EM13CNT105.a.5",
+        "SESI.EM13CNT106.s.6",
+        "SESI.EM13CNT107.a.7",
+        "SESI.EM13CNT104.s.4"
+      ],
+      "matematica": [
+        "SESI.EM13MAT101.s.1",
+        "SESI.EM13MAT307.s.21",
+        "SESI.EM13MAT201.s.8"
+      ]
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.303",
+    "habilidade": "Comparar os diversos processos produtivos industriais, analisando suas características, vantagens, limitações e impactos sociais, econômicos e ambientais e as perspectivas para o futuro da indústria.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Produção e Inovação Aberta",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C3 - Discutir a segurança e a saúde no trabalho, a gestão produtiva, a logística, a viabilidade do produto, suas limitações e impactos sociais, econômicos e ambientais, além das perspectivas para o futuro da indústria com foco na sustentabilidade.",
+    "versao": 2,
+    "bimestres": [
+      2
+    ],
+    "conteudos": [
+      "Tipos de processos produtivos (lote, contínuo, projeto, linha de montagem)",
+      "Evolução histórica das revoluções industriais",
+      "Inovação aberta e ecossistemas de inovação",
+      "Impactos sociais, econômicos e ambientais da produção",
+      "Sustentabilidade industrial e qualidade de vida"
+    ],
+    "unidadeCurricular": "Produção e Inovação Aberta",
+    "bimestre": 2,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Mediação e intervenção sociocultural",
+      "Mundo do Trabalho e Transformação Social"
+    ],
+    "objetivosAprendizagem": [
+      "Compreender os princípios e características dos diferentes processos produtivos industriais, como fabricação em lote, linha de montagem, produção contínua, entre outros.",
+      "Identificar as etapas e fluxos de trabalho em cada processo produtivo, analisando suas vantagens, limitações e aplicações em diferentes setores industriais.",
+      "Compreender o impacto da inovação aberta no processo produtivo.",
+      "Compreender os impactos do setor produtivo atrelado à inovação aberta na sociedade, economia e meio ambiente."
+    ],
+    "objetosConhecimento": [
+      "Processos produtivos: intermitente, contínuo, por projetos e em massa.",
+      "Inovação aberta (Open Innovation): parcerias universidade-indústria, startups e hubs de inovação.",
+      "Impactos socioambientais e perspectivas da indústria sustentável."
+    ],
+    "conhecimentosTematicos": "Projeto 'Jornada pela Indústria Sustentável': grupos focam em indústrias de alimentos, têxtil, automobilística ou tecnologia para mapear produção, emissão de carbono, consumo de água e propor inovações abertas.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Análise estatística de produtividade, custos unitários e viabilidade econômica.",
+        "Modelagem matemática de cenários de produção e previsão de demanda."
+      ],
+      "fisica": [
+        "Eficiência energética de máquinas térmicas, motores elétricos e compressores industriais.",
+        "Balanço de energia em processos de fabricação."
+      ],
+      "quimica": [
+        "Transformações de matéria-prima em escala industrial (termoquímica e estequiometria).",
+        "Tratamento de emissões gasosas e efluentes líquidos industriais."
+      ],
+      "biologia": [
+        "Biotecnologia em processos fermentativos, produção de biocombustíveis e alimentos.",
+        "Impacto ambiental na fauna e flora no entorno de distritos industriais."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT206.s.12",
+        "SESI.EM13CNT105.a.5",
+        "SESI.EM13CNT106.s.6",
+        "SESI.EM13CNT107.a.7",
+        "SESI.EM13CNT104.s.4"
+      ],
+      "matematica": [
+        "SESI.EM13MAT201.s.8",
+        "SESI.EM13MAT104.s.4",
+        "SESI.EM13MAT303.s.16"
+      ]
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.304",
+    "habilidade": "Associar os princípios da logística à eficiência operacional, empregando tecnologias da informação visando uma gestão sustentável e integrada de materiais ao longo da cadeia de suprimentos.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Produção e Inovação Aberta",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C3 - Discutir a segurança e a saúde no trabalho, a gestão produtiva, a logística, a viabilidade do produto, suas limitações e impactos sociais, econômicos e ambientais, além das perspectivas para o futuro da indústria com foco na sustentabilidade.",
+    "versao": 2,
+    "bimestres": [
+      2
+    ],
+    "conteudos": [
+      "Princípios de logística e cadeia de suprimentos (Supply Chain)",
+      "Gestão de estoques e modais de transporte",
+      "Logística reversa e economia circular",
+      "Tecnologias de informação na logística (RFID, WMS, rastreamento GPS)",
+      "Layout e organização de armazéns",
+      "Eficiência operacional e pegada de carbono no transporte"
+    ],
+    "unidadeCurricular": "Produção e Inovação Aberta",
+    "bimestre": 2,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Mediação e intervenção sociocultural",
+      "Mundo do Trabalho e Transformação Social"
+    ],
+    "objetivosAprendizagem": [
+      "Compreender os princípios fundamentais da logística, abrangendo gestão de estoques, transporte e distribuição, visando aprimorar a eficiência operacional.",
+      "Aplicar estratégias de logística reversa para gerenciar o retorno de produtos pós-consumo, promovendo práticas sustentáveis de reciclagem e reutilização.",
+      "Utilizar tecnologias de informação e comunicação para monitorar e otimizar o fluxo de materiais ao longo da cadeia de suprimentos."
+    ],
+    "objetosConhecimento": [
+      "Cadeia de suprimentos: fornecedores, produção, centros de distribuição e consumidor final.",
+      "Logística reversa e pós-consumo (descarte e reciclagem de eletrônicos e embalagens).",
+      "TI aplicada à logística: roteirização inteligente, ERPs e rastreamento de cargas.",
+      "Estratégias de armazenagem sustentável e redução de custos logísticos."
+    ],
+    "conhecimentosTematicos": "Mapeamento prático da cadeia de suprimentos: da matéria-prima até a entrega e retorno por logística reversa (ex: baterias, medicamentos e pneus), com elaboração de rotas otimizadas e relatório de impacto ambiental.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Otimização de rotas (problema do caixeiro viajante e grafos simples).",
+        "Geometria espacial no cálculo de cubagem e empilhamento em armazéns.",
+        "Estatística de perdas, devoluções e tempo médio de entrega (lead time)."
+      ],
+      "fisica": [
+        "Dinâmica de veículos de carga (força de atrito, frenagem e consumo de combustível).",
+        "Termodinâmica aplicada à cadeia do frio (refrigeração de alimentos e medicamentos)."
+      ],
+      "quimica": [
+        "Transporte seguro de produtos químicos perigosos (rotulagem e incompatibilidade química).",
+        "Estabilidade e degradação de embalagens plásticas e biodegradáveis no transporte."
+      ],
+      "biologia": [
+        "Logística reversa para prevenir contaminação do solo e lençol freático por lixo eletrônico.",
+        "Preservação de recursos naturais e conservação da biodiversidade pela reciclagem."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT103.s.3",
+        "SESI.EM13CNT207.d.13",
+        "SESI.EM13CNT307.s.22",
+        "SESI.EM13CNT308.a.23",
+        "SESI.EM13CNT208.d.14",
+        "SESI.EM13CNT104.s.4",
+        "SESI.EM13CNT206.s.12",
+        "SESI.EM13CNT306.a.21"
+      ],
+      "matematica": [
+        "SESI.EM13MAT306.s.19",
+        "SESI.EM13MAT306.d.20",
+        "SESI.EM13MAT106.s.6",
+        "SESI.EM13MAT315.s.30"
+      ]
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.403",
+    "habilidade": "Conhecer sistemas autônomos, integrando conceitos de inteligência artificial para tomada de decisão e aprendizado, enquanto utiliza técnicas de realidade aumentada e virtual para simular e visualizar ambientes operacionais para robôs.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Robótica e Inteligência Artificial",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C4 - Resolver problemas de maneira crítica por meio do pensamento computacional e do desenvolvimento de algoritmos, utilizando linguagens de programação aplicadas às Engenharias.",
+    "versao": 2,
+    "bimestres": [
+      2
+    ],
+    "conteudos": [
+      "Sistemas autônomos e níveis de autonomia",
+      "Realidade Aumentada (RA) e Realidade Virtual (RV)",
+      "Simulação de ambientes operacionais para robôs",
+      "Visão computacional e sensores (LIDAR, câmeras, ultrassom)",
+      "Transformações geométricas em 3D (rotação, translação, escala)",
+      "Aprendizado por reforço e tomada de decisão autônoma",
+      "Drones e robôs móveis para monitoramento ambiental"
+    ],
+    "unidadeCurricular": "Robótica e Inteligência Artificial",
+    "bimestre": 2,
+    "eixosEstruturantes": [
+      "Mediação e intervenção sociocultural",
+      "Mundo do Trabalho e Transformação Social",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Reconhecer os diferentes níveis de autonomia em robôs e sistemas inteligentes.",
+      "Desenvolver habilidades para treinar e otimizar modelos de inteligência artificial para melhorar o desempenho e a adaptabilidade de sistemas autônomos.",
+      "Analisar conceitos e aplicações da realidade aumentada e virtual.",
+      "Criar ambientes imersivos de realidade aumentada, utilizando recursos online e offline, para simular contextos da vida real."
+    ],
+    "objetosConhecimento": [
+      "Fundamentos de sistemas autônomos e veículos guiados automaticamente (AGVs).",
+      "Ambientes simulados em RV/RA para teste seguro de robôs.",
+      "Integração sensorial: fusão de dados de câmeras, acelerômetros e sensores de distância.",
+      "Redes neurais para navegação e reconhecimento de padrões visuais."
+    ],
+    "conhecimentosTematicos": "Visitas virtuais e simulações imersivas, programação de braços robóticos em ambientes 3D simulados, drones para monitoramento florestal e combate a incêndios, e robôs assistivos na área da saúde.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Transformações lineares (matrizes de rotação, translação e projeção 3D).",
+        "Geometria analítica no espaço (vetores tridimensionais, produto escalar e vetorial).",
+        "Modelagem matemática de trajetórias e cálculo de distâncias euclidianas."
+      ],
+      "fisica": [
+        "Cinemática e dinâmica do movimento de robôs móveis e drones (velocidade, aceleração, torque).",
+        "Óptica geométrica em lentes de câmeras e sensores de profundidade LIDAR.",
+        "Sinais de rádio e telecomunicações em controle remoto e telemetria sem fio."
+      ],
+      "quimica": [
+        "Eletroquímica de baterias recarregáveis (íon-lítio, LFP) e densidade energética.",
+        "Materiais poliméricos leves e compósitos estruturais para robôs aéreos."
+      ],
+      "biologia": [
+        "Próteses biônicas e controle mioelétrico inspirado no sistema neuromuscular.",
+        "Sistemas bioinspirados de locomoção (robótica quadrúpede e insetóide)."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT303.a.18",
+        "SESI.EM13CNT301.a.16",
+        "SESI.EM13CNT101.d.1",
+        "SESI.EM13CNT201.d.7",
+        "SESI.EM13CNT202.s.8",
+        "SESI.EM13CNT203.d.9"
+      ],
+      "matematica": [
+        "SESI.EM13MAT101.s.1",
+        "SESI.EM13MAT307.s.21",
+        "SESI.EM13MAT315.s.30",
+        "SESI.EM13MAT405.s.37",
+        "SESI.EM13MAT000.n.13",
+        "SESI.EM13MAT000.n.14"
+      ]
+    },
+    "recursos": [
+      "https://capital.sp.gov.br/w/noticia/visite-30-museus-virtuais-sem-sair-de-casa"
+    ]
+  },
+  {
+    "codigo": "SESI.IFA.ES.404",
+    "habilidade": "Aplicar linguagens de programação na modelagem e resolução de problemas relacionados às Engenharias, utilizando algoritmos e estruturas adequadas.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Robótica e Inteligência Artificial",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C4 - Resolver problemas de maneira crítica por meio do pensamento computacional e do desenvolvimento de algoritmos, utilizando linguagens de programação aplicadas às Engenharias.",
+    "versao": 2,
+    "bimestres": [
+      2
+    ],
+    "conteudos": [
+      "Programação aplicada em Python e MATLAB",
+      "Bibliotecas científicas (NumPy, Matplotlib)",
+      "Depuração e resolução de problemas auxiliada por IA",
+      "Modelagem computacional de fenômenos mecânicos e elétricos",
+      "Programação de microcontroladores (Arduino, ESP32)",
+      "Visualização de dados e gráficos científicos",
+      "Algoritmos bioinspirados (algoritmos genéticos)"
+    ],
+    "unidadeCurricular": "Robótica e Inteligência Artificial",
+    "bimestre": 2,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Identificar estruturas de repetição, controle de fluxo e organização de códigos.",
+      "Utilizar a inteligência artificial como fonte de depuração de códigos de programação para resolver problemas.",
+      "Formular soluções para projetos de engenharia usando os fundamentos de uma linguagem de programação.",
+      "Compreender as características das linguagens de programação mais utilizadas em engenharia, como Python, MATLAB ou C++."
+    ],
+    "objetosConhecimento": [
+      "Estruturas sintáticas e controle de fluxo em linguagens de alto nível (Python).",
+      "Plotagem gráfica e simulação de dados experimentais com Matplotlib.",
+      "Programação de placas microcontroladas para controle de sensores e atuadores.",
+      "Modelagem matemática de equações diferenciais e simulações físicas."
+    ],
+    "conhecimentosTematicos": "Programação em Python com suporte de IA para cálculo de vigas, simulação de oscilações mecânicas em amortecedores, gráficos de eficiência de painéis solares e automação de coleta de dados ambientais.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Implementação de funções matemáticas, vetores e matrizes em código.",
+        "Cálculos iterativos e métodos numéricos de aproximação de raízes.",
+        "Análise estatística de dados experimentais e ajuste de curvas (regressão)."
+      ],
+      "fisica": [
+        "Cálculo automatizado de grandezas elétricas (tensão, corrente, resistência equivalente).",
+        "Simulação de propagação de ondas e acústica computacional."
+      ],
+      "quimica": [
+        "Modelagem de estruturas moleculares e estequiometria em scripts automatizados.",
+        "Simulação de dispersão de poluentes atmosféricos em modelos matemáticos."
+      ],
+      "biologia": [
+        "Bioinformática: análise de cadeias de DNA e sequências proteicas.",
+        "Algoritmos genéticos para problemas de otimização de rotas e layouts."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT103.s.3",
+        "SESI.EM13CNT208.d.14",
+        "SESI.EM13CNT106.s.6",
+        "SESI.EM13CNT107.a.7"
+      ],
+      "matematica": [
+        "SESI.EM13MAT315.s.30",
+        "SESI.EM13MAT405.s.37"
+      ]
+    },
+    "recursos": [
+      "https://engenharia.com.br/a-versatilidade-do-python-na-engenharia/",
+      "https://edisciplinas.usp.br/pluginfile.php/7948861/mod_resource/content/1/Programa__o_para_Estudantes_de_Engenharia.pdf"
+    ]
+  },
+  {
+    "codigo": "SESI.IFA.ES.503",
+    "habilidade": "Utilizar aspectos teóricos e práticos relacionados à ciência das medições, considerando incertezas, erros, padrões, equipamentos, métodos, calibração e qualidade dos resultados.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Introdução às Engenharias",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C5 - Utilizar conhecimentos de Física e Matemática para solucionar desafios do mundo contemporâneo, estabelecendo conexões com as Ciências, Engenharias, Tecnologias, Sociedade, Meio Ambiente e Mundo do Trabalho.",
+    "versao": 2,
+    "bimestres": [
+      3
+    ],
+    "conteudos": [
+      "Metrologia e Sistema Internacional de Unidades (SI)",
+      "Instrumentos de medição (paquímetro, micrômetro, balanças, termômetros)",
+      "Teoria dos erros: erros sistemáticos e aleatórios",
+      "Algarismos significativos e propagação de incertezas",
+      "Calibração, rastreabilidade e padrões metrológicos",
+      "Normas técnicas de qualidade (ISO 9001, ISO/IEC 17025)"
+    ],
+    "unidadeCurricular": "Introdução às Engenharias",
+    "bimestre": 3,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Mundo do Trabalho e Transformação Social",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Utilizar adequadamente instrumentos de medição, interpretando suas escalas e garantindo a precisão das medições em diferentes contextos.",
+      "Relacionar medições e incertezas incluindo padrões de medição, equipamentos, métodos, calibração e a qualidade dos resultados.",
+      "Aplicar conceitos de teoria de erros e regras de algarismos significativos na análise e comunicação de resultados experimentais, garantindo a precisão e a confiabilidade das medições."
+    ],
+    "objetosConhecimento": [
+      "Metrologia dimensional, elétrica, térmica e química.",
+      "Conceitos de exatidão, precisão, repetibilidade e reprodutibilidade.",
+      "Tratamento estatístico de dados de medição e cálculo de incerteza padrão combinada.",
+      "Normas de calibração e conformidade de equipamentos."
+    ],
+    "conhecimentosTematicos": "Práticas de medição no laboratório escolar com paquímetro e micrômetro, controle de qualidade de peças mecânicas, verificação de balanças industriais, medição da densidade de fluidos e discussão sobre como falhas metrológicas causaram desastres históricos.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Regras de arredondamento e operações com algarismos significativos.",
+        "Desvio padrão, variância e intervalo de confiança na validação de ensaios experimentais."
+      ],
+      "fisica": [
+        "Calibração e funcionamento de sensores físicos (piezoelétricos, termopares, células de carga).",
+        "Sensibilidade e resolução de instrumentos analógicos e digitais."
+      ],
+      "quimica": [
+        "Preparo quantitativo de soluções e volumetria de precisão (buretas, pipetas volumétricas).",
+        "Gravimetria e controle de pureza de reagentes."
+      ],
+      "biologia": [
+        "Confiabilidade de parâmetros laboratoriais em exames médicos e ambientais.",
+        "Monitoramento preciso de pH, oxigênio dissolvido e turbidez em corpos hídricos."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT301.a.16"
+      ],
+      "matematica": [
+        "SESI.EM13MAT104.s.4",
+        "SESI.EM13MAT303.s.16",
+        "SESI.EM13MAT102.s.2",
+        "SESI.EM13MAT202.s.9",
+        "SESI.EM13MAT316.s.31"
+      ]
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.504",
+    "habilidade": "Desenvolver projetos que envolvam desenhos técnicos, modelagens 2D e 3D, fazendo uso de softwares, instrumentos digitais ou analógicos.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Introdução às Engenharias",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C5 - Utilizar conhecimentos de Física e Matemática para solucionar desafios do mundo contemporâneo, estabelecendo conexões com as Ciências, Engenharias, Tecnologias, Sociedade, Meio Ambiente e Mundo do Trabalho.",
+    "versao": 2,
+    "bimestres": [
+      3
+    ],
+    "conteudos": [
+      "Desenho Técnico mecânico e arquitetônico",
+      "Normas da ABNT para desenho (formatos, tipos de linhas, cotagem, escalas)",
+      "Projeções ortogonais e vistas principais",
+      "Perspectiva isométrica e cortes seccionais",
+      "Modelagem digital 2D e 3D em softwares CAD (Onshape, Fusion 360, Tinkercad)",
+      "Leitura e interpretação de plantas e esquemas técnicos"
+    ],
+    "unidadeCurricular": "Introdução às Engenharias",
+    "bimestre": 3,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Compreender conceitos básicos de desenho técnico como notação e simbologia.",
+      "Elaborar desenho técnico que possibilite percepção visual, espacial e de proporcionalidade.",
+      "Demonstrar conceitos de planificação, perspectiva e projeções.",
+      "Utilizar softwares de modelagem 2D e 3D para desenvolver projetos."
+    ],
+    "objetosConhecimento": [
+      "Linguagem gráfica universal da engenharia e convenções técnicas.",
+      "Vistas ortográficas, perspectiva, hachuras e simbologia de acabamento.",
+      "Modelagem paramétrica tridimensional de sólidos e montagens.",
+      "Geração de documentação técnica para fabricação."
+    ],
+    "conhecimentosTematicos": "Elaboração de croquis e plantas de uma moradia compacta sustentável, modelagem de peças mecânicas para impressão 3D, montagem de protótipos funcionais e desenvolvimento da visão espacial na engenharia.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Razão, proporção e escalas numéricas e gráficas.",
+        "Simetria, homotetia, ampliação e redução de polígonos e sólidos.",
+        "Cálculo de perímetros, áreas e volumes em figuras planas e espaciais compostas."
+      ],
+      "fisica": [
+        "Centro de gravidade e distribuição de massa em sólidos complexos.",
+        "Estabilidade estática baseada na geometria e no centro de massa do projeto."
+      ],
+      "quimica": [
+        "Representação espacial tridimensional de moléculas e arranjos cristalográficos.",
+        "Adequação de tolerâncias dimensionais conforme contração térmica do material na fabricação."
+      ],
+      "biologia": [
+        "Biomimética e modelagem de superfícies orgânicas para aerodinâmica e próteses.",
+        "Análise de ergonomia e proporções antropométricas humanas nos projetos."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [],
+      "matematica": [
+        "SESI.EM13MAT101.s.1",
+        "SESI.EM13MAT307.s.21",
+        "SESI.EM13MAT201.s.8"
+      ]
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.601",
+    "habilidade": "Desenvolver fluxogramas que descrevam a produção e seu processo reverso, utilizando conceitos de composição, classificação, propriedades e estrutura dos materiais envolvidos na fabricação.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Indústria 4.0 e tecnologia dos materiais",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C6 - Analisar impactos ambientais, custos e viabilidade econômica, observando a produção de materiais e de produtos em projetos de engenharias.",
+    "versao": 2,
+    "bimestres": [
+      3
+    ],
+    "conteudos": [
+      "Processos industriais de transformação de matéria-prima",
+      "Engenharia reversa de produtos",
+      "Elaboração de fluxogramas de processos industriais",
+      "Ciclo de vida dos materiais (ACV)",
+      "Processos térmicos (fundição, soldagem), mecânicos (usinagem, conformação) e químicos",
+      "Reciclagem e reintrodução de materiais na cadeia produtiva"
+    ],
+    "unidadeCurricular": "Indústria 4.0 e tecnologia dos materiais",
+    "bimestre": 3,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Mundo do Trabalho e Transformação Social",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Compreender os processos de transformação da matéria-prima em materiais e destes em produtos, analisando as implicações tecnológicas, ambientais e socioeconômicas envolvidas.",
+      "Elaborar fluxogramas que descrevam os processos industriais de transformação de materiais.",
+      "Utilizar ideias da engenharia reversa para investigar a origem e o processo de fabricação de um produto."
+    ],
+    "objetosConhecimento": [
+      "Estrutura e etapas de fabricação: obtenção, conformação, acabamento e descarte.",
+      "Engenharia reversa aplicada ao desmonte e análise funcional de produtos do cotidiano.",
+      "Representação esquemática de fluxos produtivos e fluxos reversos em diagramas padronizados.",
+      "Sustentabilidade dos materiais e economia circular."
+    ],
+    "conhecimentosTematicos": "PBL de desmontagem e engenharia reversa de eletroeletrônicos ou embalagens multicamadas: identificação dos componentes, elaboração do fluxograma de montagem e proposição de rota de reciclagem eficiente.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Interpretação e lógica de fluxogramas e árvores de decisão.",
+        "Cálculos de rendimento de massa e balanço de materiais na reciclagem."
+      ],
+      "fisica": [
+        "Transformações térmicas e energéticas em processos industriais (calor latente, fusão, soldagem).",
+        "Trabalho mecânico em conformação plástica e corte de materiais."
+      ],
+      "quimica": [
+        "Metalurgia e reações de óxido-redução (obtenção do ferro e alumínio).",
+        "Polimerização de plásticos e termodegradação na reciclagem de polímeros."
+      ],
+      "biologia": [
+        "Biodegradabilidade, compostagem e assimilação biológica de resíduos.",
+        "Biorremediação de áreas contaminadas por resíduos fabris."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "H9 - Explicar os conceitos de energia, matéria, vida e transformação para explicar fenômenos naturais e procedimentos tecnológicos."
+      ],
+      "matematica": [
+        "SESI.EM13MAT315.s.30",
+        "SESI.EM13MAT405.s.37"
+      ]
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.602",
+    "habilidade": "Analisar os custos de processos de fabricação de produtos, considerando a viabilidade econômica, o valor agregado, as regulamentações e normas vigentes, além dos impactos socioambientais, em projetos de engenharia, com o apoio de recursos tecnológicos.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Indústria 4.0 e tecnologia dos materiais",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C6 - Analisar impactos ambientais, custos e viabilidade econômica, observando a produção de materiais e de produtos em projetos de engenharias.",
+    "versao": 2,
+    "bimestres": [
+      3
+    ],
+    "conteudos": [
+      "Custos diretos e indiretos de fabricação",
+      "Custos fixos e custos variáveis",
+      "Indicadores de viabilidade financeira (ROI, Payback, TIR)",
+      "Valor agregado e precificação de produtos de engenharia",
+      "Softwares de gestão e planilhas eletrônicas aplicadas a custos",
+      "Normas técnicas e regulamentações ambientais e de segurança"
+    ],
+    "unidadeCurricular": "Indústria 4.0 e tecnologia dos materiais",
+    "bimestre": 3,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Mundo do Trabalho e Transformação Social",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Analisar custos de materiais em projetos.",
+      "Utilizar ferramentas e softwares de gestão de custos.",
+      "Compreender as regulamentações e normas relacionadas a custos de materiais.",
+      "Identificar possibilidade de minimizar desperdícios, maximizando o valor agregado dos materiais utilizados em projetos de engenharia."
+    ],
+    "objetosConhecimento": [
+      "Levantamento detalhado de custos de matéria-prima, maquinário, mão de obra e energia.",
+      "Análise de ponto de equilíbrio (Break-even point).",
+      "Previsões econômicas e fluxo de caixa de projetos industriais.",
+      "Conformidade regulatória e responsabilidade socioambiental."
+    ],
+    "conhecimentosTematicos": "Simulação de projeto fabril de produto sustentável: cálculo de custos diretos/indiretos em planilha, consideração de créditos de carbono, pegada de CO2 e apresentação de pitch de viabilidade financeira para investidores.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Matemática financeira: juros compostos, amortização, ROI e Payback.",
+        "Sistemas lineares e funções de custo total, receita e lucro.",
+        "Análise estatística de riscos financeiros e cenários de demanda."
+      ],
+      "fisica": [
+        "Eficiência energética de motores e fornos industriais como fator direto de custo operacional.",
+        "Isolamento térmico e redução de perdas de energia em tubulações industriais."
+      ],
+      "quimica": [
+        "Custos de matérias-primas químicas, catalisadores e insumos de tratamento de efluentes.",
+        "Economia de reagentes por estequiometria otimizada."
+      ],
+      "biologia": [
+        "Custos associados à mitigação de impactos ambientais e passivos ecológicos.",
+        "Economia verde e valoração de serviços ecossistêmicos na indústria."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT102.d.2",
+        "SESI.EM13CNT101.d.1",
+        "SESI.EM13CNT306.a.21"
+      ],
+      "matematica": [
+        "SESI.EM13MAT101.s.1",
+        "SESI.EM13MAT307.s.21",
+        "SESI.EM13MAT201.s.8",
+        "SESI.EM13MAT104.s.4",
+        "SESI.EM13MAT303.s.16",
+        "SESI.EM13MAT301.s.11"
+      ]
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.701",
+    "habilidade": "Compreender as tecnologias de fabricação, incluindo corte a laser, manufatura aditiva, manufatura digital e usinagem CNC, utilizando softwares CAD/CAM para criar protótipos e peças personalizadas.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Produção e Inovação Aberta",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C7 - Utilizar tecnologias de fabricação digital, desde os processos de design até a conversão para linguagem de máquina, para a produção de protótipos e produtos, considerando as possibilidades de registro de patentes e a proteção da propriedade intelectual.",
+    "versao": 2,
+    "bimestres": [
+      3
+    ],
+    "conteudos": [
+      "Manufatura digital e fabricação aditiva (impressão 3D FDM/SLA)",
+      "Corte a laser e corte vinílico",
+      "Usinagem por Controle Numérico Computadorizado (CNC)",
+      "Integração CAD/CAM e geração de G-Code",
+      "Filosofia Open Source e cultura Maker",
+      "Tolerâncias dimensionais e acabamento superficial"
+    ],
+    "unidadeCurricular": "Produção e Inovação Aberta",
+    "bimestre": 3,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Discutir os impactos econômicos e sociais do Open Source.",
+      "Compreender as tecnologias de corte a laser, manufatura aditiva (impressão 3D), manufatura digital e técnicas de usinagem CNC.",
+      "Utilizar softwares de design e fabricação assistida por computador (CAD/CAM) para criar protótipos, modelos e peças personalizadas.",
+      "Selecionar tipos de máquina CNC de acordo com a quantidade de eixos e materiais a serem usinados."
+    ],
+    "objetosConhecimento": [
+      "Tecnologias de manufatura subtrativa (CNC) e aditiva (3D).",
+      "Softwares CAM para definição de trajetórias de corte, velocidade de avanço e rotação.",
+      "Leitura de projetos técnicos e preparação de arquivos para máquinas fabris.",
+      "Compartilhamento aberto de hardware e repositórios open-source."
+    ],
+    "conhecimentosTematicos": "Hackathon Maker: Soluções para um Mundo Sustentável. Desafio em equipes para projetar e fabricar um protótipo físico (cortado a laser ou impresso em 3D em PLA/acrílico) para resolver problemas de eficiência energética ou tratamento de água.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Trigonometria e coordenadas cartesianas no planejamento de trajetórias G-Code de ferramentas CNC.",
+        "Cálculos de espessura de corte (kerf) e compensação geométrica de ferramentas."
+      ],
+      "fisica": [
+        "Física do laser: potência, foco, comprimento de onda e reflexão em diferentes superfícies.",
+        "Cinemática e motores de passo em acionamentos de eixos X, Y e Z.",
+        "Transferência de calor no ponto de corte e dissipação térmica."
+      ],
+      "quimica": [
+        "Termoplásticos para impressão 3D (PLA, ABS, PETG) e temperaturas de transição vítrea.",
+        "Reações de polimerização por luz UV em resinas de impressão SLA."
+      ],
+      "biologia": [
+        "Biofabricação e impressão 3D de biomateriais para enxertos e suportes celulares.",
+        "Design bioinspirado em favos de abelha para estruturas leves e de alta rigidez."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT102.d.2"
+      ],
+      "matematica": [
+        "SESI.EM13MAT101.s.1",
+        "SESI.EM13MAT307.s.21",
+        "SESI.EM13MAT201.s.8",
+        "SESI.EM13MAT104.s.4",
+        "SESI.EM13MAT303.s.16",
+        "SESI.EM13MAT106.s.6",
+        "SESI.EM13MAT102.s.2",
+        "SESI.EM13MAT202.s.9",
+        "SESI.EM13MAT316.s.31"
+      ]
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.702",
+    "habilidade": "Conhecer as etapas envolvidas nos processos de criação de marcas e patentes para proteção de conteúdo intelectual à luz da legislação brasileira.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Produção e Inovação Aberta",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C7 - Utilizar tecnologias de fabricação digital, desde os processos de design até a conversão para linguagem de máquina, para a produção de protótipos e produtos, considerando as possibilidades de registro de patentes e a proteção da propriedade intelectual.",
+    "versao": 2,
+    "bimestres": [
+      3
+    ],
+    "conteudos": [
+      "Propriedade Intelectual e Industrial no Brasil",
+      "Diferença entre Patente de Invenção (PI), Modelo de Utilidade (MU) e Registro de Marca",
+      "Lei da Propriedade Industrial (Lei nº 9.279/1996)",
+      "Instituto Nacional da Propriedade Industrial (INPI)",
+      "Busca de anterioridade em bancos de patentes",
+      "Redação de relatórios descritivos, reivindicações e desenhos para depósito de patente",
+      "Ética, inovação aberta e direitos autorais"
+    ],
+    "unidadeCurricular": "Produção e Inovação Aberta",
+    "bimestre": 3,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Compreender o conceito de propriedade intelectual e sua importância na proteção de inovações e criações no contexto brasileiro.",
+      "Diferenciar marcas e patentes, reconhecendo suas finalidades, requisitos legais e o impacto da proteção intelectual no desenvolvimento econômico e tecnológico.",
+      "Interpretar a legislação brasileira sobre propriedade industrial (Lei nº 9.279/1996), relacionando seus aspectos principais à proteção de marcas e patentes."
+    ],
+    "objetosConhecimento": [
+      "Requisitos de patenteabilidade: novidade, atividade inventiva e aplicação industrial.",
+      "Tramitação e etapas de pedido de patente no INPI.",
+      "Diferenciação entre patentes, marcas, segredos industriais e licenças Creative Commons.",
+      "Valor estratégico da propriedade intelectual no fomento à pesquisa e à economia."
+    ],
+    "conhecimentosTematicos": "Simulação de startup e depósito de patente: grupos desenvolvem uma inovação tecnológica (ex: biosensor de glicose ou purificador solar) e redigem o pedido de patente com resumo, reivindicações, desenhos e pitch para investidores.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Estatística de probabilidade de concessão de patentes por área tecnológica.",
+        "Cálculos financeiros de royalties, licenciamento de patentes e projeção de receita."
+      ],
+      "fisica": [
+        "Especificação técnica rigorosa de parâmetros físicos nas reivindicações de patentes.",
+        "Conceitos de sensores, semicondutores e transmissão de energia em pedidos de patente."
+      ],
+      "quimica": [
+        "Patenteamento de novas formulações químicas, polímeros sustentáveis e princípios ativos.",
+        "Processos inovadores de síntese e purificação química."
+      ],
+      "biologia": [
+        "Legislação sobre biopatentes: vedação a seres vivos naturais e proteção a processos biotecnológicos.",
+        "Bioética na proteção de fitoterápicos e conhecimentos tradicionais associados."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [],
+      "matematica": [
+        "SESI.EM13MAT101.s.1",
+        "SESI.EM13MAT307.s.21",
+        "SESI.EM13MAT201.s.8",
+        "SESI.EM13MAT104.s.4",
+        "SESI.EM13MAT303.s.16",
+        "SESI.EM13MAT106.s.6",
+        "SESI.EM13MAT102.s.2",
+        "SESI.EM13MAT202.s.9",
+        "SESI.EM13MAT316.s.31"
+      ]
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.901",
+    "habilidade": "Construir circuitos elétricos e eletrônicos, utilizando simuladores e componentes físicos, para desenvolver sistemas aplicados a problemas reais de engenharia, considerando eficiência energética, segurança e impacto ambiental.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Robótica e Inteligência Artificial",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C9 - Desenvolver soluções tecnológicas em sistemas elétricos e eletrônicos, criando circuitos, algoritmos de controle e automação para atender a desafios reais em engenharia, robótica e Internet das Coisas (IoT), com foco em segurança, eficiência, impacto socioeconômico e sustentabilidade ambiental.",
+    "versao": 2,
+    "bimestres": [
+      3
+    ],
+    "conteudos": [
+      "Componentes eletrônicos passivos e ativos (resistores, capacitores, indutores, diodos, transistores)",
+      "Circuitos em série, paralelo e mistos",
+      "Leis de Kirchhoff (análise nodal e de malhas)",
+      "Eletromagnetismo e transformadores",
+      "Simulação de circuitos digitais e analógicos (Tinkercad Circuits, Proteus, Falstad)",
+      "Sensores (LDR, ultrassom, temperatura) e atuadores (motores DC, servo, relés)",
+      "Eficiência energética e fontes renováveis (fotovoltaica e eólica)"
+    ],
+    "unidadeCurricular": "Robótica e Inteligência Artificial",
+    "bimestre": 3,
+    "eixosEstruturantes": [
+      "Mediação e intervenção sociocultural",
+      "Mundo do Trabalho e Transformação Social",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Aplicar conceitos fundamentais relacionados a circuitos elétricos para solução de problemas reais.",
+      "Diferenciar componentes eletroeletrônicos de acordo com sua função como capacitor, resistor, motor, diodo, jumper e diferentes sensores.",
+      "Usar simuladores para modelar circuitos elétricos.",
+      "Esquematizar o funcionamento de componentes como indutores e transformadores, especificando composição interna, materiais e mecanismos de funcionamento."
+    ],
+    "objetosConhecimento": [
+      "Teoria dos circuitos elétricos e análise de grandezas (tensão, corrente, resistência, potência).",
+      "Funcionamento físico de semicondutores e componentes de comutação.",
+      "Eletromagnetismo: indução de Faraday e princípios de transformadores elétricos.",
+      "Projetos com microcontroladores e protoboards."
+    ],
+    "conhecimentosTematicos": "Montagem de circuito prático para sistema de irrigação inteligente automatizado por sensor de umidade, sistemas de iluminação sustentável com placas fotovoltaicas e análise de consumo elétrico residencial.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Sistemas de equações lineares na aplicação das Leis de Kirchhoff.",
+        "Funções senoidais e exponenciais na carga e descarga de capacitores (circuitos RC)."
+      ],
+      "fisica": [
+        "Leis de Ohm, efeito Joule e potência elétrica dissipada.",
+        "Campos magnéticos gerados por correntes, indutância e força eletromotriz induzida."
+      ],
+      "quimica": [
+        "Química de semicondutores dopados (tipo P e tipo N) e junções PN.",
+        "Reações químicas em acumuladores e baterias eletroquímicas."
+      ],
+      "biologia": [
+        "Bioeletricidade: potenciais de membrana em neurônios e células musculares.",
+        "Segurança humana contra choques elétricos e efeitos da corrente no corpo humano."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT107.a.7"
+      ],
+      "matematica": [
+        "SESI.EM13MAT201.s.8",
+        "SESI.EM13MAT104.s.4",
+        "SESI.EM13MAT303.s.16",
+        "SESI.EM13MAT106.s.6",
+        "SESI.EM13MAT102.s.2",
+        "SESI.EM13MAT202.s.9",
+        "SESI.EM13MAT316.s.31"
+      ]
+    },
+    "recursos": [
+      "https://wordpress.ft.unicamp.br/explora/ouvindo-a-aceleracao-gravidade/",
+      "https://ciensacao.org/experimento_mao_na_massa/e5046p_electroMagnet.html"
+    ]
+  },
+  {
+    "codigo": "SESI.IFA.ES.902",
+    "habilidade": "Desenvolver algoritmos de controle e navegação para robôs e simuladores, garantindo precisão, segurança e eficiência em diferentes cenários, com aplicação em automação, mobilidade e manufatura.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Robótica e Inteligência Artificial",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C9 - Desenvolver soluções tecnológicas em sistemas elétricos e eletrônicos, criando circuitos, algoritmos de controle e automação para atender a desafios reais em engenharia, robótica e Internet das Coisas (IoT), com foco em segurança, eficiência, impacto socioeconômico e sustentabilidade ambiental.",
+    "versao": 2,
+    "bimestres": [
+      3
+    ],
+    "conteudos": [
+      "Controle e navegação de robôs autônomos",
+      "Cinemática direta e inversa de manipuladores e robôs móveis",
+      "Sensores de navegação (câmeras, LIDAR, infravermelho, IMU, giroscópios)",
+      "Algoritmos de desvio de obstáculos e planejamento de rotas",
+      "Atrito, tração e movimento em planos inclinados",
+      "Sistemas de controle de malha fechada (controle proporcional/PID)"
+    ],
+    "unidadeCurricular": "Robótica e Inteligência Artificial",
+    "bimestre": 3,
+    "eixosEstruturantes": [
+      "Mediação e intervenção sociocultural",
+      "Mundo do Trabalho e Transformação Social",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Aplicar conceitos matemáticos e computacionais fundamentais para o desenvolvimento de algoritmos de controle e navegação.",
+      "Elaborar algoritmos eficientes para a automação e mobilidade de robôs e simuladores, garantindo precisão e segurança.",
+      "Aplicar os princípios de cinemática e dinâmica relacionados ao movimento de robôs.",
+      "Programar sistemas de locomoção adequados para as necessidades específicas de diferentes tipos de robôs e ambientes diversos."
+    ],
+    "objetosConhecimento": [
+      "Mecânica da locomoção robótica: terrestre (rodas, esteiras), aérea (drones) e aquática.",
+      "Percepção ambiental e fusão de dados de sensores inerciais (IMUs).",
+      "Modelagem matemática de forças resistentes ao rolamento e atrito.",
+      "Programação de controladores em simuladores de robótica."
+    ],
+    "conhecimentosTematicos": "Programação de robô seguidor de linha e desviador de obstáculos, controle de voo e estabilidade de drones em missão de mapeamento agrícola e navegação de robôs de resgate em terrenos irregulares.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Álgebra linear e trigonometria na cinemática de robôs móveis.",
+        "Cálculo vetorial na decomposição de forças em planos inclinados.",
+        "Algoritmos de busca em grafos (Dijkstra e A*) para rotas de menor custo."
+      ],
+      "fisica": [
+        "Dinâmica de Newton, atrito estático/cinético e aceleração angular.",
+        "Princípios inerciais de acelerômetros e conservação do momento angular em giroscópios."
+      ],
+      "quimica": [
+        "Materiais poliméricos de alta aderência para pneus e esteiras de robôs.",
+        "Eficiência de células galvânicas sob correntes elétricas elevadas em robôs móveis."
+      ],
+      "biologia": [
+        "Sistemas biológicos de navegação (ecolocalização de morcegos, visão estereoscópica).",
+        "Reflexos motores e circuitos neurais de feedback postural em animais."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT101.d.1",
+        "SESI.EM13CNT104.s.4"
+      ],
+      "matematica": [
+        "SESI.EM13MAT201.s.8",
+        "SESI.EM13MAT104.s.4",
+        "SESI.EM13MAT303.s.16",
+        "SESI.EM13MAT106.s.6",
+        "SESI.EM13MAT102.s.2",
+        "SESI.EM13MAT202.s.9",
+        "SESI.EM13MAT316.s.31"
+      ]
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.505",
+    "habilidade": "Modelar problemas de engenharia por meio da teoria matricial dos grafos, aplicando conceitos em contextos como redes de comunicação, otimização de rotas de transporte e análise de redes sociais, entre outros.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Introdução às Engenharias",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C5 - Utilizar conhecimentos de Física e Matemática para solucionar desafios do mundo contemporâneo, estabelecendo conexões com as Ciências, Engenharias, Tecnologias, Sociedade, Meio Ambiente e Mundo do Trabalho.",
+    "versao": 2,
+    "bimestres": [
+      4
+    ],
+    "conteudos": [
+      "Fundamentos da Teoria dos Grafos (vértices, arestas, graus)",
+      "Representação matricial de grafos (matriz de adjacência e de incidência)",
+      "Caminhos, ciclos e conectividade",
+      "Algoritmos em grafos (Dijkstra para caminho mínimo, Ford-Fulkerson para fluxo máximo)",
+      "Modelagem de redes de distribuição de energia e abastecimento de água",
+      "Otimização de rotas logísticas e redes de telecomunicação"
+    ],
+    "unidadeCurricular": "Introdução às Engenharias",
+    "bimestre": 4,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Mundo do Trabalho e Transformação Social",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Compreender a relação entre matrizes e grafos, explorando suas propriedades e representações por meio de operações matriciais, incluindo a análise de características como conectividade, ciclos e componentes.",
+      "Identificar problemas práticos, como a organização de redes de comunicação, planejamento de rotas de transporte, análise de redes sociais, dentre outros."
+    ],
+    "objetosConhecimento": [
+      "Matrizes e grafos: conceitos fundamentais.",
+      "Operações matriciais aplicadas a redes e grafos direcionados e ponderados.",
+      "Modelagem matemática de sistemas complexos interconectados.",
+      "Algoritmos de otimização em redes elétricas, hidráulicas e de transporte."
+    ],
+    "conhecimentosTematicos": "Modelagem de redes reais: otimização da malha viária de transporte público urbano para redução de congestionamentos e consumo de combustível, dimensionamento de redes elétricas inteligentes (smart grids) e análise da topologia da internet.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Matrizes: representação, multiplicação de matrizes de adjacência para contagem de caminhos.",
+        "Análise combinatória e topologia básica.",
+        "Funções e teoria dos grafos na otimização de recursos finitos."
+      ],
+      "fisica": [
+        "Analogia entre grafos e redes elétricas (nós, malhas e impedâncias).",
+        "Fluxo em redes e leis de conservação de vazão e corrente."
+      ],
+      "quimica": [
+        "Grafos moleculares para representação de compostos químicos e polímeros.",
+        "Redes de reações químicas catalíticas e metabólicas."
+      ],
+      "biologia": [
+        "Redes tróficas e fluxo de energia em ecossistemas modelados como grafos direcionados.",
+        "Redes neurais biológicas e sinalização intercelular."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [],
+      "matematica": []
+    },
+    "recursos": [
+      "http://www.cp2.g12.br/blog/propgpec/files/2020/12/FRANCISCOJUNIOR2019TCC.pdf",
+      "https://revistas.pucsp.br/index.php/emd/article/view/29003",
+      "https://repositorio.ufjf.br/jspui/handle/ufjf/770",
+      "https://sca.profmat-sbm.org.br/profmat_tcc.php?id1=1513&id2=1148"
+    ]
+  },
+  {
+    "codigo": "SESI.IFA.ES.506",
+    "habilidade": "Aplicar os conceitos básicos de geometria analítica e vetorial, cálculo diferencial e integral na resolução de problemas do contexto das engenharias, com ou sem uso de softwares.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Introdução às Engenharias",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C5 - Utilizar conhecimentos de Física e Matemática para solucionar desafios do mundo contemporâneo, estabelecendo conexões com as Ciências, Engenharias, Tecnologias, Sociedade, Meio Ambiente e Mundo do Trabalho.",
+    "versao": 2,
+    "bimestres": [
+      4
+    ],
+    "conteudos": [
+      "Geometria Analítica e Vetorial (equações da reta, plano, curvas cônicas no espaço)",
+      "Vetores no espaço tridimensional e operações (produto escalar e vetorial)",
+      "Introdução intuitiva ao Cálculo Diferencial: noções de limite e taxa de variação (derivada)",
+      "Introdução intuitiva ao Cálculo Integral: acumulação e cálculo de áreas sob curvas (integral)",
+      "Máximos e mínimos em problemas de otimização de engenharia",
+      "Uso de softwares matemáticos (GeoGebra, GeoGebra 3D, Wolfram Alpha)"
+    ],
+    "unidadeCurricular": "Introdução às Engenharias",
+    "bimestre": 4,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Mundo do Trabalho e Transformação Social",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Aplicar os conceitos de geometria analítica e vetorial na descrição e análise de problemas de posicionamento e movimento relevantes para a engenharia.",
+      "Desenvolver habilidades tecnológicas com o uso de softwares de álgebra linear para resolver problemas práticos de engenharia utilizando técnicas de geometria analítica e vetorial.",
+      "Compreender os conceitos básicos de cálculo diferencial e integral, tendo noções intuitivas de limite (noções de tender ao infinito e a zero/valor fixo), derivada e integral para aplicações em Engenharias."
+    ],
+    "objetosConhecimento": [
+      "Equações vetoriais de retas e planos no espaço tridimensional.",
+      "Noções intuitivas de limite, derivada como taxa instantânea de variação e integral como acúmulo contínuo.",
+      "Otimização matemática: identificação de pontos de máximo rendimento e mínimo consumo.",
+      "Aplicações em cinemática, cálculo de trabalho e áreas de estruturas irregulares."
+    ],
+    "conhecimentosTematicos": "Modelagem geométrica 3D de coberturas arquitetônicas e curvas de pontes pênseis, cálculo de velocidade e aceleração instantâneas em trajetórias balísticas e determinação da área de terrenos irregulares e reservatórios.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Geometria analítica no plano e no espaço.",
+        "Funções contínuas, taxa de variação média versus instantânea.",
+        "Somas de Riemann e conceito geométrico de integral definida."
+      ],
+      "fisica": [
+        "Velocidade instantânea como derivada da posição; aceleração como derivada da velocidade.",
+        "Trabalho de forças variáveis calculado como integral do produto escalar força x deslocamento.",
+        "Fluxo de calor e taxas de transferência térmica."
+      ],
+      "quimica": [
+        "Velocidade instantânea de reações químicas calculada por taxas diferenciais de consumo de reagentes.",
+        "Modelagem de curvas de titulação e equilíbrio químico."
+      ],
+      "biologia": [
+        "Taxa de crescimento instantâneo de populações celulares e bacterianas (modelos exponenciais e logísticos).",
+        "Absorção e eliminação contínua de fármacos no organismo (farmacocinética)."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [],
+      "matematica": []
+    },
+    "recursos": [
+      "https://doi.org/10.47749/T/UNICAMP.2015.951287",
+      "https://repositorio.ifpe.edu.br/xmlui/bitstream/handle/123456789/360/O%20tratamento%20vetorial%20para%20conceitos%20de%20geometria%20anal%C3%ADtica%20%20do%20ensino%20m%C3%A9dio%20usando%20o%20GEOGEBRA.pdf",
+      "https://www.sbembrasil.org.br/enem2016/anais/pdf/5943_4339_ID.pdf",
+      "https://sca.profmat-sbm.org.br/profmat_tcc.php?id1=733&id2=39842",
+      "https://www.youtube.com/watch?v=CPw9aWWW5UE"
+    ]
+  },
+  {
+    "codigo": "SESI.IFA.ES.603",
+    "habilidade": "Analisar os impactos ambientais decorrentes do desenvolvimento de um produto, comparando o uso de materiais sustentáveis e convencionais, e avaliando os recursos energéticos envolvidos no processo.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Indústria 4.0 e tecnologia dos materiais",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C6 - Analisar impactos ambientais, custos e viabilidade econômica, observando a produção de materiais e de produtos em projetos de engenharias.",
+    "versao": 2,
+    "bimestres": [
+      4
+    ],
+    "conteudos": [
+      "Avaliação de Ciclo de Vida (ACV) comparativa",
+      "Materiais sustentáveis versus convencionais",
+      "Poluição endócrina e impactos do descarte de novos materiais",
+      "Pegada de carbono e pegada hídrica de produtos industriais",
+      "Eficiência energética em processos fabris",
+      "Estratégias de mitigação e economia circular"
+    ],
+    "unidadeCurricular": "Indústria 4.0 e tecnologia dos materiais",
+    "bimestre": 4,
+    "eixosEstruturantes": [
+      "Mundo do Trabalho e Transformação Social",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Avaliar a viabilidade do emprego de materiais sustentáveis em comparação com materiais convencionais.",
+      "Compreender questões interdisciplinares relacionadas a materiais e meio ambiente.",
+      "Elaborar estratégias para reduzir o impacto ambiental ao longo do ciclo de vida dos materiais.",
+      "Apontar estratégias de otimização no uso de recursos energéticos."
+    ],
+    "objetosConhecimento": [
+      "Materiais convencionais x sustentáveis na engenharia.",
+      "Interdisciplinaridade entre ciência dos materiais, termodinâmica e ecologia.",
+      "Otimização e racionalização de recursos energéticos.",
+      "Desafios do descarte de polímeros e microplásticos na natureza."
+    ],
+    "conhecimentosTematicos": "Estudo comparativo de impacto: sacola plástica convencional vs bioplástico de amido vs sacola de algodão; ciclo de vida de baterias de veículos elétricos vs motores a combustão; descarte de novos materiais e riscos de disruptores endócrinos no meio aquático.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Cálculos de pegada de carbono e balanço de massa e energia.",
+        "Modelagem estatística de durabilidade e taxa de degradação ambiental."
+      ],
+      "fisica": [
+        "Eficiência energética na produção e processamento de materiais.",
+        "Recuperação de calor residual em processos industriais."
+      ],
+      "quimica": [
+        "Polímeros biodegradáveis, processos de fotodegradação e hidrólise.",
+        "Química de lixiviação de metais pesados em aterros sanitários."
+      ],
+      "biologia": [
+        "Toxicologia ambiental e bioacumulação de poluentes sintéticos na cadeia alimentar.",
+        "Impacto na microbiota do solo e ecossistemas marinhos por microplásticos."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT104.s.4",
+        "SESI.EM13CNT206.s.12",
+        "SESI.EM13CNT302.a.17",
+        "SESI.EM13CNT303.a.18",
+        "SESI.EM13CNT304.a.19",
+        "SESI.EM13CNT307.s.22",
+        "SESI.EM13CNT308.a.23"
+      ],
+      "matematica": []
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.801",
+    "habilidade": "Utilizar diferentes ferramentas de gestão para controle de processos criativos.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Produção e Inovação Aberta",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C8 - Criar produtos utilizando tecnologias de maneira crítica e criativa, para atender às necessidades e demandas contemporâneas de maneira sustentável.",
+    "versao": 2,
+    "bimestres": [
+      4
+    ],
+    "conteudos": [
+      "Gestão de processos criativos e inovação",
+      "Metodologias ágeis (Scrum, Kanban)",
+      "Ferramentas digitais colaborativas (Trello, Notion, Miro, planilhas)",
+      "Controle de tempo, cronogramas e entregas de projetos",
+      "Monitoramento de qualidade e recursos em projetos em equipe"
+    ],
+    "unidadeCurricular": "Produção e Inovação Aberta",
+    "bimestre": 4,
+    "eixosEstruturantes": [
+      "Mediação e intervenção sociocultural",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Explorar ferramentas de gestão para compreender seu papel no planejamento, organização e acompanhamento de projetos criativos.",
+      "Aplicar metodologias e ferramentas digitais (como Trello, Notion, Miro, ou planilhas eletrônicas) para estruturar e monitorar etapas de desenvolvimento de um processo criativo.",
+      "Analisar a eficiência de diferentes ferramentas de gestão, comparando suas funcionalidades e impactos no controle do tempo, recursos e qualidade dos produtos criados."
+    ],
+    "objetosConhecimento": [
+      "Conceitos e boas práticas da gestão de processos criativos.",
+      "Ferramentas digitais de organização ágil de tarefas e sprints.",
+      "Avaliação de desempenho, alocação de recursos e gerenciamento de equipes multidisciplinares."
+    ],
+    "conhecimentosTematicos": "Aplicação prática de quadros Kanban no Miro/Trello para gestão do projeto de conclusão do 3º ano, divisão de papéis em equipe de engenharia e monitoramento de prazos e orçamentos.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Gráficos de Gantt, burndown charts e métricas de velocidade de equipe.",
+        "Estimativa estatística de prazos e alocação de recursos financeiros."
+      ],
+      "fisica": [
+        "Planejamento de experimentos físicos e testes laboratoriais controlados por etapas."
+      ],
+      "quimica": [
+        "Gestão segura de cronogramas de síntese química e tempo de cura de materiais."
+      ],
+      "biologia": [
+        "Gestão de tempo em ensaios biológicos com culturas de microrganismos."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [],
+      "matematica": []
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.802",
+    "habilidade": "Explorar tecnologias de inovação para elaborar projetos, realizar pesquisas e criar produtos.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Produção e Inovação Aberta",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C8 - Criar produtos utilizando tecnologias de maneira crítica e criativa, para atender às necessidades e demandas contemporâneas de maneira sustentável.",
+    "versao": 2,
+    "bimestres": [
+      4
+    ],
+    "conteudos": [
+      "Tecnologias emergentes e inovação aberta",
+      "Metodologias de pesquisa aplicada",
+      "Análise estatística aplicada à pesquisa científica e tecnológica",
+      "Design de produto: estética, funcionalidade, materiais e manufatura",
+      "Soluções tecnológicas sustentáveis e de impacto social"
+    ],
+    "unidadeCurricular": "Produção e Inovação Aberta",
+    "bimestre": 4,
+    "eixosEstruturantes": [
+      "Investigação Científica",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Explorar tecnologias inovadoras para o desenvolvimento de projetos em diferentes áreas do conhecimento.",
+      "Desenvolver soluções tecnológicas sustentáveis, considerando impactos sociais, ambientais e éticos da inovação.",
+      "Criar produtos inovadores, integrando conhecimentos de estética, funcionalidade, materiais e fabricação."
+    ],
+    "objetosConhecimento": [
+      "Metodologia da pesquisa tecnológica e científica.",
+      "Integração entre funcionalidade técnica, viabilidade fabril e apelo estético.",
+      "Tecnologias de inovação aberta e desenvolvimento de novos produtos sustentáveis."
+    ],
+    "conhecimentosTematicos": "Desenvolvimento de projeto de produto inovador do 3º ano: da concepção à prototipagem, com testes com usuários reais e avaliação dos impactos éticos e sustentáveis.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Análise estatística de dados de pesquisas de mercado e testes de usabilidade.",
+        "Modelagem matemática paramétrica de produtos."
+      ],
+      "fisica": [
+        "Ergonomia física, estabilidade e dinâmica funcional do produto projetado."
+      ],
+      "quimica": [
+        "Seleção de matérias-primas biocompatíveis, duráveis e recicláveis."
+      ],
+      "biologia": [
+        "Bioinspiração formal e funcional no design do produto."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT104.s.4",
+        "SESI.EM13CNT206.s.12",
+        "SESI.EM13CNT302.a.17",
+        "SESI.EM13CNT306.a.21"
+      ],
+      "matematica": []
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.803",
+    "habilidade": "Aplicar metodologias, como Design Thinking, método da engenharia e método científico, no desenvolvimento de pesquisas, protótipos e produtos que respondam de forma inovadora e eficaz às necessidades de diferentes públicos-alvo.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Indústria 4.0 e tecnologia dos materiais",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C8 - Criar produtos utilizando tecnologias de maneira crítica e criativa, para atender às necessidades e demandas contemporâneas de maneira sustentável.",
+    "versao": 2,
+    "bimestres": [
+      4
+    ],
+    "conteudos": [
+      "Design Thinking (Empatia, Definição, Ideação, Prototipagem, Teste)",
+      "Método da Engenharia vs Método Científico",
+      "Processos iterativos e validação de protótipos funcionais",
+      "Modelagem 3D e fabricação digital na prototipagem rápida",
+      "Cocriação e trabalho colaborativo multidisciplinar",
+      "Inovação responsável, ética e sustentabilidade"
+    ],
+    "unidadeCurricular": "Indústria 4.0 e tecnologia dos materiais",
+    "bimestre": 4,
+    "eixosEstruturantes": [
+      "Mediação e intervenção sociocultural",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Aplicar os princípios e etapas do Design Thinking, do método da engenharia e/ou do método científico.",
+      "Desenvolver protótipos ou produtos, aplicando processos iterativos e estratégias de teste e validação para aprimorar sua funcionalidade e adequação ao público-alvo.",
+      "Desenvolver a comunicação clara e estruturada, aliada ao trabalho colaborativo, utilizando técnicas de cocriação para promover a inovação e a resolução de problemas complexos.",
+      "Utilizar técnicas de prototipagem, modelagem 3D e fabricação digital para produzir e testar protótipos funcionais de produtos."
+    ],
+    "objetosConhecimento": [
+      "Processos criativos e desenvolvimento estruturado de soluções inovadoras.",
+      "Prototipagem rápida, testes de usabilidade e iteração com usuários.",
+      "Ciência e matemática aplicadas ao desenvolvimento de protótipos.",
+      "Sustentabilidade, ética e impacto social das inovações."
+    ],
+    "conhecimentosTematicos": "Desenvolvimento de protótipo de tecnologia assistiva ou equipamento escolar com Design Thinking: entrevistas empáticas com usuários, ideação colaborativa, impressão 3D de protótipo funcional e ciclo de testes e melhorias.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Métricas de teste de usabilidade, tempos de resposta e análise quantitativa de dados.",
+        "Geometria paramétrica e dimensionamento de protótipos."
+      ],
+      "fisica": [
+        "Testes de carga, estabilidade estrutural e funcionamento cinemático do protótipo."
+      ],
+      "quimica": [
+        "Compatibilidade de materiais na montagem do protótipo (adesivos, polímeros, ligas metálicas)."
+      ],
+      "biologia": [
+        "Princípios de ergonomia e acessibilidade para pessoas com diferentes necessidades físicas."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [],
+      "matematica": []
+    },
+    "recursos": []
+  },
+  {
+    "codigo": "SESI.IFA.ES.903",
+    "habilidade": "Propor soluções para demandas e necessidades das residências ou das indústrias, utilizando automação ou Internet das Coisas (IoT), considerando os contextos socioeconômico e ambiental, visando promover eficiência e qualidade de vida.",
+    "segmento": "3º Ano - Ensino Médio",
+    "componente": "Robótica e Inteligência Artificial",
+    "area": "Engenharias e Tecnologias",
+    "competencia": "C9 - Desenvolver soluções tecnológicas em sistemas elétricos e eletrônicos, criando circuitos, algoritmos de controle e automação para atender a desafios reais em engenharia, robótica e Internet das Coisas (IoT), com foco em segurança, eficiência, impacto socioeconômico e sustentabilidade ambiental.",
+    "versao": 2,
+    "bimestres": [
+      4
+    ],
+    "conteudos": [
+      "Automação residencial (Domótica) e industrial",
+      "Internet das Coisas (IoT): arquitetura, sensores, microcontroladores e nuvem",
+      "Protocolos de comunicação sem fio (MQTT, Wi-Fi, Bluetooth, Zigbee)",
+      "Elementos de sistemas automatizados (controle, comando, monitoração, alarmes, intertravamento)",
+      "Eficiência energética residencial e industrial",
+      "Sustentabilidade, conforto e acessibilidade"
+    ],
+    "unidadeCurricular": "Robótica e Inteligência Artificial",
+    "bimestre": 4,
+    "eixosEstruturantes": [
+      "Mediação e intervenção sociocultural",
+      "Mundo do Trabalho e Transformação Social",
+      "Inovação e Intervenção Tecnológica"
+    ],
+    "objetivosAprendizagem": [
+      "Compreender os princípios da automação e da Internet das Coisas (IoT), analisando como essas tecnologias podem ser aplicadas para melhorar a eficiência energética e otimizar processos em residências e indústrias.",
+      "Compreender o impacto socioeconômico e ambiental da automação e suas aplicações na indústria e nas residências para melhorar a eficiência, qualidade e segurança em processos industriais e na qualidade de vida.",
+      "Diferenciar os principais elementos dos sistemas de automação: controle, inteligência computacional, comando, monitoração, alarme, intertravamento, registro e comunicação.",
+      "Diferenciar os conceitos de automação e Internet das Coisas (IoT), analisando suas especificidades, interseções e aplicações em diferentes contextos.",
+      "Propor soluções de automação residencial ou Internet das Coisas (IoT) em residências reais, proporcionando maior conforto, conveniência e eficiência energética aos seus moradores."
+    ],
+    "objetosConhecimento": [
+      "Princípios da Automação e da Internet das Coisas (IoT).",
+      "Diferenças e interseções entre automação clássica (CLPs, relés) e IoT (conectividade em nuvem e sensores inteligentes).",
+      "Impacto socioeconômico e ambiental da automação e cidades inteligentes (Smart Cities)."
+    ],
+    "conhecimentosTematicos": "Desenvolvimento de protótipo de casa inteligente ou sistema de eficiência energética industrial: controle automático de iluminação e ar-condicionado por presença e temperatura, desligamento de cargas ociosas e medição de consumo em tempo real via dashboard web.",
+    "conhecimentosArea": {
+      "matematica": [
+        "Funções de controle, limites e lógica booleana em sistemas de alarme e automação.",
+        "Estatística de consumo de energia elétrica em kWh e estimativa de economia na conta de luz."
+      ],
+      "fisica": [
+        "Potência e energia elétrica consumida por eletrodomésticos e equipamentos industriais.",
+        "Funcionamento de relés eletromecânicos, tiristores e transistores de potência.",
+        "Propagação de sinais de radiofrequência em redes sem fio locais."
+      ],
+      "quimica": [
+        "Sensores de gases tóxicos e inflamáveis (MQ-2, MQ-7 para GLP e monóxido de carbono).",
+        "Eficiência de células fotoelétricas em sistemas solares residenciais integrados."
+      ],
+      "biologia": [
+        "Qualidade do ar interno (níveis de CO2 e compostos orgânicos voláteis) e conforto térmico humano.",
+        "Tecnologia assistiva domótica para pessoas idosas ou com deficiência física."
+      ]
+    },
+    "habilidadesFGB": {
+      "ciencias": [
+        "SESI.EM13CNT106.s.6",
+        "SESI.EM13CNT107.a.7",
+        "SESI.EM13CNT306.a.21"
+      ],
+      "matematica": []
+    },
+    "recursos": []
   }
 ];
 
+  var UCS_3ANO_ENG = [
+    {
+      nome: "Introdução às Engenharias",
+      segmento: "3º Ano - Ensino Médio",
+      area: "Engenharias e Tecnologias",
+      competencias: ["C1", "C5"],
+      habilidades: ["SESI.IFA.ES.101", "SESI.IFA.ES.102", "SESI.IFA.ES.501", "SESI.IFA.ES.502", "SESI.IFA.ES.503", "SESI.IFA.ES.504", "SESI.IFA.ES.505", "SESI.IFA.ES.506"]
+    },
+    {
+      nome: "Indústria 4.0 e tecnologia dos materiais",
+      segmento: "3º Ano - Ensino Médio",
+      area: "Engenharias e Tecnologias",
+      competencias: ["C2", "C6", "C8"],
+      habilidades: ["SESI.IFA.ES.201", "SESI.IFA.ES.202", "SESI.IFA.ES.203", "SESI.IFA.ES.204", "SESI.IFA.ES.601", "SESI.IFA.ES.602", "SESI.IFA.ES.603", "SESI.IFA.ES.803"]
+    },
+    {
+      nome: "Produção e Inovação Aberta",
+      segmento: "3º Ano - Ensino Médio",
+      area: "Engenharias e Tecnologias",
+      competencias: ["C3", "C7", "C8"],
+      habilidades: ["SESI.IFA.ES.301", "SESI.IFA.ES.302", "SESI.IFA.ES.303", "SESI.IFA.ES.304", "SESI.IFA.ES.701", "SESI.IFA.ES.702", "SESI.IFA.ES.801", "SESI.IFA.ES.802"]
+    },
+    {
+      nome: "Robótica e Inteligência Artificial",
+      segmento: "3º Ano - Ensino Médio",
+      area: "Engenharias e Tecnologias",
+      competencias: ["C4", "C9"],
+      habilidades: ["SESI.IFA.ES.401", "SESI.IFA.ES.402", "SESI.IFA.ES.403", "SESI.IFA.ES.404", "SESI.IFA.ES.901", "SESI.IFA.ES.902", "SESI.IFA.ES.903"]
+    }
+  ];
+
   global.HABILIDADES_DATA = HABILIDADES_DATA;
+  global.UCS_3ANO_ENG = UCS_3ANO_ENG;
 })(typeof window !== 'undefined' ? window : this);
