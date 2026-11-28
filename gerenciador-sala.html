@@ -1054,6 +1054,38 @@ Diego Ramos" required></textarea>
   </div>
 </div>
 
+<!-- Modal: Importar Rúbrica de Plano -->
+<div class="modal-overlay" id="modalImportarRubricaPlano" style="display:none;">
+  <div class="modal-content" style="max-width:720px;width:95%;max-height:90vh;display:flex;flex-direction:column;">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title" style="display:flex;align-items:center;gap:8px;">
+          <span>📋</span> Importar Rúbrica de Plano de Aula / Projeto
+        </h3>
+        <p style="font-size:12px;color:var(--ink-muted);margin-top:4px;">
+          Selecione um plano de aula ou projeto salvo no Sesigeral para extrair seus critérios de avaliação e escala SESI ABC.
+        </p>
+      </div>
+      <button class="btn-close" onclick="fecharModal('modalImportarRubricaPlano')">✕</button>
+    </div>
+
+    <!-- Barra de busca no modal -->
+    <div style="margin-bottom:14px;">
+      <input type="text" id="filtroModalPlanos" class="form-input" placeholder="🔍 Filtrar por disciplina, tema, código de habilidade ou série..." oninput="filtrarPlanosModal(this.value)">
+    </div>
+
+    <!-- Lista com scroll de planos disponíveis -->
+    <div id="listaPlanosModal" style="overflow-y:auto;flex:1;max-height:420px;display:flex;flex-direction:column;gap:10px;padding-right:4px;">
+      <!-- Itens gerados dinamicamente via JS -->
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
+      <span id="contagemPlanosModal" style="font-size:12px;color:var(--ink-muted);">0 planos encontrados</span>
+      <button type="button" class="btn btn-secondary" onclick="fecharModal('modalImportarRubricaPlano')">Fechar</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // ============================================================================
 // Gerenciador de Sala de Aula — Script Principal
@@ -1776,75 +1808,277 @@ function configurarRubricaPadrao(avalId) {
 }
 
 // Importar rúbrica de um plano cadastrado no Sesigeral
-function carregarRubricaDePlano() {
-  const t = getTurmaAtiva();
-  if (!t) return;
+let listaPlanosDisponiveisCache = [];
 
-  // Busca planos salvos no localStorage
-  let planos = [];
+function obterPlanosDoSistema() {
+  const planosEncontrados = [];
+  const chavesVarredura = [];
+
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k.startsWith('planoaula_dados_') || k === 'susi_planos') {
-        const d = JSON.parse(localStorage.getItem(k));
-        if (d && Array.isArray(d.planos)) planos.push(...d.planos);
+      if (k && (k.startsWith('planoaula_dados_') || k === 'susi_planos' || k.includes('plano'))) {
+        chavesVarredura.push(k);
       }
     }
   } catch(e) {}
 
-  if (!planos.length) {
-    alert('Nenhum plano de aula com rúbrica encontrado no armazenamento local.\nVocê pode usar a Rúbrica Padrão SESI.');
+  chavesVarredura.forEach(k => {
+    try {
+      const raw = localStorage.getItem(k);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed) {
+        if (Array.isArray(parsed.planos)) {
+          parsed.planos.forEach((p, idx) => {
+            if (p) planosEncontrados.push({ ...p, _origemChave: k, _idxInterno: idx });
+          });
+        } else if (parsed.plano && typeof parsed.plano === 'object') {
+          planosEncontrados.push({ ...parsed.plano, _origemChave: k, _idxInterno: 0 });
+        } else if (parsed.identificacao || parsed.habilidades) {
+          planosEncontrados.push({ ...parsed, _origemChave: k, _idxInterno: 0 });
+        }
+      }
+    } catch(e) {}
+  });
+
+  return planosEncontrados;
+}
+
+function carregarRubricaDePlano() {
+  const t = getTurmaAtiva();
+  if (!t) {
+    alert('Selecione ou crie uma turma primeiro.');
     return;
   }
 
-  const nomesPlanos = planos.map((p, idx) => `${idx + 1}. ${(p.identificacao && p.identificacao.disciplina) || 'Plano'} - ${(p.habilidades && p.habilidades[0] && p.habilidades[0].codigo) || ''}`).join('\n');
-  const escolha = prompt(`Escolha o número do plano para extrair a rúbrica:\n\n${nomesPlanos}`);
-  if (!escolha) return;
+  const planos = obterPlanosDoSistema();
+  listaPlanosDisponiveisCache = planos;
 
-  const planoSel = planos[parseInt(escolha) - 1];
-  if (planoSel && planoSel.avaliacao && planoSel.avaliacao.rubricasPorHabilidade) {
-    const cod = Object.keys(planoSel.avaliacao.rubricasPorHabilidade)[0];
-    const r = planoSel.avaliacao.rubricasPorHabilidade[cod];
-    if (r) {
-      const selAval = document.getElementById('selectAvaliacaoCorretor');
-      const aval = (t.avaliacoes || []).find(a => a.id === selAval.value);
-      if (aval) {
-        const habObj = (planoSel.habilidades || []).find(h => h.codigo === cod) || {};
-        aval.habilidade = cod;
-        aval.habilidadeDesc = habObj.habilidade || "";
-        aval.rubrica = {
-          titulo: `Rúbrica: ${cod}`,
-          objetivoAprendizagem: r.objetivoAprendizagem || habObj.objetivoAprendizagem || "",
-          evidenciaAprendizagem: r.evidenciaAprendizagem || "",
-          criterios: [
-            {
-              id: "c-1",
-              titulo: r.criterio1?.titulo || "Critério 1 — Investigação e Domínio Teórico-Metodológico",
-              descricao: r.criterio1?.descricao || "",
-              niveis: {
-                A: (r.conceitoA && r.conceitoA[0]) || "Desenvolveu de forma plena os conceitos e procedimentos com autonomia.",
-                B: (r.conceitoB && r.conceitoB[0]) || "Desenvolveu parcialmente os conceitos essenciais com auxílio pontual.",
-                C: (r.conceitoC && r.conceitoC[0]) || "Não desenvolveu ou em construção inicial; necessita de revisão teórica."
-              }
-            },
-            {
-              id: "c-2",
-              titulo: r.criterio2?.titulo || "Critério 2 — Aplicação Prática, Prototipagem ou Resolução",
-              descricao: r.criterio2?.descricao || "",
-              niveis: {
-                A: (r.conceitoA && (r.conceitoA[1] || r.conceitoA[0])) || "Execução e representação técnica exemplar, atendendo plenamente à proposta.",
-                B: (r.conceitoB && (r.conceitoB[1] || r.conceitoB[0])) || "Aplicação prática básica satisfatória com pequenas inconsistências.",
-                C: (r.conceitoC && (r.conceitoC[1] || r.conceitoC[0])) || "Dificuldade na aplicação prática ou proposta incompleta."
-              }
-            }
-          ]
-        };
-        salvarDB();
-        selecionarAvaliacaoParaCorrecao(aval.id);
-        alert('✅ Rúbrica do plano importada com sucesso!');
-      }
+  const modal = document.getElementById('modalImportarRubricaPlano');
+  if (!modal) return;
+
+  const filtroInput = document.getElementById('filtroModalPlanos');
+  if (filtroInput) filtroInput.value = '';
+
+  renderListaPlanosModal(planos);
+  modal.style.display = 'flex';
+  if (filtroInput) filtroInput.focus();
+}
+
+function filtrarPlanosModal(termo) {
+  const q = (termo || '').toLowerCase().trim();
+  if (!q) {
+    renderListaPlanosModal(listaPlanosDisponiveisCache);
+    return;
+  }
+
+  const filtrados = listaPlanosDisponiveisCache.filter(p => {
+    const disc = (p.identificacao?.disciplina || '').toLowerCase();
+    const tema = (p.identificacao?.tema || p.projeto?.tema || '').toLowerCase();
+    const habs = (p.habilidades || []).map(h => (h.codigo + ' ' + (h.habilidade || '')).toLowerCase()).join(' ');
+    const serie = (p.identificacao?.anoSerie || '').toLowerCase();
+    return disc.includes(q) || tema.includes(q) || habs.includes(q) || serie.includes(q);
+  });
+
+  renderListaPlanosModal(filtrados);
+}
+
+function renderListaPlanosModal(planos) {
+  const container = document.getElementById('listaPlanosModal');
+  const countEl = document.getElementById('contagemPlanosModal');
+  if (!container) return;
+
+  if (countEl) {
+    countEl.textContent = `${planos.length} plano(s) encontrado(s)`;
+  }
+
+  if (!planos.length) {
+    container.innerHTML = `
+      <div class="empty-box" style="padding:24px;border:1px dashed var(--border);border-radius:var(--radius-sm);text-align:center;">
+        <h4 style="margin-bottom:6px;">Nenhum plano com critérios encontrado</h4>
+        <p style="font-size:13px;color:var(--ink-muted);margin-bottom:12px;">
+          Você pode criar novos planos no menu inicial do <strong>Planejador de Aulas SESI</strong> ou selecionar uma habilidade diretamente para gerar a rúbrica padrão.
+        </p>
+        <button class="btn btn-primary btn-sm" onclick="criarRubricaPadraoSesiDireta()">⚡ Gerar Rúbrica SESI pela Habilidade da Turma</button>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = planos.map((p, idx) => {
+    const disc = p.identificacao?.disciplina || p.projeto?.titulo || 'Plano de Aula / Projeto';
+    const tema = p.identificacao?.tema || p.projeto?.problemaNorteador || 'Sem tema especificado';
+    const serie = p.identificacao?.anoSerie || p.identificacao?.turma || 'Ensino Médio';
+    const habs = p.habilidades || [];
+    const codHab = habs[0]?.codigo || 'SESI.BNCC';
+    const descHab = habs[0]?.habilidade || '';
+    const temRubricaSalva = Boolean(p.avaliacao?.rubricasPorHabilidade && Object.keys(p.avaliacao.rubricasPorHabilidade).length > 0);
+    const temRubricaProjeto = Boolean(p.projeto?.avaliacaoProjeto?.criterios && p.projeto.avaliacaoProjeto.criterios.length > 0);
+
+    return `
+      <div class="card-plano-importar" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;display:flex;justify-content:space-between;align-items:center;gap:16px;transition:var(--transition);" onmouseover="this.style.borderColor='var(--sesi-red)'" onmouseout="this.style.borderColor='var(--border)'">
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+            <span style="font-weight:700;font-size:14px;color:var(--ink);">${escapeHtml(disc)}</span>
+            <span style="font-size:11px;background:var(--surface-alt);border:1px solid var(--border);padding:2px 6px;border-radius:4px;font-weight:600;">${escapeHtml(serie)}</span>
+            ${temRubricaSalva || temRubricaProjeto ? '<span style="font-size:11px;background:var(--success-soft);color:var(--success);padding:2px 6px;border-radius:4px;font-weight:700;">✓ Rúbrica Customizada</span>' : '<span style="font-size:11px;background:var(--surface-alt);color:var(--ink-muted);padding:2px 6px;border-radius:4px;font-weight:600;">Habilidade SESI Matriz</span>'}
+          </div>
+          <div style="font-size:12px;color:var(--ink-muted);margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+            <strong>Tema:</strong> ${escapeHtml(tema)}
+          </div>
+          <div style="font-size:12px;line-height:1.4;background:var(--surface-alt);padding:6px 10px;border-radius:4px;">
+            <span style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--sesi-red);">${escapeHtml(codHab)}</span>: ${escapeHtml(descHab.slice(0, 110))}${descHab.length > 110 ? '…' : ''}
+          </div>
+        </div>
+        <div>
+          <button class="btn btn-primary btn-sm" style="white-space:nowrap;" onclick="confirmarImportacaoRubricaPlano(${idx})">
+            Usar Rúbrica →
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function confirmarImportacaoRubricaPlano(indexNaLista) {
+  const p = listaPlanosDisponiveisCache[indexNaLista];
+  if (!p) return;
+
+  const t = getTurmaAtiva();
+  if (!t) return;
+
+  // Garantir que existe uma avaliação selecionada ou criar uma nova se necessário
+  let selAval = document.getElementById('selectAvaliacaoCorretor');
+  let aval = (t.avaliacoes || []).find(a => a.id === selAval?.value);
+
+  if (!aval) {
+    // Cria automaticamente uma avaliação de rúbrica na turma
+    t.avaliacoes = t.avaliacoes || [];
+    const novoId = 'av-' + Date.now();
+    const tituloPlano = p.identificacao?.disciplina ? `${p.identificacao.disciplina} - Rúbrica` : 'Avaliação por Rúbrica';
+    aval = {
+      id: novoId,
+      titulo: tituloPlano,
+      tipo: 'rubrica',
+      trimestre: stateDB.trimestreFiltro || 1,
+      peso: 1,
+      data: new Date().toISOString().slice(0, 10),
+      habilidade: '',
+      habilidadeDesc: '',
+      rubrica: null,
+      notas: {}
+    };
+    t.avaliacoes.push(aval);
+  }
+
+  // Extrair código e dados da habilidade
+  const habObj = (p.habilidades && p.habilidades[0]) || {};
+  let cod = habObj.codigo || '';
+  let habDesc = habObj.habilidade || '';
+
+  // Se o plano tiver rúbrica salva explicitamente em rubricasPorHabilidade
+  let rSalva = null;
+  if (p.avaliacao && p.avaliacao.rubricasPorHabilidade) {
+    const chaves = Object.keys(p.avaliacao.rubricasPorHabilidade);
+    if (chaves.length > 0) {
+      cod = chaves[0];
+      rSalva = p.avaliacao.rubricasPorHabilidade[cod];
     }
   }
+
+  // Buscar metadados adicionais da habilidade caso esteja na matriz global
+  if (cod && window.HABILIDADES_DATA && Array.isArray(window.HABILIDADES_DATA)) {
+    const itemMatriz = window.HABILIDADES_DATA.find(h => h.codigo === cod);
+    if (itemMatriz && !habDesc) habDesc = itemMatriz.habilidade;
+  }
+
+  // Montar critérios da rúbrica (completos com escala A, B, C)
+  let criterios = [];
+
+  if (rSalva && (rSalva.criterio1 || rSalva.criterio2)) {
+    criterios = [
+      {
+        id: "c-1",
+        titulo: rSalva.criterio1?.titulo || "Critério 1 — Investigação e Domínio Teórico-Metodológico",
+        descricao: rSalva.criterio1?.descricao || "Capacidade de articular os conceitos fundamentais da habilidade.",
+        niveis: {
+          A: (rSalva.conceitoA && rSalva.conceitoA[0]) || "Desenvolveu de forma plena os conceitos e procedimentos com total autonomia e rigor.",
+          B: (rSalva.conceitoB && rSalva.conceitoB[0]) || "Desenvolveu parcialmente os conceitos essenciais com necessidade de auxílio pontual.",
+          C: (rSalva.conceitoC && rSalva.conceitoC[0]) || "Não desenvolveu ou em construção inicial; necessita de retomada e revisão dos conceitos."
+        }
+      },
+      {
+        id: "c-2",
+        titulo: rSalva.criterio2?.titulo || "Critério 2 — Aplicação Prática, Prototipagem ou Resolução",
+        descricao: rSalva.criterio2?.descricao || "Execução técnica, resolução de problemas ou produto desenvolvido.",
+        niveis: {
+          A: (rSalva.conceitoA && (rSalva.conceitoA[1] || rSalva.conceitoA[0])) || "Execução e representação técnica exemplar, atendendo plenamente a todos os requisitos.",
+          B: (rSalva.conceitoB && (rSalva.conceitoB[1] || rSalva.conceitoB[0])) || "Aplicação prática satisfatória com pequenas inconsistências conceituais ou técnicas.",
+          C: (rSalva.conceitoC && (rSalva.conceitoC[1] || rSalva.conceitoC[0])) || "Dificuldade significativa na aplicação prática; produto incompleto ou ausente."
+        }
+      }
+    ];
+  } else if (p.projeto?.avaliacaoProjeto?.criterios && Array.isArray(p.projeto.avaliacaoProjeto.criterios) && p.projeto.avaliacaoProjeto.criterios.length > 0) {
+    criterios = p.projeto.avaliacaoProjeto.criterios.map((c, i) => ({
+      id: `c-${i + 1}`,
+      titulo: typeof c === 'string' ? c : (c.titulo || `Critério ${i + 1}`),
+      descricao: c.descricao || "Demonstração prática dos objetivos de aprendizagem do projeto.",
+      niveis: {
+        A: "Desenvolveu plenamente a proposta com autonomia, criatividade e rigor técnico.",
+        B: "Desenvolveu com atendimento parcial aos critérios previstos, necessitando de mediação.",
+        C: "Não desenvolveu satisfatoriamente; requisitos essenciais não atendidos."
+      }
+    }));
+  } else {
+    // Gera rúbrica padrão SESI alinhada à habilidade
+    criterios = [
+      {
+        id: "c-1",
+        titulo: "Critério 1 — Investigação e Domínio Conceitual",
+        descricao: habDesc ? `Compreensão e aplicação conceitual de: ${habDesc}` : "Compreensão dos fundamentos e princípios científicos da habilidade.",
+        niveis: {
+          A: "Desenvolveu de forma plena os conceitos, demonstrando domínio aprofundado e autonomia.",
+          B: "Desenvolveu parcialmente os conceitos fundamentais, demonstrando compreensão com apoio.",
+          C: "Não desenvolveu ou em estágio inicial; requer intervenção pedagógica direta."
+        }
+      },
+      {
+        id: "c-2",
+        titulo: "Critério 2 — Produção Técnica e Resolução Prática",
+        descricao: "Capacidade de sintetizar, produzir evidências observáveis e resolver desafios práticos propostos.",
+        niveis: {
+          A: "Execução técnica de excelência, com comunicação clara e solução metodológica completa.",
+          B: "Execução prática satisfatória com pequenas inconsistências de método ou acabamento.",
+          C: "Dificuldade na execução da tarefa prática proposta ou entrega substancialmente incompleta."
+        }
+      }
+    ];
+  }
+
+  aval.habilidade = cod || 'SESI.BNCC';
+  aval.habilidadeDesc = habDesc || 'Habilidade Curricular Integrada';
+  aval.rubrica = {
+    titulo: `Rúbrica: ${cod || 'Avaliação por Competências'}`,
+    objetivoAprendizagem: rSalva?.objetivoAprendizagem || p.projeto?.objetivosAprendizagem || habObj.objetivoAprendizagem || `Desenvolvimento pleno da habilidade ${cod}`,
+    evidenciaAprendizagem: rSalva?.evidenciaAprendizagem || p.projeto?.avaliacaoProjeto?.evidencias || "Registro em relatório técnico, protótipo físico/digital ou apresentação oral com arguição.",
+    criterios: criterios
+  };
+
+  salvarDB();
+  fecharModal('modalImportarRubricaPlano');
+
+  // Atualizar visualização do corretor e da grade
+  renderSelectAvaliacoesCorretor();
+  selecionarAvaliacaoParaCorrecao(aval.id);
+  filtrarTrimestre(stateDB.trimestreFiltro || 1);
+
+  alert(`✅ Rúbrica do plano "${p.identificacao?.disciplina || cod}" importada com sucesso para a avaliação!`);
+}
+
+function criarRubricaPadraoSesiDireta() {
+  fecharModal('modalImportarRubricaPlano');
+  carregarRubricaPadrao();
 }
 
 // ============================================================================
