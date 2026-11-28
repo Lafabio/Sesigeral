@@ -1,11 +1,12 @@
 /* ============================================================================
    habilidades-dados.js — Matriz de Habilidades SESI / BNCC e UCs
    301 habilidades curriculares para o Planejamento de Aulas SESI
-   Inclui as Unidades Curriculares e Habilidades IFA/ES do 3º Ano do Ensino Médio:
-   - Introdução às Engenharias
-   - Indústria 4.0 e tecnologia dos materiais
-   - Produção e Inovação Aberta
-   - Robótica e Inteligência Artificial
+   Base Oficial: Itinerário Formativo de Ciências da Natureza e Matemática (SESI/DN)
+   Engenharias e STEM — 3ª série do Ensino Médio:
+   - UC1: Introdução às Engenharias
+   - UC2: Indústria 4.0 e tecnologia dos materiais
+   - UC3: Produção e Inovação Aberta
+   - UC4: Robótica e Inteligência Artificial
    ============================================================================ */
 (function (global) {
   'use strict';
@@ -6297,35 +6298,123 @@
 
   var UCS_3ANO_ENG = [
     {
+      id: "UC1",
       nome: "Introdução às Engenharias",
       segmento: "3º Ano - Ensino Médio",
       area: "Engenharias e Tecnologias",
+      areasRelacionadas: ["Engenharias e Tecnologias", "Ciências da Natureza", "Matemática"],
+      ementa: "Apresenta a diversidade de áreas da engenharia e as competências envolvidas no exercício profissional, relacionando-as às transformações sociais, tecnológicas e ambientais do mundo contemporâneo. Os estudantes investigam a evolução histórica das engenharias, os desafios enfrentados em diferentes contextos e o protagonismo feminino nas áreas técnicas.",
+      focoPlanejamento: "Articular a aproximação com o universo profissional das Engenharias ao desenvolvimento de conhecimentos científicos e matemáticos, propondo situações em que os estudantes investiguem, experimentem, representem, modelem e resolvam problemas reais.",
+      evidenciasAprendizagem: [
+        "Registros e relatórios experimentais",
+        "Resolução e argumentação sobre problemas",
+        "Medições e análises",
+        "Desenhos técnicos e modelos digitais",
+        "Justificativas das decisões tomadas pelos estudantes"
+      ],
       competencias: ["C1", "C5"],
+      cadernos: [
+        { numero: 1, tema: "Mercado de trabalho, evolução histórica, gerenciamento e representatividade feminina" },
+        { numero: 2, tema: "Análise estática de estruturas, equilíbrio de corpos, resistência dos materiais e mecânica dos fluidos" },
+        { numero: 3, tema: "Metrologia, grandezas e incertezas, desenho técnico e modelagens 2D/3D" },
+        { numero: 4, tema: "Teoria matricial de grafos, geometria analítica e vetorial, e introdução ao cálculo diferencial e integral" }
+      ],
       habilidades: ["SESI.IFA.ES.101", "SESI.IFA.ES.102", "SESI.IFA.ES.501", "SESI.IFA.ES.502", "SESI.IFA.ES.503", "SESI.IFA.ES.504", "SESI.IFA.ES.505", "SESI.IFA.ES.506"]
     },
     {
+      id: "UC2",
       nome: "Indústria 4.0 e tecnologia dos materiais",
       segmento: "3º Ano - Ensino Médio",
       area: "Engenharias e Tecnologias",
+      areasRelacionadas: ["Engenharias e Tecnologias", "Ciências da Natureza", "Matemática"],
+      ementa: "Aproxima os estudantes da indústria, tecnologia e processos produtivos reais. Análises comparativas, experimentações, simulações e estudos de caso favorecem a compreensão da relação entre natureza, propriedades, aplicações e sustentabilidade dos materiais, conectando com a indústria catarinense e o território.",
+      focoPlanejamento: "Articular a Ciência dos Materiais e as tecnologias da Indústria 4.0 ao desenvolvimento de soluções para contextos reais da indústria, propondo situações em que os estudantes investiguem materiais e processos produtivos, experimentem, interpretem dados e tomem decisões sustentáveis.",
+      evidenciasAprendizagem: [
+        "Registros e relatórios de experimentos e análises de materiais",
+        "Justificativas fundamentadas para a escolha de materiais e tecnologias",
+        "Fluxogramas e representações de processos produtivos e reversos",
+        "Estudos de caso, simulações e cálculos de viabilidade econômica e ambiental",
+        "Protótipos e produtos desenvolvidos com aplicação de metodologias ativas"
+      ],
       competencias: ["C2", "C6", "C8"],
+      cadernos: [
+        { numero: 1, tema: "Tecnologias ancestrais, biomimética e técnicas da Indústria 4.0 (IoT, Big Data, IA, manufatura aditiva)" },
+        { numero: 2, tema: "Classificação, propriedades e aplicabilidade de materiais nas diversas engenharias" },
+        { numero: 3, tema: "Fluxogramas de produção e processo reverso (reciclagem), e gestão de custos e viabilidade socioambiental" },
+        { numero: 4, tema: "Impactos ambientais, materiais convencionais vs sustentáveis, e Design Thinking na prototipagem" }
+      ],
       habilidades: ["SESI.IFA.ES.201", "SESI.IFA.ES.202", "SESI.IFA.ES.203", "SESI.IFA.ES.204", "SESI.IFA.ES.601", "SESI.IFA.ES.602", "SESI.IFA.ES.603", "SESI.IFA.ES.803"]
     },
     {
+      id: "UC3",
       nome: "Produção e Inovação Aberta",
       segmento: "3º Ano - Ensino Médio",
       area: "Engenharias e Tecnologias",
+      areasRelacionadas: ["Engenharias e Tecnologias", "Ciências da Natureza", "Matemática"],
+      ementa: "Discute a segurança e a saúde no trabalho, a gestão produtiva (Lean, Kanban, PDCA), a logística integrada e reversa, a viabilidade técnica e econômica do produto, fabricação digital (CAD/CAM, corte a laser, CNC) e proteção da propriedade intelectual (marcas e patentes no Brasil).",
+      focoPlanejamento: "Articular a cultura de inovação aberta, metodologias ágeis de gestão e fabricação digital para criação de soluções reais com responsabilidade técnica, conformidade com normas (NRs, INPI) e sustentabilidade.",
+      evidenciasAprendizagem: [
+        "Planos de ação e gestão de segurança (PGR, CIPA, EPIs)",
+        "Mapeamento de fluxo de valor (VSM) e layout fabril",
+        "Protótipos digitais em CAD/CAM e modelos usinados/impressos",
+        "Relatórios de simulação de pedidos de patentes e marcas",
+        "Quadros ágeis de acompanhamento de projetos criativos (Kanban/Trello)"
+      ],
       competencias: ["C3", "C7", "C8"],
+      cadernos: [
+        { numero: 1, tema: "Normas regulamentadoras, riscos ocupacionais e metodologias de gestão da produção (Lean, Kaizen)" },
+        { numero: 2, tema: "Processos produtivos industriais, inovação aberta, logística da cadeia de suprimentos e logística reversa" },
+        { numero: 3, tema: "Tecnologias de fabricação digital (corte laser, 3D, CNC) e legislação brasileira de marcas e patentes (INPI)" },
+        { numero: 4, tema: "Ferramentas de gestão para processos criativos e exploração de tecnologias de inovação" }
+      ],
       habilidades: ["SESI.IFA.ES.301", "SESI.IFA.ES.302", "SESI.IFA.ES.303", "SESI.IFA.ES.304", "SESI.IFA.ES.701", "SESI.IFA.ES.702", "SESI.IFA.ES.801", "SESI.IFA.ES.802"]
     },
     {
+      id: "UC4",
       nome: "Robótica e Inteligência Artificial",
       segmento: "3º Ano - Ensino Médio",
       area: "Engenharias e Tecnologias",
+      areasRelacionadas: ["Engenharias e Tecnologias", "Ciências da Natureza", "Matemática"],
+      ementa: "Desenvolve o pensamento computacional, algoritmos e programação (Python/MATLAB) aplicados às Engenharias, inteligência artificial (Machine Learning, ética e regulação), sistemas autônomos com realidade virtual/aumentada, circuitos eletroeletrônicos aplicados, controle de locomoção e soluções de automação e Internet das Coisas (IoT).",
+      focoPlanejamento: "Desenvolver soluções tecnológicas funcionais em robótica, computação e sistemas elétricos para resolver desafios reais de engenharia, integrando IA, sensoriamento, automação e IoT com foco em sustentabilidade e eficiência energética.",
+      evidenciasAprendizagem: [
+        "Algoritmos, fluxogramas e códigos funcionais em Python/MATLAB",
+        "Circuitos elétricos simulados e prototipados em bancada",
+        "Robôs e sistemas autônomos com algoritmos de controle e navegação",
+        "Projetos de automação residencial/industrial e dispositivos IoT conectados",
+        "Análises críticas e debates sobre ética, privacidade e impactos da IA"
+      ],
       competencias: ["C4", "C9"],
+      cadernos: [
+        { numero: 1, tema: "Pensamento computacional, algoritmos e fundamentos e ética de Inteligência Artificial" },
+        { numero: 2, tema: "Sistemas autônomos com realidade virtual/aumentada e programação aplicada a engenharias (Python)" },
+        { numero: 3, tema: "Circuitos elétricos e eletrônicos com sensores/atuadores e algoritmos de controle e navegação robótica" },
+        { numero: 4, tema: "Soluções de automação residencial e industrial com Internet das Coisas (IoT)" }
+      ],
       habilidades: ["SESI.IFA.ES.401", "SESI.IFA.ES.402", "SESI.IFA.ES.403", "SESI.IFA.ES.404", "SESI.IFA.ES.901", "SESI.IFA.ES.902", "SESI.IFA.ES.903"]
     }
   ];
 
+  var DIRETRIZES_PROJETO_STEAM = {
+    titulo: "Projeto Integrador de Engenharia e STEM — 3ª Série",
+    cargaHoraria: "1 hora-aula semanal por Unidade Curricular dedicada ao projeto",
+    etapas: [
+      "01. Diagnóstico do problema real local ou industrial (energia, resíduos, água, mobilidade, materiais)",
+      "02. Planejamento conjunto interdisciplinar entre as UCs e definição da pergunta norteadora",
+      "03. Pesquisa e investigação orientada com visitas técnicas e entrevistas de campo",
+      "04. Experimentação prática, testes de bancada e simulações digitais",
+      "05. Prototipagem física ou digital (corte a laser, impressão 3D, circuitos, código)",
+      "06. Testagem de funcionalidade, análise de dados e iteração/aprimoramento",
+      "07. Comunicação e socialização intermediária com a comunidade escolar",
+      "08. Culminância: Mostra STEAM final e entrega do Portfólio de Evidências"
+    ],
+    culminancia: {
+      mostraSteam: "Apresentação do desafio investigado, protótipos funcionais, resultados e impactos socioambientais.",
+      portfolioFinal: "Registro de investigações, decisões de engenharia, fotos de protótipos, relatórios e reflexões metacognitivas."
+    }
+  };
+
   global.HABILIDADES_DATA = HABILIDADES_DATA;
   global.UCS_3ANO_ENG = UCS_3ANO_ENG;
+  global.DIRETRIZES_PROJETO_STEAM = DIRETRIZES_PROJETO_STEAM;
 })(typeof window !== 'undefined' ? window : this);
