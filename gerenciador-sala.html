@@ -2118,9 +2118,30 @@ function abrirModalAdicionarAluno() {
   document.getElementById('naNome').focus();
 }
 
+// Higienização para remover CPF, documentos e numerações soltas do nome
+function limparNomeAluno(nome) {
+  if (!nome) return '';
+  return String(nome)
+    // Remove padrão de CPF formatado: 000.000.000-00 ou sem pontos: 00000000000
+    .replace(/\b\d{3}\.?\d{3}\.?\d{3}\-?\d{2}\b/g, '')
+    // Remove "CPF: ...", "CPF ...", "Doc: ...", "Matrícula: ..."
+    .replace(/(?:cpf|doc|matr[íi]cula|ra)[\s\:\.\-]+[\d\.\-]+/gi, '')
+    // Remove números de 6 a 11 dígitos soltos no texto (ex: números de documento/matrícula)
+    .replace(/\b\d{6,11}\b/g, '')
+    // Remove numeração ordinal ou índice inicial (ex: "01 - João Silva" -> "João Silva")
+    .replace(/^\s*\d+[\.\-\)\º\ª\s]+/g, '')
+    // Remove traços ou pontuações órfãs
+    .replace(/[\s\-\–\—\:\,\;]+$/g, '')
+    .replace(/^[\s\-\–\—\:\,\;]+/g, '')
+    // Normaliza múltiplos espaços
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function salvarAdicionarAluno(e) {
   e.preventDefault();
-  const nome = document.getElementById('naNome').value.trim();
+  const rawNome = document.getElementById('naNome').value.trim();
+  const nome = limparNomeAluno(rawNome);
   const numero = parseInt(document.getElementById('naNumero').value) || null;
   const matricula = document.getElementById('naMatricula').value.trim();
 
@@ -2159,8 +2180,8 @@ function salvarColarLista(e) {
   t.alunos = t.alunos || [];
 
   linhas.forEach((nome, idx) => {
-    // Remove numeração inicial caso colada do diário (ex: "1. Ana Silva" -> "Ana Silva")
-    const nomeLimpo = nome.replace(/^\d+[\.\-\s\)]+/, '').trim();
+    // Limpa CPF, documentos e numeração inicial
+    const nomeLimpo = limparNomeAluno(nome);
     if (nomeLimpo && !t.alunos.some(a => a.nome.toLowerCase() === nomeLimpo.toLowerCase())) {
       t.alunos.push({
         id: 'al-' + Date.now() + '-' + idx,
@@ -2175,7 +2196,7 @@ function salvarColarLista(e) {
   salvarDB();
   fecharModal('modalColarLista');
   renderAbaAtiva();
-  alert(`✅ ${linhas.length} estudante(s) importado(s) com sucesso!`);
+  alert(`✅ ${linhas.length} estudante(s) importado(s) com sucesso (sem CPF/números)!`);
 }
 
 function removerAluno(alunoId) {

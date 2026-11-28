@@ -1297,7 +1297,7 @@ function selecionarTurmaCadastrada(turmaId){
 
     // Carrega automaticamente a lista de alunos da turma para as provas nominais
     if(t.alunos && t.alunos.length){
-      alunosTurma = t.alunos.map(a => a.nome).filter(Boolean);
+      alunosTurma = t.alunos.map(a => limparNomeAluno(a.nome)).filter(Boolean);
       saveAlunos();
       renderAlunoList();
       const st = document.getElementById('alunoStatus');
@@ -1343,7 +1343,32 @@ function renderDiscSelect(){ const sel=document.getElementById('selDisc'); if(!s
 
 // ── Alunos da turma — provas nominais ──
 let alunosTurma=[];
-function loadAlunos(){ try{ const v=JSON.parse(localStorage.getItem('gp_alunos')||'[]'); alunosTurma=Array.isArray(v)?v.filter(n=>typeof n==='string'&&n.trim()):[]; }catch(e){ alunosTurma=[]; } }
+// Função universal para limpar CPF, matrículas e números do nome do aluno
+function limparNomeAluno(nome){
+  if(!nome) return '';
+  return String(nome)
+    // Remove padrão de CPF formatado: 000.000.000-00 ou sem pontos: 00000000000
+    .replace(/\b\d{3}\.?\d{3}\.?\d{3}\-?\d{2}\b/g, '')
+    // Remove "CPF: ...", "CPF ...", "Doc: ...", "Matrícula: ..."
+    .replace(/(?:cpf|doc|matr[íi]cula|ra)[\s\:\.\-]+[\d\.\-]+/gi, '')
+    // Remove números de 6 a 11 dígitos soltos no texto (ex: números de documento/matrícula)
+    .replace(/\b\d{6,11}\b/g, '')
+    // Remove numeração ordinal ou índice inicial (ex: "01 - João Silva" -> "João Silva")
+    .replace(/^\s*\d+[\.\-\)\º\ª\s]+/g, '')
+    // Remove traços ou pontuações órfãs decorrentes da remoção do CPF (ex: "Gabriel Santos - " -> "Gabriel Santos")
+    .replace(/[\s\-\–\—\:\,\;]+$/g, '')
+    .replace(/^[\s\-\–\—\:\,\;]+/g, '')
+    // Normaliza múltiplos espaços
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function loadAlunos(){ 
+  try{ 
+    const v=JSON.parse(localStorage.getItem('gp_alunos')||'[]'); 
+    alunosTurma=Array.isArray(v)?v.map(n=>limparNomeAluno(n)).filter(Boolean):[]; 
+  }catch(e){ alunosTurma=[]; } 
+}
 function saveAlunos(){ try{ localStorage.setItem('gp_alunos',JSON.stringify(alunosTurma)); }catch(e){} }
 function renderAlunoList(){
   const el=document.getElementById('alunoList'); if(!el) return;
@@ -1356,7 +1381,7 @@ function renderAlunoList(){
 function removerAluno(i){ alunosTurma.splice(i,1); saveAlunos(); renderAlunoList(); }
 function addAlunosLista(){
   const ta=document.getElementById('alunosNovos');
-  const linhas=(ta.value||'').split(/\r?\n/).map(s=>s.trim().replace(/\s+/g,' ')).filter(Boolean);
+  const linhas=(ta.value||'').split(/\r?\n/).map(s=>limparNomeAluno(s)).filter(Boolean);
   if(!linhas.length){ alert('Cole os nomes dos alunos, um por linha.'); return; }
   let add=0,dup=0;
   linhas.forEach(n=>{ if(alunosTurma.some(a=>a.toLowerCase()===n.toLowerCase())) dup++; else { alunosTurma.push(n); add++; } });
