@@ -1211,18 +1211,35 @@ function gerarProvasNominais(){
   const vazias=questoes.filter(q=>!q.enunciado||!q.enunciado.trim());
   if(vazias.length && !confirm('⚠ '+vazias.length+' questão(ões) sem enunciado. Deseja continuar mesmo assim?')) return;
   try{
-    const vias=alunosTurma.map(nome=>{
+    const vias=alunosTurma.map((nome, idx)=>{
       const qs=buildShuffledQuestoes({q:true,a:true});
       const corpo=buildHTML(qs,null,nome);
       const gab=buildGabaritoRodape(qs,null,'Aluno(a): '+nome);
-      return corpo+gab;
+      return `<div class="via-estudante" data-aluno-index="${idx}">${corpo}${gab}</div>`;
     }).join('');
     const titulo=document.getElementById('tituloAval')?.value||'Avaliação';
     const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Provas Nominais — ${esc(titulo)}</title>
 <style>
 body{font-family:Arial,sans-serif;margin:0;padding:10mm 15mm;background:#fff;}
-@media print{.no-print{display:none}body{padding:0;margin:0}}
-.gab-rodape{margin-top:30px;padding:12px 16px;border:2px solid #333;border-radius:6px;background:#f9f9f9;page-break-inside:avoid;page-break-after:always;}
+@media print{
+  .no-print{display:none !important;}
+  body{padding:0;margin:0;}
+  @page{margin:10mm 12mm;}
+  .via-estudante{
+    break-before:right !important;
+    page-break-before:right !important;
+    break-after:page !important;
+    page-break-after:always !important;
+  }
+}
+.via-estudante{
+  break-before:right;
+  page-break-before:right;
+  break-after:page;
+  page-break-after:always;
+  margin-bottom:30px;
+}
+.gab-rodape{margin-top:30px;padding:12px 16px;border:2px solid #333;border-radius:6px;background:#f9f9f9;break-inside:avoid;page-break-inside:avoid;}
 .gab-rodape h3{font-size:11pt;margin:0 0 8px 0;}
 .gab-table{border-collapse:collapse;font-size:9pt;}
 .gab-table td,.gab-table th{border:1px solid #333;padding:3px 7px;text-align:center;}
@@ -1565,8 +1582,8 @@ function buildHTML(_questoes, _versaoLabel, _estudante){
 
   const logoSesi = logoB64 ? `<img src="${logoB64}" style="max-height:70px;object-fit:contain;">` : `<div style="font-size:11pt;font-weight:bold;color:#1a1916;letter-spacing:.08em;">SESI — Escola de Referência</div>`;
   const dataFmt = dataStr==='Selecionar data…'?'___/___/____':dataStr;
-  const _c = (txt,s='') => `<td style="border:1px solid #000;padding:3px 6px;font-size:9pt;${s}">${txt}</td>`;
-  const _cw = (txt,w,s='') => `<td style="border:1px solid #000;padding:3px 6px;font-size:9pt;width:${w};${s}">${txt}</td>`;
+  const _c = (txt,s='') => `<td style="border:1px solid #000;padding:5px 8px;font-size:9pt;${s}">${txt}</td>`;
+  const _cw = (txt,w,s='') => `<td style="border:1px solid #000;padding:5px 8px;font-size:9pt;width:${w};${s}">${txt}</td>`;
   const _th = (txt,s='') => `<th style="border:1px solid #000;padding:3px 6px;font-size:8.5pt;text-align:left;background:#e8e8e8;${s}">${txt}</th>`;
   const _thC = (txt,w) => `<th style="border:1px solid #000;padding:3px 4px;font-size:8.5pt;text-align:center;background:#e8e8e8;width:${w};">${txt}</th>`;
   const _ck = '☐';
@@ -1603,13 +1620,21 @@ function buildHTML(_questoes, _versaoLabel, _estudante){
     ? capaRubricasHabs.split('\n').filter(l=>l.trim()).map(l=>_rubRow(_rubHab(l))).join('')
     : _rubRow('Habilidade da área / UCs');
 
-  const wrap = `<div style="font-family:Arial,sans-serif;margin-bottom:14px;page-break-after:always;">
+  const wrap = `<div style="font-family:Arial,sans-serif;margin-bottom:14px;page-break-after:always;break-after:page;">
   <div style="text-align:center;margin-bottom:6px;">${logoSesi}</div>
   <div style="text-align:center;font-size:15pt;font-weight:bold;border-bottom:2px solid #000;padding-bottom:5px;margin-bottom:8px;">${esc(tituloFinal)}</div>
-  <table style="width:100%;border-collapse:collapse;margin-bottom:8px;">
-    <tr>${_cw('Área do conhecimento: <u>'+(esc(capaArea)||'_______________')+'</u>','50%')}${_c('Professor(a): <u>'+(esc(prof)||'______________________________')+'</u>')}</tr>
-    <tr>${_cw('Turma: '+turmasCapa,'50%')}${_c('Data: <u>'+dataFmt+'</u>')}</tr>
-    <tr>${_cw('Estudante: <u>'+(esc(capaEstudante)||'_______________')+'</u>','100%','')}</tr>
+  <table style="width:100%;border-collapse:collapse;margin-bottom:8px;table-layout:fixed;">
+    <tr>
+      ${_cw('<strong>Área do Conhecimento:</strong> '+(esc(capaArea)||'____________________'),'52%')}
+      ${_cw('<strong>Professor(a):</strong> '+(esc(prof)||'______________________________'),'48%')}
+    </tr>
+    <tr>
+      ${_cw('<strong>Turma:</strong> '+turmasCapa,'52%')}
+      ${_cw('<strong>Data da Avaliação:</strong> '+dataFmt,'48%')}
+    </tr>
+    <tr>
+      <td colspan="2" style="border:1px solid #000;padding:5px 8px;font-size:9.5pt;"><strong>Estudante:</strong> <u>${esc(capaEstudante)||'___________________________________________________________'}</u></td>
+    </tr>
   </table>
   <div style="font-size:9.5pt;font-weight:bold;margin:8px 0 3px;border-bottom:1px solid #000;padding-bottom:2px;">Orientações</div>
   <table style="width:100%;border-collapse:collapse;margin-bottom:6px;">
@@ -1835,7 +1860,7 @@ async function buildAndDownloadDocx(_questoes, _versaoLabel){
     const cab_r2 =
       tc(cLogo,  wPara(''), {vmCont:true, sml:true}) +
       tc(cCentro,[
-        wParaRuns([{t:'Professor(a): ',bold:true,sz:18},{t:prof||'_______________________',sz:18}],{spB:20}),
+        wParaRuns([{t:'Professor(a): ',bold:true,sz:19},{t:prof||'______________________________________',sz:19}],{spB:16,spA:16}),
       ], {va:'center', sml:true}) +
       tc(cNlbl,  wPara(''), {vmCont:true, sml:true}) +
       tc(cNbox,  wPara(''), {vmCont:true, sml:true});
@@ -1843,9 +1868,9 @@ async function buildAndDownloadDocx(_questoes, _versaoLabel){
     const cab_r3 =
       tc(cabW,
         wParaRuns([
-          {t:'Estudante: ',bold:true,sz:18},{t:(capaEstudante||'__________________________________')+'  ',sz:18},
-          {t:'Turma: ',bold:true,sz:18},{t:(capaTurmas||'___')+'  ',sz:18},
-          {t:'Data: ',bold:true,sz:18},{t:dataFmt,sz:18},
+          {t:'Estudante: ',bold:true,sz:19},{t:(capaEstudante||'______________________________________________________')+'   ',sz:19},
+          {t:'Turma: ',bold:true,sz:19},{t:(capaTurmas||'_______')+'   ',sz:19},
+          {t:'Data: ',bold:true,sz:19},{t:dataFmt,sz:19},
         ]),
       {span:4, va:'center', sml:true});
 
