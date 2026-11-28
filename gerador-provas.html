@@ -274,6 +274,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tx)
     <button class="tbtn" id="btnShuffle" onclick="openShuffleModal()" title="Gerar versões embaralhadas para evitar cola">🔀 Embaralhar Prova</button>
     <button class="tbtn" onclick="salvarAvaliacao()" title="Salvar avaliação em arquivo .gprova para editar depois">💾 Salvar</button>
     <button class="tbtn" onclick="document.getElementById('inputCarregar').click()" title="Carregar avaliação salva">📂 Carregar<input type="file" id="inputCarregar" accept=".gprova" style="display:none" onchange="carregarAvaliacao(this)"></button>
+    <button class="tbtn" onclick="window.open('gerenciador-sala.html','salaAula')" title="Abrir Gerenciador de Sala de Aula e Turmas" style="background:linear-gradient(135deg,rgba(59,130,246,.9),rgba(99,102,241,.9));border-color:rgba(59,130,246,.5);">👥 Turmas</button>
     <button class="tbtn" onclick="window.open('banco-questoes.html','bancoQuestoes')" title="Abrir Banco de Questões" style="background:linear-gradient(135deg,rgba(16,185,129,.9),rgba(6,182,212,.9));border-color:rgba(16,185,129,.5);">📚 Banco de Questões</button>
     <button class="tbtn" onclick="openModalENEM()" title="Buscar questões do ENEM (API pública)" style="background:linear-gradient(135deg,rgba(244,114,182,.9),rgba(251,146,60,.9));border-color:rgba(244,114,182,.5);">🌐 ENEM</button>
     <button class="tbtn prime" id="btnExport" onclick="exportPDF()">📄 Exportar PDF</button>

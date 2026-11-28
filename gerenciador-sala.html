@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerenciador de Sala de Aula — SESI/SC</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="habilidades-dados.js"></script>
+<script src="matrizes-sesi.js"></script>
+<style>
+:root {
+  --bg: #F5F7FA;
+  --surface: #FFFFFF;
+  --surface-alt: #EAF1F8;
+  --surface-hover: #F0F4FA;
+  --ink: #1D1D1B;
+  --ink-muted: #54657A;
+  --ink-faint: #8C99A8;
+  --border: #DCE4ED;
+  --border-strong: #C2CEDC;
+  --primary: #0047B6;
+  --primary-hover: #003485;
+  --primary-soft: #E5ECF8;
+  --primary-soft-border: #BBCBEA;
+  --success: #2E7A22;
+  --success-soft: #E7F4E2;
+  --success-border: #A8D89C;
+  --warning: #A6740C;
+  --warning-soft: #FCF1DC;
+  --warning-border: #EBC77E;
+  --danger: #AE2C20;
+  --danger-soft: #FBE7E4;
+  --danger-border: #E7AA9F;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'IBM Plex Sans', -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 3px rgba(20,36,54,.08);
+  --shadow-md: 0 4px 16px rgba(20,36,54,.12);
+  --shadow-lg: 0 12px 32px rgba(20,36,54,.18);
+}
+html[data-theme="dark"] {
+  --bg: #0F1620;
+  --surface: #161F2C;
+  --surface-alt: #1D2836;
+  --surface-hover: #223042;
+  --ink: #E8EDF4;
+  --ink-muted: #A6B3C2;
+  --ink-faint: #71808F;
+  --border: #2A3645;
+  --border-strong: #3B4A5C;
+  --primary: #5C8FE0;
+  --primary-hover: #7BA5E8;
+  --primary-soft: #1E2C44;
+  --primary-soft-border: #344B6E;
+  --success: #5FB86C;
+  --success-soft: #19301F;
+  --success-border: #2F6B3C;
+  --warning: #E0AC52;
+  --warning-soft: #332712;
+  --warning-border: #6B5226;
+  --danger: #E27358;
+  --danger-soft: #32201C;
+  --danger-border: #6B3A2C;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.3);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.4);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,.5);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Topbar */
+.topbar {
+  height: 56px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+.topbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sesi-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  text-decoration: none;
+  color: var(--ink);
+}
+.sesi-brand__icon {
+  background: var(--primary);
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: .06em;
+}
+.sesi-brand__text {
+  font-size: 11px;
+  line-height: 1.15;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.topbar__tag {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--primary-soft-border);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 99px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-link {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  transition: all .15s;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.nav-link:hover {
+  background: var(--surface-alt);
+  color: var(--ink);
+  text-decoration: none;
+}
+.nav-link.is-active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.theme-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-muted);
+}
+
+/* Sub-header com Seletor de Turma */
+.context-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.turma-selector-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.turma-selector-wrap label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.turma-select {
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  color: var(--ink);
+  min-width: 220px;
+  cursor: pointer;
+}
+.turma-select:focus { outline: none; border-color: var(--primary); }
+
+.context-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Main Layout */
+.container {
+  max-width: 1380px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px;
+  flex: 1;
+}
+
+/* Tabs */
+.tabs-nav {
+  display: flex;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 20px;
+  gap: 8px;
+}
+.tab-button {
+  padding: 10px 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all .15s;
+}
+.tab-button:hover { color: var(--ink); }
+.tab-button.is-active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+/* Cards & Containers */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 20px;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.card-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-subtitle {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+/* Buttons */
+.btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all .15s;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); color: #fff; }
+.btn-secondary { background: var(--surface-alt); color: var(--ink); border-color: var(--border-strong); }
+.btn-secondary:hover { background: var(--surface-hover); }
+.btn-success { background: var(--success); color: #fff; }
+.btn-success:hover { filter: brightness(1.1); }
+.btn-sm { font-size: 12px; padding: 5px 10px; }
+.btn-ghost { background: transparent; color: var(--ink-muted); }
+.btn-ghost:hover { background: var(--surface-alt); color: var(--ink); }
+
+/* Badges de Conceito A, B, C */
+.badge-conceito {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 13px;
+  font-family: var(--font-mono);
+  box-shadow: 0 1px 2px rgba(0,0,0,.08);
+}
+.badge-conceito.c-A { background: var(--success-soft); color: var(--success); border: 1.5px solid var(--success-border); }
+.badge-conceito.c-B { background: var(--warning-soft); color: var(--warning); border: 1.5px solid var(--warning-border); }
+.badge-conceito.c-C { background: var(--danger-soft); color: var(--danger); border: 1.5px solid var(--danger-border); }
+.badge-conceito.c-none { background: var(--surface-alt); color: var(--ink-faint); border: 1.5px dashed var(--border); }
+
+/* Tabela da Planilha de Desempenho */
+.grade-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.grade-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+.grade-table th, .grade-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  vertical-align: middle;
+}
+.grade-table th {
+  background: var(--surface-alt);
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.grade-table th.col-aluno, .grade-table td.col-aluno {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  z-index: 10;
+  font-weight: 600;
+  min-width: 220px;
+  max-width: 260px;
+  box-shadow: 2px 0 4px rgba(0,0,0,.03);
+}
+.grade-table th.col-aluno { background: var(--surface-alt); }
+.grade-table tr:hover td { background: var(--surface-hover); }
+.grade-table tr:hover td.col-aluno { background: var(--surface-hover); }
+.grade-table td.col-calc {
+  background: var(--surface-alt);
+  text-align: center;
+  font-weight: 700;
+}
+.grade-cell-btn {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 32px;
+  border-radius: 6px;
+  transition: background .12s;
+  background: transparent;
+  border: none;
+}
+.grade-cell-btn:hover { background: rgba(0,71,182,.08); }
+
+/* Rubrica Interativa (Click-and-Grade) */
+.rubrica-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  margin-top: 14px;
+}
+.criterio-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.criterio-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.criterio-card__title {
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.criterio-card__desc {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+.niveis-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+@media (max-width: 860px) {
+  .niveis-grid { grid-template-columns: 1fr; }
+}
+.nivel-opcao {
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+  background: var(--surface);
+  transition: all .15s;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100px;
+}
+.nivel-opcao:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-alt);
+}
+.nivel-opcao.opt-A.is-selected {
+  border-color: var(--success);
+  background: var(--success-soft);
+  box-shadow: 0 0 0 2px var(--success-border);
+}
+.nivel-opcao.opt-B.is-selected {
+  border-color: var(--warning);
+  background: var(--warning-soft);
+  box-shadow: 0 0 0 2px var(--warning-border);
+}
+.nivel-opcao.opt-C.is-selected {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  box-shadow: 0 0 0 2px var(--danger-border);
+}
+.nivel-opcao__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.nivel-tag {
+  font-weight: 800;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+.nivel-tag.tag-A { background: var(--success); color: #fff; }
+.nivel-tag.tag-B { background: var(--warning); color: #fff; }
+.nivel-tag.tag-C { background: var(--danger); color: #fff; }
+.nivel-texto {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+/* Modais */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15,22,32,.65);
+  backdrop-filter: blur(2px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  max-width: 680px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  padding: 24px;
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.modal-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.btn-close {
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* Inputs & Forms */
+.form-group {
+  margin-bottom: 14px;
+}
+.form-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: 13.5px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+/* Empty states */
+.empty-box {
+  text-align: center;
+  padding: 36px 20px;
+  color: var(--ink-muted);
+  background: var(--surface-alt);
+  border-radius: var(--radius-md);
+  border: 1.5px dashed var(--border-strong);
+}
+.empty-box h3 { margin-bottom: 6px; color: var(--ink); font-size: 1.1rem; }
+.empty-box p { font-size: 13px; max-width: 440px; margin: 0 auto 16px auto; }
+
+/* Quick Pills */
+.filter-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.filter-pill {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--surface-alt);
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.filter-pill.is-active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+</style>
+</head>
+<body>
+
+<!-- Topbar Geral do Sistema SESI -->
+<header class="topbar">
+  <div class="topbar__brand">
+    <div class="sesi-brand">
+      <div class="sesi-brand__icon">SESI</div>
+      <div class="sesi-brand__text">Escola de<br/>Referência</div>
+    </div>
+    <span class="topbar__tag">Sala de Aula</span>
+  </div>
+  <div class="topbar__actions">
+    <button class="nav-link" onclick="window.location.href='index.html'" title="Voltar aos Planos de Aula">📋 Planos</button>
+    <button class="nav-link" onclick="abrirGeradorAvaliacoesComTurma()" title="Gerador de Avaliações Nominais">📝 Provas Nominais</button>
+    <button class="nav-link" onclick="window.open('banco-questoes.html','bancoQuestoes')" title="Banco de Questões">📚 Banco</button>
+    <button class="nav-link" onclick="window.open('correcao-gabaritos.html','correcaoGabaritos')" title="Correção">📷 Correção</button>
+    <button class="theme-btn" id="btnTheme" onclick="toggleTheme()" title="Alternar tema">🌓</button>
+  </div>
+</header>
+
+<!-- Barra de Contexto: Seleção e Troca Rápida de Turma -->
+<div class="context-bar">
+  <div class="turma-selector-wrap">
+    <label for="selectTurmaAtiva">Turma Ativa:</label>
+    <select id="selectTurmaAtiva" class="turma-select" onchange="selecionarTurma(this.value)">
+      <!-- Preenchido dinamicamente -->
+    </select>
+    <button class="btn btn-secondary btn-sm" onclick="abrirModalNovaTurma()">+ Nova Turma</button>
+  </div>
+  <div class="context-bar__actions">
+    <button class="btn btn-primary btn-sm" onclick="abrirGeradorAvaliacoesComTurma()">
+      <span>📝 Gerar Provas Nominais desta Turma</span>
+    </button>
+    <button class="btn btn-secondary btn-sm" onclick="exportarDadosJSON()">📤 Backup / Exportar</button>
+  </div>
+</div>
+
+<main class="container">
+  <!-- Abas do Gerenciador de Sala -->
+  <nav class="tabs-nav">
+    <button class="tab-button is-active" id="tabBtnGrade" onclick="alternarAba('grade')">
+      📊 Planilha de Desempenho Trimestral
+    </button>
+    <button class="tab-button" id="tabBtnCorretor" onclick="alternarAba('corretor')">
+      🎯 Corretor por Rúbrica (Modo Avaliação)
+    </button>
+    <button class="tab-button" id="tabBtnAlunos" onclick="alternarAba('alunos')">
+      👥 Gerenciar Estudantes (<span id="contagemEstudantes">0</span>)
+    </button>
+    <button class="tab-button" id="tabBtnFicha" onclick="alternarAba('ficha')">
+      📄 Ficha Individual do Aluno
+    </button>
+  </nav>
+
+  <!-- ========================================================================
+       ABA 1: Planilha de Desempenho Trimestral
+       ======================================================================== -->
+  <section id="abaGrade" class="tab-pane">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">📊 Planilha de Acompanhamento e Desempenho</h2>
+          <p class="card-subtitle" id="subtituloTurmaGrade">Turma: — | Ano Letivo: 2026</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <!-- Filtro de Trimestre -->
+          <div class="filter-pills" style="margin:0;">
+            <button class="filter-pill is-active" id="fltTrim1" onclick="filtrarTrimestre(1)">1º Trimestre</button>
+            <button class="filter-pill" id="fltTrim2" onclick="filtrarTrimestre(2)">2º Trimestre</button>
+            <button class="filter-pill" id="fltTrim3" onclick="filtrarTrimestre(3)">3º Trimestre</button>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="abrirModalNovaAvaliacao()">+ Nova Avaliação</button>
+          <button class="btn btn-secondary btn-sm" onclick="imprimirGrade()">🖨 Imprimir</button>
+        </div>
+      </div>
+
+      <!-- Tabela da Grade -->
+      <div class="grade-table-wrap" id="wrapTabelaGrade">
+        <table class="grade-table" id="tabelaGrade">
+          <thead>
+            <tr id="linhaCabecalhoGrade">
+              <th class="col-aluno">Nº · Nome do Estudante</th>
+              <!-- Colunas de avaliações geradas dinamicamente -->
+              <th class="col-calc">Conceito Consolidado</th>
+            </tr>
+          </thead>
+          <tbody id="corpoTabelaGrade">
+            <!-- Linhas dos alunos geradas dinamicamente -->
+          </tbody>
+        </table>
+      </div>
+      <div id="vazioGrade" class="empty-box" style="display:none;margin-top:16px;">
+        <h3>Nenhum estudante ou avaliação cadastrada nesta turma</h3>
+        <p>Cadastre os estudantes na aba "Gerenciar Estudantes" ou clique em "+ Nova Avaliação" para começar a lançar os conceitos ABC.</p>
+        <button class="btn btn-primary" onclick="alternarAba('alunos')">Cadastrar Estudantes Agora</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ABA 2: Corretor de Trabalhos e Projetos por Rúbrica (Modo Avaliação)
+       ======================================================================== -->
+  <section id="abaCorretor" class="tab-pane" style="display:none;">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">🎯 Corretor Interativo de Trabalhos e Projetos</h2>
+          <p class="card-subtitle">Avaliação formativa com base na Matriz de Rúbricas SESI (Conceitos A, B, C). O clique sobre o critério salva diretamente na grade do estudante.</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <select id="selectAvaliacaoCorretor" class="form-select" style="min-width:240px;" onchange="selecionarAvaliacaoParaCorrecao(this.value)">
+            <!-- Avaliações com rúbricas -->
+          </select>
+          <button class="btn btn-secondary btn-sm" onclick="carregarRubricaDePlano()">📋 Importar Rúbrica de Plano</button>
+        </div>
+      </div>
+
+      <!-- Barra de Navegação por Aluno -->
+      <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="btn btn-secondary btn-sm" onclick="navegarAlunoCorretor(-1)">← Aluno Anterior</button>
+          <select id="selectAlunoCorretor" class="form-select" style="font-weight:700;min-width:220px;" onchange="mudarAlunoCorretor(this.value)">
+            <!-- Alunos da turma -->
+          </select>
+          <button class="btn btn-secondary btn-sm" onclick="navegarAlunoCorretor(1)">Próximo Aluno →</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="font-size:12px;color:var(--ink-muted);">Conceito Geral do Trabalho:</span>
+          <span class="badge-conceito c-none" id="badgeConceitoTrabalho">—</span>
+        </div>
+      </div>
+
+      <!-- Área da Rúbrica Click-and-Grade -->
+      <div id="conteudoRubricaCorretor">
+        <!-- Critérios renderizados dinamicamente -->
+      </div>
+
+      <!-- Observações e Feedback Formativo -->
+      <div style="margin-top:16px;" id="painelFeedbackCorretor">
+        <label class="form-label">Parecer Formativo / Feedback Pedagógico para o Estudante</label>
+        <textarea id="textoFeedbackAluno" class="form-textarea" rows="2" placeholder="Digite uma devolutiva ou justificativa pedagógica sobre o desempenho do aluno..." oninput="salvarFeedbackAlunoAtual(this.value)"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ABA 3: Gerenciar Estudantes e Turmas
+       ======================================================================== -->
+  <section id="abaAlunos" class="tab-pane" style="display:none;">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">👥 Estudantes da Turma</h2>
+          <p class="card-subtitle" id="subtituloGerenciarTurma">Cadastre individualmente ou importe listas completas para gerar avaliações nominais.</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary btn-sm" onclick="abrirModalAdicionarAluno()">+ Adicionar Aluno</button>
+          <button class="btn btn-secondary btn-sm" onclick="abrirModalColarListaAlunos()">📋 Colar Lista em Lote</button>
+          <button class="btn btn-ghost btn-sm" onclick="limparAlunosTurma()" style="color:var(--danger);">🗑 Limpar Turma</button>
+        </div>
+      </div>
+
+      <!-- Lista de Estudantes -->
+      <div class="grade-table-wrap">
+        <table class="grade-table">
+          <thead>
+            <tr>
+              <th style="width:60px;">Nº</th>
+              <th>Nome Completo do Estudante</th>
+              <th>Matrícula</th>
+              <th>Status</th>
+              <th style="width:130px;text-align:center;">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="listaAlunosCorpo">
+            <!-- Preenchido via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ABA 4: Ficha Individual do Estudante
+       ======================================================================== -->
+  <section id="abaFicha" class="tab-pane" style="display:none;">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">📄 Ficha de Acompanhamento Individual</h2>
+          <p class="card-subtitle">Histórico consolidado, diagnóstico de habilidades e conceitos trimestrais para conselhos de classe e reuniões pedagógicas.</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <select id="selectAlunoFicha" class="form-select" onchange="renderFichaAluno(this.value)">
+            <!-- Alunos -->
+          </select>
+          <button class="btn btn-secondary btn-sm" onclick="imprimirFicha()">🖨 Imprimir Ficha</button>
+        </div>
+      </div>
+
+      <div id="conteudoFichaAluno">
+        <!-- Renderizado dinamicamente -->
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ========================================================================
+     MODAIS DE CADASTRO E EDIÇÃO
+     ======================================================================== -->
+
+<!-- Modal: Nova Turma -->
+<div class="modal-overlay" id="modalNovaTurma" style="display:none;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title">Criar Nova Turma</h3>
+      <button class="btn-close" onclick="fecharModal('modalNovaTurma')">✕</button>
+    </div>
+    <form id="formNovaTurma" onsubmit="salvarNovaTurma(event)">
+      <div class="form-group">
+        <label class="form-label">Nome / Identificação da Turma *</label>
+        <input type="text" id="ntNome" class="form-input" placeholder="Ex: 301 - EM Tubarão 2026" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Série / Ano *</label>
+          <select id="ntAnoSerie" class="form-select" required>
+            <option value="3º Ano">3º Ano (Ensino Médio)</option>
+            <option value="2º Ano">2º Ano (Ensino Médio)</option>
+            <option value="1º Ano">1º Ano (Ensino Médio)</option>
+            <option value="9º Ano">9º Ano (Fundamental)</option>
+            <option value="8º Ano">8º Ano (Fundamental)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Turno</label>
+          <select id="ntTurno" class="form-select">
+            <option value="Matutino">Matutino</option>
+            <option value="Vespertino">Vespertino</option>
+            <option value="Noturno">Noturno</option>
+            <option value="Integral">Integral</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Disciplina ou Unidade Curricular</label>
+        <input type="text" id="ntDisciplina" class="form-input" list="dlUcsSala" placeholder="Ex: Introdução às Engenharias, Robótica...">
+        <datalist id="dlUcsSala">
+          <option value="Introdução às Engenharias">
+          <option value="Indústria 4.0 e tecnologia dos materiais">
+          <option value="Produção e Inovação Aberta">
+          <option value="Robótica e Inteligência Artificial">
+          <option value="Biologia">
+          <option value="Física">
+          <option value="Química">
+          <option value="Matemática">
+          <option value="Projetos Livres">
+        </datalist>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;">
+        <button type="button" class="btn btn-secondary" onclick="fecharModal('modalNovaTurma')">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar Turma</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Adicionar Aluno -->
+<div class="modal-overlay" id="modalAdicionarAluno" style="display:none;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title">Adicionar Estudante</h3>
+      <button class="btn-close" onclick="fecharModal('modalAdicionarAluno')">✕</button>
+    </div>
+    <form id="formAdicionarAluno" onsubmit="salvarAdicionarAluno(event)">
+      <div class="form-group">
+        <label class="form-label">Nome Completo do Estudante *</label>
+        <input type="text" id="naNome" class="form-input" placeholder="Ex: Gabriel Ferreira dos Santos" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Número da Chamada</label>
+          <input type="number" id="naNumero" class="form-input" placeholder="Ex: 12">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Matrícula (opcional)</label>
+          <input type="text" id="naMatricula" class="form-input" placeholder="Ex: 2026101">
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;">
+        <button type="button" class="btn btn-secondary" onclick="fecharModal('modalAdicionarAluno')">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Adicionar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Colar Lista em Lote -->
+<div class="modal-overlay" id="modalColarLista" style="display:none;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title">Colar Lista de Estudantes em Lote</h3>
+      <button class="btn-close" onclick="fecharModal('modalColarLista')">✕</button>
+    </div>
+    <form id="formColarLista" onsubmit="salvarColarLista(event)">
+      <div class="form-group">
+        <label class="form-label">Lista de Nomes (um por linha)</label>
+        <textarea id="textoListaAlunos" class="form-textarea" rows="8" placeholder="Cole aqui os nomes dos alunos (ex: do diário ou planilha SGN)...
+Ana Clara Martins
+Bruno Henrique Souza
+Camila Duarte
+Diego Ramos" required></textarea>
+        <p style="font-size:11.5px;color:var(--ink-muted);margin-top:4px;">Dica: Você pode copiar direto de uma coluna do Excel ou Word. Linhas vazias são ignoradas.</p>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;">
+        <button type="button" class="btn btn-secondary" onclick="fecharModal('modalColarLista')">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Importar Nomes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Nova Avaliação -->
+<div class="modal-overlay" id="modalNovaAvaliacao" style="display:none;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title">Cadastrar Nova Avaliação</h3>
+      <button class="btn-close" onclick="fecharModal('modalNovaAvaliacao')">✕</button>
+    </div>
+    <form id="formNovaAvaliacao" onsubmit="salvarNovaAvaliacao(event)">
+      <div class="form-group">
+        <label class="form-label">Título da Avaliação *</label>
+        <input type="text" id="navTitulo" class="form-input" placeholder="Ex: Prova 1 - Estática ou Projeto Integrador Maker" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Tipo de Avaliação *</label>
+          <select id="navTipo" class="form-select" onchange="alternarOpcoesTipoAvaliacao(this.value)">
+            <option value="rubrica">Projeto / Trabalho com Rúbrica (Conceito ABC)</option>
+            <option value="prova">Prova Teórica (Nominal / Gabarito)</option>
+            <option value="trabalho">Trabalho Prático / Pesquisa</option>
+            <option value="participacao">Atitudinal / Participação</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Trimestre *</label>
+          <select id="navTrimestre" class="form-select">
+            <option value="1">1º Trimestre</option>
+            <option value="2">2º Trimestre</option>
+            <option value="3">3º Trimestre</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Peso na Consolidação</label>
+          <input type="number" id="navPeso" class="form-input" value="1" min="1" max="10">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Data Prevista</label>
+          <input type="date" id="navData" class="form-input">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Habilidade SESI / BNCC Vinculada (opcional)</label>
+        <input type="text" id="navHabilidade" class="form-input" list="dlHabsBancoSala" placeholder="Ex: SESI.IFA.ES.501">
+        <datalist id="dlHabsBancoSala"></datalist>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;">
+        <button type="button" class="btn btn-secondary" onclick="fecharModal('modalNovaAvaliacao')">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Criar Avaliação</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// Gerenciador de Sala de Aula — Script Principal
+// ============================================================================
+const DB_STORAGE_KEY = 'sesigeral_turmas_db';
+let stateDB = {
+  turmaAtivaId: null,
+  trimestreFiltro: 1,
+  turmas: []
+};
+
+// Carregar banco de dados
+function carregarDB() {
+  try {
+    const raw = localStorage.getItem(DB_STORAGE_KEY);
+    if (raw) {
+      stateDB = JSON.parse(raw);
+    }
+  } catch (e) {
+    console.warn('Erro ao carregar DB:', e);
+  }
+
+  // Se banco vazio, inicia com turma demonstrativa baseada nas matrizes do 3º ano
+  if (!stateDB.turmas || !stateDB.turmas.length) {
+    stateDB.turmas = [
+      {
+        id: "turma-301-2026",
+        nome: "301 - EM Tubarão 2026",
+        anoSerie: "3º Ano",
+        turno: "Matutino",
+        disciplina: "Introdução às Engenharias",
+        anoLetivo: 2026,
+        alunos: [
+          { id: "al-1", numero: 1, nome: "Ana Clara Martins", matricula: "202601", status: "ativo" },
+          { id: "al-2", numero: 2, nome: "Bruno Henrique Souza", matricula: "202602", status: "ativo" },
+          { id: "al-3", numero: 3, nome: "Camila Duarte Silveira", matricula: "202603", status: "ativo" },
+          { id: "al-4", numero: 4, nome: "Diego Ramos da Silva", matricula: "202604", status: "ativo" },
+          { id: "al-5", numero: 5, nome: "Eduarda Lima Pereira", matricula: "202605", status: "ativo" },
+          { id: "al-6", numero: 6, nome: "Felipe Augusto Medeiros", matricula: "202606", status: "ativo" },
+          { id: "al-7", numero: 7, nome: "Gabriela Rocha Nunes", matricula: "202607", status: "ativo" },
+          { id: "al-8", numero: 8, nome: "Lucas Zanoni Costa", matricula: "202608", status: "ativo" }
+        ],
+        avaliacoes: [
+          {
+            id: "av-1",
+            titulo: "Projeto Maker: Estática e Pontes",
+            tipo: "rubrica",
+            trimestre: 1,
+            peso: 2,
+            data: "2026-03-18",
+            habilidade: "SESI.IFA.ES.501",
+            rubrica: {
+              titulo: "Rubrica do Projeto de Estática de Estruturas",
+              criterios: [
+                {
+                  id: "crit-1",
+                  titulo: "1. Investigação e Fundamentação Matemática/Física",
+                  descricao: "Aplicação das leis de Newton e equilíbrio de forças na estrutura.",
+                  niveis: {
+                    A: "Aplica de forma plena a decomposição de forças e somatório de momentos com precisão matemática.",
+                    B: "Aplica os conceitos de equilíbrio estático com pequenas imprecisões nos cálculos.",
+                    C: "Demonstra compreensão superficial; não calculou ou desconsiderou condições de equilíbrio."
+                  }
+                },
+                {
+                  id: "crit-2",
+                  titulo: "2. Prototipagem, Teste de Carga e Rigidez",
+                  descricao: "Construção do modelo físico, resistência mecânica e comportamento sob esforço.",
+                  niveis: {
+                    A: "Estrutura suportou a carga máxima estipulada, geometria eficiente e acabamento primoroso.",
+                    B: "Estrutura suportou a carga mínima com deformação aceitável.",
+                    C: "Estrutura entrou em colapso antes da carga mínima devido a falha na fixação."
+                  }
+                },
+                {
+                  id: "crit-3",
+                  titulo: "3. Comunicação Científica e Relatório Técnico",
+                  descricao: "Apresentação dos dados, desenhos técnicos e justificativa das soluções.",
+                  niveis: {
+                    A: "Apresentação clara, vocabulário técnico rigoroso, gráficos e croquis completos.",
+                    B: "Apresentação clara com registros parciais dos ensaios.",
+                    C: "Relatório incompleto e ausência de justificativa técnica."
+                  }
+                }
+              ]
+            },
+            notas: {
+              "al-1": { conceito: "A", criterios: { "crit-1":"A", "crit-2":"A", "crit-3":"A" }, feedback: "Excelente modelo e fundamentação matemática precisa." },
+              "al-2": { conceito: "B", criterios: { "crit-1":"B", "crit-2":"A", "crit-3":"B" }, feedback: "Boa estrutura física; reforçar a precisão na decomposição vetorial." },
+              "al-3": { conceito: "A", criterios: { "crit-1":"A", "crit-2":"A", "crit-3":"B" }, feedback: "Ótimo projeto e bom trabalho em equipe." }
+            }
+          },
+          {
+            id: "av-2",
+            titulo: "Avaliação Teórica: Fundamentos de Engenharias",
+            tipo: "prova",
+            trimestre: 1,
+            peso: 1,
+            data: "2026-04-10",
+            habilidade: "SESI.IFA.ES.101",
+            notas: {
+              "al-1": { conceito: "A" },
+              "al-2": { conceito: "B" },
+              "al-3": { conceito: "A" },
+              "al-4": { conceito: "B" },
+              "al-5": { conceito: "C" }
+            }
+          }
+        ]
+      }
+    ];
+    stateDB.turmaAtivaId = "turma-301-2026";
+    salvarDB();
+  }
+
+  if (!stateDB.turmaAtivaId && stateDB.turmas.length) {
+    stateDB.turmaAtivaId = stateDB.turmas[0].id;
+  }
+}
+
+function salvarDB() {
+  try {
+    localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(stateDB));
+  } catch (e) {
+    console.error('Erro ao salvar DB:', e);
+  }
+}
+
+function getTurmaAtiva() {
+  return stateDB.turmas.find(t => t.id === stateDB.turmaAtivaId) || stateDB.turmas[0] || null;
+}
+
+// ============================================================================
+// Inicialização e Navegação
+// ============================================================================
+window.addEventListener('DOMContentLoaded', () => {
+  carregarDB();
+  popularDatalistHabilidades();
+  renderSelectTurmas();
+  renderAbaAtiva();
+  initTema();
+});
+
+function popularDatalistHabilidades() {
+  const dl = document.getElementById('dlHabsBancoSala');
+  if (!dl) return;
+  const habs = window.HABILIDADES_DATA || [];
+  dl.innerHTML = habs.map(h => `<option value="${h.codigo}">${h.componente ? h.componente + ' — ' : ''}${h.habilidade ? h.habilidade.slice(0, 75) + '…' : ''}</option>`).join('');
+}
+
+function renderSelectTurmas() {
+  const sel = document.getElementById('selectTurmaAtiva');
+  if (!sel) return;
+  sel.innerHTML = stateDB.turmas.map(t => `<option value="${t.id}" ${t.id === stateDB.turmaAtivaId ? 'selected' : ''}>${t.nome} (${(t.alunos || []).length} alunos)</option>`).join('');
+}
+
+function selecionarTurma(id) {
+  stateDB.turmaAtivaId = id;
+  salvarDB();
+  renderAbaAtiva();
+}
+
+function alternarAba(aba) {
+  ['grade', 'corretor', 'alunos', 'ficha'].forEach(a => {
+    const elPane = document.getElementById('aba' + a.charAt(0).toUpperCase() + a.slice(1));
+    const elBtn = document.getElementById('tabBtn' + a.charAt(0).toUpperCase() + a.slice(1));
+    if (elPane) elPane.style.display = (a === aba) ? 'block' : 'none';
+    if (elBtn) elBtn.classList.toggle('is-active', a === aba);
+  });
+  renderAbaAtiva();
+}
+
+function renderAbaAtiva() {
+  const t = getTurmaAtiva();
+  if (!t) return;
+
+  // Atualizar contador de estudantes
+  const cont = document.getElementById('contagemEstudantes');
+  if (cont) cont.textContent = (t.alunos || []).length;
+
+  // Renderizar a tela de acordo com a aba visível
+  if (document.getElementById('abaGrade').style.display !== 'none') {
+    renderGradeTrimestral();
+  } else if (document.getElementById('abaCorretor').style.display !== 'none') {
+    renderCorretorRubrica();
+  } else if (document.getElementById('abaAlunos').style.display !== 'none') {
+    renderListaAlunos();
+  } else if (document.getElementById('abaFicha').style.display !== 'none') {
+    renderFichaAluno();
+  }
+}
+
+// ============================================================================
+// ABA 1: Planilha de Desempenho Trimestral (Grade de Notas & Conceitos)
+// ============================================================================
+function filtrarTrimestre(trim) {
+  stateDB.trimestreFiltro = trim;
+  [1, 2, 3].forEach(n => {
+    const b = document.getElementById('fltTrim' + n);
+    if (b) b.classList.toggle('is-active', n === trim);
+  });
+  renderGradeTrimestral();
+}
+
+function renderGradeTrimestral() {
+  const t = getTurmaAtiva();
+  if (!t) return;
+
+  document.getElementById('subtituloTurmaGrade').textContent = `Turma: ${t.nome} | Disciplina/UC: ${t.disciplina || '—'} | Trimestre: ${stateDB.trimestreFiltro}º`;
+
+  const alunos = t.alunos || [];
+  const trim = stateDB.trimestreFiltro;
+  const avals = (t.avaliacoes || []).filter(a => Number(a.trimestre) === Number(trim));
+
+  const theadRow = document.getElementById('linhaCabecalhoGrade');
+  const tbody = document.getElementById('corpoTabelaGrade');
+  const vazio = document.getElementById('vazioGrade');
+  const wrap = document.getElementById('wrapTabelaGrade');
+
+  if (!alunos.length) {
+    wrap.style.display = 'none';
+    vazio.style.display = 'block';
+    return;
+  }
+
+  wrap.style.display = 'block';
+  vazio.style.display = 'none';
+
+  // Montar cabeçalho
+  let thHtml = `<th class="col-aluno">Nº · Nome do Estudante</th>`;
+  avals.forEach(a => {
+    const isRubrica = a.tipo === 'rubrica';
+    thHtml += `
+      <th style="min-width:130px;text-align:center;">
+        <div style="font-size:12px;font-weight:700;color:var(--ink);">${escapeHtml(a.titulo)}</div>
+        <div style="font-size:10px;color:var(--ink-muted);font-weight:400;margin-top:2px;">
+          ${isRubrica ? '🎯 Rúbrica' : '📝 ' + a.tipo} · Peso ${a.peso || 1}
+        </div>
+      </th>
+    `;
+  });
+  thHtml += `<th class="col-calc" style="min-width:140px;">Conceito Consolidado</th>`;
+  theadRow.innerHTML = thHtml;
+
+  // Montar linhas dos estudantes
+  let bodyHtml = '';
+  alunos.forEach((aluno, idx) => {
+    const num = aluno.numero || (idx + 1);
+    let tds = `<td class="col-aluno"><span style="color:var(--ink-faint);margin-right:6px;">${num}.</span><strong>${escapeHtml(aluno.nome)}</strong></td>`;
+
+    const conceitosAluno = [];
+    avals.forEach(a => {
+      const notaObj = (a.notas && a.notas[aluno.id]) || null;
+      const c = notaObj ? notaObj.conceito : null;
+      if (c) conceitosAluno.push({ conceito: c, peso: a.peso || 1 });
+
+      const classeBadge = c ? 'c-' + c : 'c-none';
+      const textoBadge = c || '—';
+
+      tds += `
+        <td style="text-align:center;">
+          <button class="grade-cell-btn" onclick="abrirAfericaoRapidaAluno('${a.id}', '${aluno.id}')" title="Clique para alterar conceito">
+            <span class="badge-conceito ${classeBadge}">${textoBadge}</span>
+          </button>
+        </td>
+      `;
+    });
+
+    // Calcular Conceito Final do Trimestre (Regra Ponderada SESI: A=3, B=2, C=1)
+    const conceitoConsolidado = calcularConceitoConsolidado(conceitosAluno);
+    const classeConsol = conceitoConsolidado ? 'c-' + conceitoConsolidado : 'c-none';
+
+    tds += `
+      <td class="col-calc">
+        <span class="badge-conceito ${classeConsol}">${conceitoConsolidado || '—'}</span>
+      </td>
+    `;
+
+    bodyHtml += `<tr>${tds}</tr>`;
+  });
+
+  tbody.innerHTML = bodyHtml;
+}
+
+// Cálculo consolidado de conceitos com peso
+function calcularConceitoConsolidado(lista) {
+  if (!lista || !lista.length) return null;
+  let soma = 0;
+  let pesoTotal = 0;
+  const mapaVal = { 'A': 3, 'B': 2, 'C': 1 };
+  lista.forEach(item => {
+    const v = mapaVal[item.conceito];
+    if (v) {
+      soma += v * item.peso;
+      pesoTotal += item.peso;
+    }
+  });
+  if (pesoTotal === 0) return null;
+  const media = soma / pesoTotal;
+  if (media >= 2.5) return 'A';
+  if (media >= 1.6) return 'B';
+  return 'C';
+}
+
+// Clique rápido sobre a célula da grade para alternar/atribuir A, B ou C
+function abrirAfericaoRapidaAluno(avalId, alunoId) {
+  const t = getTurmaAtiva();
+  if (!t) return;
+  const aval = (t.avaliacoes || []).find(a => a.id === avalId);
+  if (!aval) return;
+
+  // Se a avaliação tiver rúbrica completa, direciona para o corretor interativo
+  if (aval.tipo === 'rubrica' && aval.rubrica && aval.rubrica.criterios && aval.rubrica.criterios.length) {
+    alternarAba('corretor');
+    selecionarAvaliacaoParaCorrecao(aval.id);
+    mudarAlunoCorretor(alunoId);
+    return;
+  }
+
+  // Alternador cíclico simples: null -> A -> B -> C -> null
+  aval.notas = aval.notas || {};
+  const atual = aval.notas[alunoId] ? aval.notas[alunoId].conceito : null;
+  let proximo = 'A';
+  if (atual === 'A') proximo = 'B';
+  else if (atual === 'B') proximo = 'C';
+  else if (atual === 'C') proximo = null;
+
+  if (proximo) {
+    aval.notas[alunoId] = { ...(aval.notas[alunoId] || {}), conceito: proximo };
+  } else {
+    delete aval.notas[alunoId];
+  }
+  salvarDB();
+  renderGradeTrimestral();
+}
+
+// ============================================================================
+// ABA 2: Corretor por Rúbrica (Modo Avaliação SESI - Click-and-Grade)
+// ============================================================================
+let alunoCorretorIndex = 0;
+
+function renderCorretorRubrica() {
+  const t = getTurmaAtiva();
+  if (!t) return;
+
+  const avalsRubrica = (t.avaliacoes || []).filter(a => a.tipo === 'rubrica');
+  const selAval = document.getElementById('selectAvaliacaoCorretor');
+  if (!selAval) return;
+
+  if (!avalsRubrica.length) {
+    selAval.innerHTML = '<option value="">Nenhuma avaliação com rúbrica nesta turma</option>';
+    document.getElementById('conteudoRubricaCorretor').innerHTML = `
+      <div class="empty-box">
+        <h3>Nenhuma avaliação por rúbrica cadastrada</h3>
+        <p>Cadastre uma avaliação do tipo "Projeto / Trabalho com Rúbrica" para utilizar o corretor por critérios e conceitos ABC.</p>
+        <button class="btn btn-primary" onclick="abrirModalNovaAvaliacao()">Criar Avaliação com Rúbrica</button>
+      </div>
+    `;
+    return;
+  }
+
+  selAval.innerHTML = avalsRubrica.map(a => `<option value="${a.id}">${a.titulo} (${a.trimestre}º Trimestre)</option>`).join('');
+
+  // Seleciona a primeira avaliação se nenhuma selecionada
+  const avalIdAtual = selAval.value;
+  selecionarAvaliacaoParaCorrecao(avalIdAtual);
+}
+
+function selecionarAvaliacaoParaCorrecao(avalId) {
+  const t = getTurmaAtiva();
+  if (!t) return;
+  const aval = (t.avaliacoes || []).find(a => a.id === avalId);
+  if (!aval) return;
+
+  // Preencher seletor de alunos
+  const selAluno = document.getElementById('selectAlunoCorretor');
+  const alunos = t.alunos || [];
+  selAluno.innerHTML = alunos.map((al, idx) => {
+    const nota = (aval.notas && aval.notas[al.id]) || null;
+    const icon = nota && nota.conceito ? `[${nota.conceito}]` : `[—]`;
+    return `<option value="${al.id}">${al.numero || idx + 1}. ${al.nome} ${icon}</option>`;
+  }).join('');
+
+  if (alunos.length) {
+    if (alunoCorretorIndex >= alunos.length) alunoCorretorIndex = 0;
+    selAluno.value = alunos[alunoCorretorIndex].id;
+    renderCriteriosAlunoAtual(aval, alunos[alunoCorretorIndex]);
+  }
+}
+
+function mudarAlunoCorretor(alunoId) {
+  const t = getTurmaAtiva();
+  if (!t) return;
+  const idx = (t.alunos || []).findIndex(a => a.id === alunoId);
+  if (idx !== -1) alunoCorretorIndex = idx;
+
+  const selAval = document.getElementById('selectAvaliacaoCorretor');
+  const aval = (t.avaliacoes || []).find(a => a.id === selAval.value);
+  if (aval && t.alunos[alunoCorretorIndex]) {
+    renderCriteriosAlunoAtual(aval, t.alunos[alunoCorretorIndex]);
+  }
+}
+
+function navegarAlunoCorretor(dir) {
+  const t = getTurmaAtiva();
+  if (!t || !t.alunos || !t.alunos.length) return;
+  alunoCorretorIndex += dir;
+  if (alunoCorretorIndex < 0) alunoCorretorIndex = t.alunos.length - 1;
+  if (alunoCorretorIndex >= t.alunos.length) alunoCorretorIndex = 0;
+
+  const al = t.alunos[alunoCorretorIndex];
+  document.getElementById('selectAlunoCorretor').value = al.id;
+  mudarAlunoCorretor(al.id);
+}
+
+function renderCriteriosAlunoAtual(aval, aluno) {
+  const cont = document.getElementById('conteudoRubricaCorretor');
+  const rubrica = aval.rubrica;
+
+  if (!rubrica || !rubrica.criterios || !rubrica.criterios.length) {
+    cont.innerHTML = `
+      <div class="empty-box">
+        <h3>Esta avaliação não possui critérios de rúbrica definidos</h3>
+        <button class="btn btn-primary" onclick="configurarRubricaPadrao('${aval.id}')">Inserir Rúbrica Padrão SESI (3 Critérios)</button>
+      </div>
+    `;
+    return;
+  }
+
+  const notasAluno = (aval.notas && aval.notas[aluno.id]) || { criterios: {} };
+  const criteriosFeitos = notasAluno.criterios || {};
+
+  // Atualizar badge geral
+  const badgeGeral = document.getElementById('badgeConceitoTrabalho');
+  if (notasAluno.conceito) {
+    badgeGeral.className = 'badge-conceito c-' + notasAluno.conceito;
+    badgeGeral.textContent = notasAluno.conceito;
+  } else {
+    badgeGeral.className = 'badge-conceito c-none';
+    badgeGeral.textContent = '—';
+  }
+
+  // Preencher campo de feedback
+  document.getElementById('textoFeedbackAluno').value = notasAluno.feedback || '';
+
+  // Renderizar cada critério com os 3 níveis A, B, C clicáveis
+  let html = `<div style="margin-bottom:12px;font-size:12.5px;color:var(--ink-muted);">Avaliando: <strong style="color:var(--ink);">${aluno.nome}</strong> | Habilidade: <strong>${aval.habilidade || 'Geral'}</strong></div>`;
+
+  rubrica.criterios.forEach(crit => {
+    const conceitoMarcado = criteriosFeitos[crit.id] || null;
+
+    html += `
+      <div class="criterio-card">
+        <div class="criterio-card__header">
+          <div>
+            <div class="criterio-card__title">${escapeHtml(crit.titulo)}</div>
+            ${crit.descricao ? `<div class="criterio-card__desc">${escapeHtml(crit.descricao)}</div>` : ''}
+          </div>
+          <div>
+            <span class="badge-conceito ${conceitoMarcado ? 'c-' + conceitoMarcado : 'c-none'}">
+              ${conceitoMarcado || '—'}
+            </span>
+          </div>
+        </div>
+
+        <div class="niveis-grid">
+          <!-- Opção A -->
+          <div class="nivel-opcao opt-A ${conceitoMarcado === 'A' ? 'is-selected' : ''}" onclick="atribuirConceitoCriterio('${aval.id}', '${aluno.id}', '${crit.id}', 'A')">
+            <div class="nivel-opcao__topo">
+              <span class="nivel-tag tag-A">A — Pleno / Avançado</span>
+              ${conceitoMarcado === 'A' ? '<span>✓ Atribuído</span>' : ''}
+            </div>
+            <div class="nivel-texto">${escapeHtml(crit.niveis.A || 'Demonstra domínio aprofundado e autonomia na resolução.')}</div>
+          </div>
+
+          <!-- Opção B -->
+          <div class="nivel-opcao opt-B ${conceitoMarcado === 'B' ? 'is-selected' : ''}" onclick="atribuirConceitoCriterio('${aval.id}', '${aluno.id}', '${crit.id}', 'B')">
+            <div class="nivel-opcao__topo">
+              <span class="nivel-tag tag-B">B — Básico / Parcial</span>
+              ${conceitoMarcado === 'B' ? '<span>✓ Atribuído</span>' : ''}
+            </div>
+            <div class="nivel-texto">${escapeHtml(crit.niveis.B || 'Atinge os objetivos essenciais com auxílio pontual.')}</div>
+          </div>
+
+          <!-- Opção C -->
+          <div class="nivel-opcao opt-C ${conceitoMarcado === 'C' ? 'is-selected' : ''}" onclick="atribuirConceitoCriterio('${aval.id}', '${aluno.id}', '${crit.id}', 'C')">
+            <div class="nivel-opcao__topo">
+              <span class="nivel-tag tag-C">C — Em Construção</span>
+              ${conceitoMarcado === 'C' ? '<span>✓ Atribuído</span>' : ''}
+            </div>
+            <div class="nivel-texto">${escapeHtml(crit.niveis.C || 'Demonstra compreensão inicial; necessita de apoio e reformulação.')}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  cont.innerHTML = html;
+}
+
+// O clique sobre o campo da rubrica salva DIRETO na grade do aluno!
+function atribuirConceitoCriterio(avalId, alunoId, critId, conceito) {
+  const t = getTurmaAtiva();
+  if (!t) return;
+  const aval = (t.avaliacoes || []).find(a => a.id === avalId);
+  if (!aval) return;
+
+  aval.notas = aval.notas || {};
+  aval.notas[alunoId] = aval.notas[alunoId] || { criterios: {} };
+  aval.notas[alunoId].criterios = aval.notas[alunoId].criterios || {};
+
+  // Atribui o conceito no critério
+  aval.notas[alunoId].criterios[critId] = conceito;
+
+  // Recalcular conceito final do trabalho (média dos critérios)
+  const valores = Object.values(aval.notas[alunoId].criterios);
+  const mapaVal = { 'A': 3, 'B': 2, 'C': 1 };
+  let soma = 0;
+  valores.forEach(v => { soma += mapaVal[v] || 2; });
+  const media = soma / valores.length;
+
+  let final = 'B';
+  if (media >= 2.4) final = 'A';
+  else if (media <= 1.5) final = 'C';
+
+  aval.notas[alunoId].conceito = final;
+
+  salvarDB();
+
+  // Re-renderizar o corretor para destacar o item clicado
+  const al = t.alunos[alunoCorretorIndex];
+  renderCriteriosAlunoAtual(aval, al);
+
+  // Notificação visual suave
+  console.log(`[Rúbrica] Aluno ${al.nome} -> Critério ${critId} = ${conceito} | Conceito Final = ${final}`);
+}
+
+function salvarFeedbackAlunoAtual(texto) {
+  const t = getTurmaAtiva();
+  if (!t || !t.alunos || !t.alunos[alunoCorretorIndex]) return;
+  const al = t.alunos[alunoCorretorIndex];
+
+  const selAval = document.getElementById('selectAvaliacaoCorretor');
+  const aval = (t.avaliacoes || []).find(a => a.id === selAval.value);
+  if (!aval) return;
+
+  aval.notas = aval.notas || {};
+  aval.notas[al.id] = aval.notas[al.id] || { criterios: {} };
+  aval.notas[al.id].feedback = texto;
+  salvarDB();
+}
+
+function configurarRubricaPadrao(avalId) {
+  const t = getTurmaAtiva();
+  if (!t) return;
+  const aval = (t.avaliacoes || []).find(a => a.id === avalId);
+  if (!aval) return;
+
+  aval.rubrica = {
+    titulo: "Rúbrica Oficial SESI (Escala + Critérios)",
+    criterios: [
+      {
+        id: "crit-1",
+        titulo: "1. Domínio Conceitual e Investigação Científica",
+        descricao: "Compreensão e aplicação dos conceitos e metodologias da área.",
+        niveis: {
+          A: "Demonstra domínio aprofundado dos conceitos, analisando com autonomia e criticidade.",
+          B: "Demonstra compreensão dos conceitos essenciais com coerência e fundamentação básica.",
+          C: "Apresenta compreensão parcial ou equivocada; necessita de revisão teórica."
+        }
+      },
+      {
+        id: "crit-2",
+        titulo: "2. Resolução de Problemas e Prototipagem Prática",
+        descricao: "Capacidade de propor, planejar, testar e executar soluções funcionais.",
+        niveis: {
+          A: "Desenvolve solução técnica criativa, plenamente funcional e fundamentada em dados.",
+          B: "Desenvolve solução adequada que atende aos requisitos com pequenas restrições.",
+          C: "Solução incompleta ou que não atende aos objetivos propostos do projeto."
+        }
+      },
+      {
+        id: "crit-3",
+        titulo: "3. Comunicação, Metacognição e Trabalho Colaborativo",
+        descricao: "Clareza nos registros, cooperação com a equipe e reflexão sobre a aprendizagem.",
+        niveis: {
+          A: "Apresenta registros estruturados, postura colaborativa proativa e reflexão crítica.",
+          B: "Apresenta registros claros e participa de forma satisfatória nas atividades.",
+          C: "Dificuldade na apresentação de evidências ou baixa interação no grupo."
+        }
+      }
+    ]
+  };
+
+  salvarDB();
+  selecionarAvaliacaoParaCorrecao(avalId);
+}
+
+// Importar rúbrica de um plano cadastrado no Sesigeral
+function carregarRubricaDePlano() {
+  const t = getTurmaAtiva();
+  if (!t) return;
+
+  // Busca planos salvos no localStorage
+  let planos = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k.startsWith('planoaula_dados_') || k === 'susi_planos') {
+        const d = JSON.parse(localStorage.getItem(k));
+        if (d && Array.isArray(d.planos)) planos.push(...d.planos);
+      }
+    }
+  } catch(e) {}
+
+  if (!planos.length) {
+    alert('Nenhum plano de aula com rúbrica encontrado no armazenamento local.\nVocê pode usar a Rúbrica Padrão SESI.');
+    return;
+  }
+
+  const nomesPlanos = planos.map((p, idx) => `${idx + 1}. ${(p.identificacao && p.identificacao.disciplina) || 'Plano'} - ${(p.habilidades && p.habilidades[0] && p.habilidades[0].codigo) || ''}`).join('\n');
+  const escolha = prompt(`Escolha o número do plano para extrair a rúbrica:\n\n${nomesPlanos}`);
+  if (!escolha) return;
+
+  const planoSel = planos[parseInt(escolha) - 1];
+  if (planoSel && planoSel.avaliacao && planoSel.avaliacao.rubricasPorHabilidade) {
+    const cod = Object.keys(planoSel.avaliacao.rubricasPorHabilidade)[0];
+    const r = planoSel.avaliacao.rubricasPorHabilidade[cod];
+    if (r) {
+      const selAval = document.getElementById('selectAvaliacaoCorretor');
+      const aval = (t.avaliacoes || []).find(a => a.id === selAval.value);
+      if (aval) {
+        aval.habilidade = cod;
+        aval.rubrica = {
+          titulo: `Rúbrica do Plano: ${cod}`,
+          criterios: [
+            {
+              id: "c-1",
+              titulo: r.criterio1?.titulo || "Critério 1",
+              descricao: r.criterio1?.descricao || "",
+              niveis: {
+                A: (r.conceitoA && r.conceitoA[0]) || "Desenvolveu plenamente",
+                B: (r.conceitoB && r.conceitoB[0]) || "Desenvolveu parcialmente",
+                C: (r.conceitoC && r.conceitoC[0]) || "Não desenvolveu"
+              }
+            },
+            {
+              id: "c-2",
+              titulo: r.criterio2?.titulo || "Critério 2",
+              descricao: r.criterio2?.descricao || "",
+              niveis: {
+                A: (r.conceitoA && r.conceitoA[1]) || "Excelente aplicação prática",
+                B: (r.conceitoB && r.conceitoB[1]) || "Aplicação prática básica",
+                C: (r.conceitoC && r.conceitoC[1]) || "Necessita de apoio e reformulação"
+              }
+            }
+          ]
+        };
+        salvarDB();
+        selecionarAvaliacaoParaCorrecao(aval.id);
+        alert('✅ Rúbrica do plano importada com sucesso!');
+      }
+    }
+  }
+}
+
+// ============================================================================
+// ABA 3: Gerenciar Estudantes e Turmas
+// ============================================================================
+function renderListaAlunos() {
+  const t = getTurmaAtiva();
+  if (!t) return;
+  document.getElementById('subtituloGerenciarTurma').textContent = `Turma: ${t.nome} | Turno: ${t.turno || 'Matutino'} | Total: ${(t.alunos || []).length} alunos`;
+
+  const tbody = document.getElementById('listaAlunosCorpo');
+  const alunos = t.alunos || [];
+
+  if (!alunos.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--ink-muted);">Nenhum aluno cadastrado nesta turma ainda. Clique em "+ Adicionar Aluno" ou "Colar Lista em Lote".</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = alunos.map((al, idx) => `
+    <tr>
+      <td style="font-weight:700;color:var(--ink-muted);">${al.numero || idx + 1}</td>
+      <td style="font-weight:600;">${escapeHtml(al.nome)}</td>
+      <td style="font-family:var(--font-mono);font-size:12px;">${escapeHtml(al.matricula || '—')}</td>
+      <td><span style="background:var(--success-soft);color:var(--success);padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;">ATIVO</span></td>
+      <td style="text-align:center;">
+        <button class="btn btn-ghost btn-sm" onclick="removerAluno('${al.id}')" style="color:var(--danger);" title="Remover aluno">✕</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function abrirModalAdicionarAluno() {
+  document.getElementById('naNome').value = '';
+  document.getElementById('naNumero').value = ((getTurmaAtiva()?.alunos?.length || 0) + 1);
+  document.getElementById('naMatricula').value = '';
+  document.getElementById('modalAdicionarAluno').style.display = 'flex';
+  document.getElementById('naNome').focus();
+}
+
+function salvarAdicionarAluno(e) {
+  e.preventDefault();
+  const nome = document.getElementById('naNome').value.trim();
+  const numero = parseInt(document.getElementById('naNumero').value) || null;
+  const matricula = document.getElementById('naMatricula').value.trim();
+
+  if (!nome) return;
+  const t = getTurmaAtiva();
+  if (!t) return;
+
+  t.alunos = t.alunos || [];
+  t.alunos.push({
+    id: 'al-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4),
+    nome,
+    numero,
+    matricula,
+    status: 'ativo'
+  });
+
+  salvarDB();
+  fecharModal('modalAdicionarAluno');
+  renderAbaAtiva();
+}
+
+function abrirModalColarListaAlunos() {
+  document.getElementById('textoListaAlunos').value = '';
+  document.getElementById('modalColarLista').style.display = 'flex';
+  document.getElementById('textoListaAlunos').focus();
+}
+
+function salvarColarLista(e) {
+  e.preventDefault();
+  const raw = document.getElementById('textoListaAlunos').value;
+  const linhas = raw.split('\n').map(l => l.trim()).filter(Boolean);
+  if (!linhas.length) return;
+
+  const t = getTurmaAtiva();
+  if (!t) return;
+  t.alunos = t.alunos || [];
+
+  linhas.forEach((nome, idx) => {
+    // Remove numeração inicial caso colada do diário (ex: "1. Ana Silva" -> "Ana Silva")
+    const nomeLimpo = nome.replace(/^\d+[\.\-\s\)]+/, '').trim();
+    if (nomeLimpo && !t.alunos.some(a => a.nome.toLowerCase() === nomeLimpo.toLowerCase())) {
+      t.alunos.push({
+        id: 'al-' + Date.now() + '-' + idx,
+        nome: nomeLimpo,
+        numero: t.alunos.length + 1,
+        matricula: '',
+        status: 'ativo'
+      });
+    }
+  });
+
+  salvarDB();
+  fecharModal('modalColarLista');
+  renderAbaAtiva();
+  alert(`✅ ${linhas.length} estudante(s) importado(s) com sucesso!`);
+}
+
+function removerAluno(alunoId) {
+  if (!confirm('Deseja remover este estudante da turma?')) return;
+  const t = getTurmaAtiva();
+  if (!t) return;
+  t.alunos = (t.alunos || []).filter(a => a.id !== alunoId);
+  salvarDB();
+  renderAbaAtiva();
+}
+
+function limparAlunosTurma() {
+  if (!confirm('Tem certeza que deseja apagar TODOS os alunos desta turma?')) return;
+  const t = getTurmaAtiva();
+  if (!t) return;
+  t.alunos = [];
+  salvarDB();
+  renderAbaAtiva();
+}
+
+// ============================================================================
+// CONEXÃO COM O GERADOR DE AVALIAÇÕES (PROVAS NOMINAIS)
+// ============================================================================
+function abrirGeradorAvaliacoesComTurma() {
+  const t = getTurmaAtiva();
+  if (!t || !t.alunos || !t.alunos.length) {
+    alert('Cadastre os estudantes da turma primeiro antes de gerar as avaliações nominais.');
+    alternarAba('alunos');
+    return;
+  }
+
+  // Prepara dados para o Gerador de Provas (compatibilidade direta com gerador-provas.html)
+  const nomesAlunos = t.alunos.map(a => a.nome);
+  try {
+    localStorage.setItem('gp_alunos', JSON.stringify(nomesAlunos));
+    localStorage.setItem('gp_capa_turma', t.nome);
+  } catch (e) {}
+
+  // Abre o gerador em nova aba
+  const janela = window.open('gerador-provas.html', 'geradorProvas');
+  if (janela) {
+    setTimeout(() => {
+      try {
+        janela.postMessage({
+          tipo: 'sesigeral-turma-alunos',
+          turmaNome: t.nome,
+          alunos: nomesAlunos
+        }, '*');
+      } catch(e) {}
+    }, 1200);
+  }
+}
+
+// ============================================================================
+// CADASTRO DE NOVA TURMA & NOVA AVALIAÇÃO
+// ============================================================================
+function abrirModalNovaTurma() {
+  document.getElementById('ntNome').value = '';
+  document.getElementById('ntDisciplina').value = '';
+  document.getElementById('modalNovaTurma').style.display = 'flex';
+  document.getElementById('ntNome').focus();
+}
+
+function salvarNovaTurma(e) {
+  e.preventDefault();
+  const nome = document.getElementById('ntNome').value.trim();
+  const anoSerie = document.getElementById('ntAnoSerie').value;
+  const turno = document.getElementById('ntTurno').value;
+  const disciplina = document.getElementById('ntDisciplina').value.trim();
+
+  if (!nome) return;
+
+  const nova = {
+    id: 'turma-' + Date.now(),
+    nome,
+    anoSerie,
+    turno,
+    disciplina,
+    anoLetivo: 2026,
+    alunos: [],
+    avaliacoes: []
+  };
+
+  stateDB.turmas.push(nova);
+  stateDB.turmaAtivaId = nova.id;
+  salvarDB();
+  fecharModal('modalNovaTurma');
+  renderSelectTurmas();
+  alternarAba('alunos');
+}
+
+function abrirModalNovaAvaliacao() {
+  document.getElementById('navTitulo').value = '';
+  document.getElementById('navData').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('navHabilidade').value = '';
+  document.getElementById('modalNovaAvaliacao').style.display = 'flex';
+  document.getElementById('navTitulo').focus();
+}
+
+function salvarNovaAvaliacao(e) {
+  e.preventDefault();
+  const titulo = document.getElementById('navTitulo').value.trim();
+  const tipo = document.getElementById('navTipo').value;
+  const trimestre = parseInt(document.getElementById('navTrimestre').value) || 1;
+  const peso = parseFloat(document.getElementById('navPeso').value) || 1;
+  const data = document.getElementById('navData').value;
+  const habilidade = document.getElementById('navHabilidade').value.trim();
+
+  if (!titulo) return;
+
+  const t = getTurmaAtiva();
+  if (!t) return;
+  t.avaliacoes = t.avaliacoes || [];
+
+  const novaAval = {
+    id: 'av-' + Date.now(),
+    titulo,
+    tipo,
+    trimestre,
+    peso,
+    data,
+    habilidade,
+    notas: {}
+  };
+
+  if (tipo === 'rubrica') {
+    novaAval.rubrica = {
+      titulo: "Rúbrica do Trabalho: " + titulo,
+      criterios: [
+        {
+          id: "crit-1",
+          titulo: "1. Investigação e Fundamentação Científica",
+          descricao: "Domínio dos conceitos mobilizados e rigor metodológico.",
+          niveis: {
+            A: "Demonstra domínio conceitual aprofundado com análise crítica consistente.",
+            B: "Demonstra compreensão dos conceitos essenciais com coerência básica.",
+            C: "Compreensão conceitual insuficiente; necessita de apoio e revisão."
+          }
+        },
+        {
+          id: "crit-2",
+          titulo: "2. Execução Prática e Resolução de Problemas",
+          descricao: "Aplicação técnica, testagem de protótipos e apresentação de soluções.",
+          niveis: {
+            A: "Solução funcional e bem estruturada, superando os desafios com criatividade.",
+            B: "Solução satisfatória atendendo aos requisitos mínimos propostos.",
+            C: "Solução incompleta ou que não atende aos requisitos técnicos mínimos."
+          }
+        },
+        {
+          id: "crit-3",
+          titulo: "3. Comunicação e Trabalho em Equipe",
+          descricao: "Clareza na apresentação, cooperação e entrega no prazo.",
+          niveis: {
+            A: "Apresentação exemplar, argumentação fundamentada e forte espírito de equipe.",
+            B: "Apresentação clara e colaboração satisfatória no grupo.",
+            C: "Dificuldade na comunicação e participação desigual na equipe."
+          }
+        }
+      ]
+    };
+  }
+
+  t.avaliacoes.push(novaAval);
+  salvarDB();
+  fecharModal('modalNovaAvaliacao');
+  filtrarTrimestre(trimestre);
+  alert('✅ Avaliação cadastrada na planilha com sucesso!');
+}
+
+function alternarOpcoesTipoAvaliacao(tipo) {
+  // Configurações contextuais caso necessário
+}
+
+function fecharModal(id) {
+  const m = document.getElementById(id);
+  if (m) m.style.display = 'none';
+}
+
+// ============================================================================
+// ABA 4: Ficha Individual do Estudante
+// ============================================================================
+function renderFichaAluno(alunoIdSelecionado) {
+  const t = getTurmaAtiva();
+  if (!t || !t.alunos || !t.alunos.length) return;
+
+  const sel = document.getElementById('selectAlunoFicha');
+  if (sel) {
+    sel.innerHTML = t.alunos.map(a => `<option value="${a.id}">${a.numero || ''} - ${a.nome}</option>`).join('');
+    if (alunoIdSelecionado) sel.value = alunoIdSelecionado;
+  }
+
+  const id = sel ? sel.value : t.alunos[0].id;
+  const aluno = t.alunos.find(a => a.id === id) || t.alunos[0];
+  const cont = document.getElementById('conteudoFichaAluno');
+
+  let html = `
+    <div style="border:1px solid var(--border);border-radius:var(--radius-sm);padding:20px;background:var(--surface);">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--border);padding-bottom:14px;margin-bottom:16px;">
+        <div>
+          <h2 style="font-size:1.3rem;font-weight:700;">${escapeHtml(aluno.nome)}</h2>
+          <p style="font-size:13px;color:var(--ink-muted);">Turma: <strong>${t.nome}</strong> | Matrícula: <strong>${aluno.matricula || '—'}</strong> | Ano Letivo: <strong>2026</strong></p>
+        </div>
+        <div style="text-align:right;">
+          <span style="font-size:11px;color:var(--ink-muted);display:block;">SISTEMA SESIGERAL</span>
+          <span style="font-weight:800;font-size:12px;color:var(--primary);">Escola de Referência SESI</span>
+        </div>
+      </div>
+
+      <h3 style="font-size:1rem;margin-bottom:12px;">Desempenho por Avaliação</h3>
+  `;
+
+  const avals = t.avaliacoes || [];
+  if (!avals.length) {
+    html += `<p style="color:var(--ink-muted);">Nenhuma avaliação lançada para este estudante ainda.</p>`;
+  } else {
+    html += `
+      <table class="grade-table" style="margin-bottom:16px;">
+        <thead>
+          <tr>
+            <th>Trimestre</th>
+            <th>Avaliação</th>
+            <th>Tipo</th>
+            <th>Habilidade</th>
+            <th style="text-align:center;">Conceito</th>
+            <th>Parecer Pedagógico</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    avals.forEach(a => {
+      const nota = (a.notas && a.notas[aluno.id]) || null;
+      const c = nota ? nota.conceito : '—';
+      const f = (nota && nota.feedback) || '—';
+      html += `
+        <tr>
+          <td>${a.trimestre}º Trim.</td>
+          <td style="font-weight:600;">${escapeHtml(a.titulo)}</td>
+          <td>${a.tipo === 'rubrica' ? '🎯 Rúbrica' : a.tipo}</td>
+          <td style="font-family:var(--font-mono);font-size:12px;">${escapeHtml(a.habilidade || '—')}</td>
+          <td style="text-align:center;"><span class="badge-conceito ${c ? 'c-' + c : 'c-none'}">${c}</span></td>
+          <td style="font-size:12px;color:var(--ink-muted);">${escapeHtml(f)}</td>
+        </tr>
+      `;
+    });
+
+    html += `</tbody></table>`;
+  }
+
+  html += `</div>`;
+  cont.innerHTML = html;
+}
+
+// Impressão e Backup
+function imprimirGrade() { window.print(); }
+function imprimirFicha() { window.print(); }
+
+function exportarDadosJSON() {
+  const blob = new Blob([JSON.stringify(stateDB, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `sesigeral_turmas_backup_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Alternador de tema claro/escuro
+function initTema() {
+  const salvo = localStorage.getItem('susi_tema');
+  if (salvo) document.documentElement.setAttribute('data-theme', salvo);
+}
+function toggleTheme() {
+  const atual = document.documentElement.getAttribute('data-theme');
+  const novo = atual === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', novo);
+  localStorage.setItem('susi_tema', novo);
+}
+</script>
+</body>
+</html>
