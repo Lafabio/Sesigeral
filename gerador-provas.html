@@ -1263,17 +1263,48 @@ function addAlunosLista(){
   const st=document.getElementById('alunoStatus');
   if(st){ const msg=(add?add+' adicionado(s). ':'')+(dup?dup+' repetido(s). ':'')+'Total: '+alunosTurma.length; st.textContent=msg; setTimeout(()=>{ if(st.textContent===msg) st.textContent=''; },4000); }
 }
+// Estado das últimas provas nominais geradas (vias nominais com versões/questões e gabaritos exatos)
+let ultimasProvasNominaisGeradas = null;
+
+function extrairGabaritoDeQuestoes(qs){
+  const gab = {};
+  qs.forEach((q, i) => {
+    const num = String(i + 1);
+    if(q.tipo === 'multipla'){
+      const correta = q.alternativas.find(a => a.correta);
+      if(correta) gab[num] = correta.letra;
+    } else if(q.tipo === 'somatoria'){
+      const soma = q.somatoria.filter(s => s.ok).reduce((a, s) => a + s.v, 0);
+      gab['soma_' + num] = soma;
+    }
+    gab['tipo_' + num] = q.tipo;
+  });
+  return gab;
+}
+
 function gerarProvasNominais(){
   if(!alunosTurma.length){ alert('Cadastre os alunos: cole a lista e clique em "➕ Adicionar".'); return; }
   if(!questoes.length){ alert('Adicione questões à prova antes de gerar as vias nominais.'); return; }
   const vazias=questoes.filter(q=>!q.enunciado||!q.enunciado.trim());
   if(vazias.length && !confirm('⚠ '+vazias.length+' questão(ões) sem enunciado. Deseja continuar mesmo assim?')) return;
   try{
+    const VERSOES_LETRAS = ['A','B','C','D','E','F','G','H'];
+    const viasDados = [];
+
     const vias=alunosTurma.map((nome, idx)=>{
+      // Atribui versão cíclica ou única para cada aluno, embaralhando questões e alternativas
+      const versaoLetra = VERSOES_LETRAS[idx % VERSOES_LETRAS.length];
       const qs=buildShuffledQuestoes({q:true,a:true});
       const corpo=buildHTML(qs,null,nome);
-      // Gabarito rodapé apenas para o professor na tela/última página se desejado,
-      // mas na via do aluno garantimos que termine e force folha ímpar
+      const gabAluno = extrairGabaritoDeQuestoes(qs);
+
+      viasDados.push({
+        nome: nome,
+        numero: idx + 1,
+        versao: versaoLetra,
+        gabarito: gabAluno
+      });
+
       return `
       <div class="via-estudante" data-aluno-index="${idx}">
         ${corpo}
@@ -1282,6 +1313,26 @@ function gerarProvasNominais(){
       <div class="duplex-page-breaker"></div>
       `;
     }).join('');
+
+    // Salva metadados da avaliação e as configurações nominais geradas
+    ultimasProvasNominaisGeradas = {
+      titulo: document.getElementById('tituloAval')?.value || 'Avaliação',
+      turma: document.getElementById('selTurma')?.value || '',
+      disciplina: document.getElementById('selDisc')?.value || '',
+      prof: document.getElementById('selProf')?.value || '',
+      escola: document.getElementById('nomeEscola')?.value || '',
+      data: fmtDataISO(selectedDate) || fmtDataISO(new Date()),
+      totalQ: questoes.length,
+      vias: viasDados
+    };
+
+    try {
+      localStorage.setItem('sesi_provas_nominais_ativas', JSON.stringify(ultimasProvasNominaisGeradas));
+      extrairESalvarGabarito();
+    } catch(e) {
+      console.warn('Erro ao salvar provas nominais ativas:', e);
+    }
+
     const titulo=document.getElementById('tituloAval')?.value||'Avaliação';
     const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Provas Nominais — ${esc(titulo)}</title>
 <style>
@@ -1415,11 +1466,24 @@ function executarGeracaoFolhaGabarito(){
   }
 
   if(modo === 'nominal'){
-    const itens = alunosTurma.map((nome, idx) => ({
-      nome,
-      numero: idx + 1,
-      versao: 'A'
-    }));
+    // Se foram geradas provas nominais previamente, recupera as versões exatas de cada aluno
+    let itens = [];
+    if(ultimasProvasNominaisGeradas && ultimasProvasNominaisGeradas.vias && ultimasProvasNominaisGeradas.vias.length){
+      itens = ultimasProvasNominaisGeradas.vias.map(v => ({
+        nome: v.nome,
+        numero: v.numero,
+        versao: v.versao,
+        gabarito: v.gabarito
+      }));
+    } else {
+      // Caso não tenha gerado as provas ainda, gera distribuição sincronizada
+      const VERSOES_LETRAS = ['A','B','C','D','E','F','G','H'];
+      itens = alunosTurma.map((nome, idx) => ({
+        nome,
+        numero: idx + 1,
+        versao: VERSOES_LETRAS[idx % VERSOES_LETRAS.length]
+      }));
+    }
     gerarFolhasRespostasImpressao(itens, layout);
   } else if(modo === 'versoes'){
     const VERSOES = ['A','B','C','D'].slice(0, numVersoes || 2);
@@ -2993,6 +3057,9 @@ function extrairESalvarGabarito(){
   gabarito._escola = document.getElementById('nomeEscola')?.value || '';
   gabarito._serie = document.getElementById('selSerie')?.value || '';
   gabarito._trim = document.getElementById('selTrim')?.value || '';
+  if(ultimasProvasNominaisGeradas && ultimasProvasNominaisGeradas.vias){
+    gabarito._viasNominais = ultimasProvasNominaisGeradas.vias;
+  }
   try{ localStorage.setItem('sesi_gabarito_gerado', JSON.stringify(gabarito)); }catch(e){ console.warn('Erro ao salvar gabarito:', e); }
 
   // Salvar no histórico de provas (lista索引 por nome+data)

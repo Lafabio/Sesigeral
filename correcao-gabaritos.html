@@ -925,6 +925,40 @@ function getQuestoesObjetivasFromGabarito() {
   return qs.length ? qs : ['3','4','5','6','7','8','9','10'];
 }
 
+function obterGabaritoParaAluno(r) {
+  // 1. Se veio nas provas nominais ativas salvas
+  let nominais = null;
+  try {
+    nominais = JSON.parse(localStorage.getItem('sesi_provas_nominais_ativas') || 'null');
+  } catch(e){}
+
+  const nomeBuscado = (r.nome || '').trim().toLowerCase();
+  const versaoBuscada = (r.qrInfo && r.qrInfo.v) ? r.qrInfo.v : null;
+
+  // Busca na lista de vias nominais ativas
+  if (nominais && nominais.vias && nominais.vias.length) {
+    const via = nominais.vias.find(v => {
+      const vNome = (v.nome || '').trim().toLowerCase();
+      return (nomeBuscado && (vNome === nomeBuscado || vNome.includes(nomeBuscado) || nomeBuscado.includes(vNome))) ||
+             (versaoBuscada && v.versao === versaoBuscada);
+    });
+    if (via && via.gabarito) return via.gabarito;
+  }
+
+  // 2. Se veio em questoesGeradas._viasNominais
+  if (questoesGeradas && questoesGeradas._viasNominais && questoesGeradas._viasNominais.length) {
+    const via = questoesGeradas._viasNominais.find(v => {
+      const vNome = (v.nome || '').trim().toLowerCase();
+      return (nomeBuscado && (vNome === nomeBuscado || vNome.includes(nomeBuscado) || nomeBuscado.includes(vNome))) ||
+             (versaoBuscada && v.versao === versaoBuscada);
+    });
+    if (via && via.gabarito) return via.gabarito;
+  }
+
+  // 3. Fallback: gabarito geral padrão
+  return gabarito;
+}
+
 function renderResults() {
   const status = document.getElementById('result-desc');
   const temGab = Object.keys(gabarito).some(k => !k.startsWith('soma_') && !k.startsWith('tipo_') && !k.startsWith('_'));
@@ -939,10 +973,11 @@ function renderResults() {
   if (temGab) {
     resultados.forEach(r => {
       if (r.erro || !r.obj) return;
+      const gabAluno = obterGabaritoParaAluno(r);
       questoesObj.forEach(q => {
-        if (gabarito[q] && r.obj[q]) {
+        if (gabAluno[q] && r.obj[q]) {
           questoesCorrigidas++;
-          if (r.obj[q] === gabarito[q]) acertosTotal++;
+          if (r.obj[q] === gabAluno[q]) acertosTotal++;
         }
       });
     });
@@ -961,7 +996,7 @@ function renderResults() {
     <div class="stat-card"><div class="stat-card__value" style="font-size:1rem;">${metodoLabel}</div><div class="stat-card__label">Método</div></div>
   `;
 
-  let thead = '<tr><th>Aluno</th>';
+  let thead = '<tr><th>Aluno / Identificação</th><th>Versão</th>';
   questoesObj.forEach(q => { thead += `<th>Q${q.padStart(2,'0')}</th>`; });
   if (temGab) thead += '<th>Acertos</th>';
   thead += '<th>Modo</th></tr>';
@@ -970,17 +1005,21 @@ function renderResults() {
   let tbody = '';
   resultados.forEach(r => {
     if (r.erro) {
-      tbody += `<tr><td>${escapeHtml(r.arquivo)}</td><td colspan="${questoesObj.length + (temGab?1:0) + 1}" style="color:var(--danger);">❌ ${escapeHtml(r.erro)}</td></tr>`;
+      tbody += `<tr><td colspan="${questoesObj.length + (temGab?1:0) + 2}" style="color:var(--danger);">❌ ${escapeHtml(r.arquivo)}: ${escapeHtml(r.erro)}</td></tr>`;
       return;
     }
+    const gabAluno = obterGabaritoParaAluno(r);
+    const versao = (r.qrInfo && r.qrInfo.v) ? r.qrInfo.v : 'A';
     let acertos = 0;
-    let row = `<td>${escapeHtml(r.nome || r.arquivo)}</td>`;
+    let row = `<td><strong>${escapeHtml(r.nome || r.arquivo)}</strong></td>`;
+    row += `<td><span class="badge" style="background:#0f172a;color:#fff;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:bold;">${versao}</span></td>`;
+
     questoesObj.forEach(q => {
       const resp = r.obj?.[q] || '';
-      const correta = gabarito[q];
+      const correta = gabAluno[q];
       if (correta && resp) {
         if (resp === correta) { row += `<td class="correta">✅ ${resp}</td>`; acertos++; }
-        else { row += `<td class="errada">❌ ${resp}</td>`; }
+        else { row += `<td class="errada">❌ ${resp} <small style="color:#64748b;">(${correta})</small></td>`; }
       } else {
         row += `<td class="em-branco">${resp || '—'}</td>`;
       }
@@ -993,7 +1032,7 @@ function renderResults() {
   });
   document.getElementById('result-tbody').innerHTML = tbody;
 
-  status.textContent = `${resultados.length} folha(s) processada(s).`;
+  status.textContent = `${resultados.length} folha(s) processada(s) e associada(s) à avaliação nominal.`;
 }
 
 // ============================================================================
@@ -1111,8 +1150,9 @@ function exportarNotasParaPlanilhaTurma() {
 
     if (aluno) {
       let acertos = 0;
+      const gabAluno = obterGabaritoParaAluno(r);
       questoesObj.forEach(q => {
-        if (gabarito[q] && r.obj[q] === gabarito[q]) acertos++;
+        if (gabAluno[q] && r.obj[q] === gabAluno[q]) acertos++;
       });
 
       const taxa = acertos / totalValidas;
