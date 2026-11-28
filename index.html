@@ -849,14 +849,23 @@ function destacarTermosHabilidade(texto, termos) {
 
 function buscarHabilidades({ area, componente, q } = {}) {
   let results = HABILIDADES_DATA;
-  if (area) results = results.filter((h) => (h.area || '').toLowerCase() === area.toLowerCase());
+  if (area) {
+    results = results.filter((h) => {
+      if ((h.area || '').toLowerCase() === area.toLowerCase()) return true;
+      if (Array.isArray(h.areasRelacionadas) && h.areasRelacionadas.some((a) => a.toLowerCase() === area.toLowerCase())) return true;
+      return false;
+    });
+  }
   if (componente) results = results.filter((h) => (h.componente || '').toLowerCase() === componente.toLowerCase());
   const termos = termosDaBusca(q);
   if (termos.length) {
     results = results.filter((h) => {
       const alvo = normalizarTermoBusca([
         h.codigo, h.habilidade, h.competencia, h.area, h.componente, h.segmento,
-        ...(Array.isArray(h.conteudos) ? h.conteudos : [])
+        ...(Array.isArray(h.areasRelacionadas) ? h.areasRelacionadas : []),
+        ...(Array.isArray(h.conteudos) ? h.conteudos : []),
+        ...(Array.isArray(h.objetivosAprendizagem) ? h.objetivosAprendizagem : []),
+        ...(Array.isArray(h.objetosConhecimento) ? h.objetosConhecimento : [])
       ].filter(Boolean).join(' '));
       return termos.every((t) => alvo.includes(t));
     });

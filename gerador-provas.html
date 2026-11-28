@@ -10,9 +10,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="enem-cliente.js"></script>
 <script src="matrizes-sesi.js"></script>
+<script src="habilidades-dados.js"></script>
 <script>
 (function(){
   try{
+    if(!window.SESI_HABILIDADES && typeof HABILIDADES_DATA !== 'undefined') window.SESI_HABILIDADES = HABILIDADES_DATA;
     var k=localStorage.getItem('gemini_api_key');
   }catch(e){}
   window.addEventListener('message',function(ev){
@@ -315,6 +317,11 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tx)
         <option value="CIÊNCIAS DA NATUREZA E SUAS TECNOLOGIAS">
         <option value="CIÊNCIAS HUMANAS E SOCIAIS APLICADAS">
         <option value="MATEMÁTICA E SUA TECNOLOGIA">
+        <option value="ENGENHARIAS E TECNOLOGIAS">
+        <option value="INTRODUÇÃO ÀS ENGENHARIAS">
+        <option value="INDÚSTRIA 4.0 E TECNOLOGIA DOS MATERIAIS">
+        <option value="PRODUÇÃO E INOVAÇÃO ABERTA">
+        <option value="ROBÓTICA E INTELIGÊNCIA ARTIFICIAL">
         <option value="ARTE">
         <option value="EDUCAÇÃO FÍSICA">
         <option value="LÍNGUA PORTUGUESA">
@@ -734,7 +741,7 @@ function toggleTheme(){
 })();
 
 window.addEventListener('DOMContentLoaded',()=>{
-  ['Português','Matemática','Ciências','História','Geografia','Inglês','Arte','Educação Física','Biologia','Física','Química','Filosofia','Sociologia','Redação'].forEach(d=>addDiscItem(d));
+  ['Português','Matemática','Ciências','História','Geografia','Inglês','Arte','Educação Física','Biologia','Física','Química','Filosofia','Sociologia','Redação','Introdução às Engenharias','Indústria 4.0 e tecnologia dos materiais','Produção e Inovação Aberta','Robótica e Inteligência Artificial'].forEach(d=>addDiscItem(d));
   addQ('multipla');
   // Professores cadastrados (persistidos em localStorage)
   try{ const p=JSON.parse(localStorage.getItem('gp_profs')||'[]'); if(Array.isArray(p)) professors=p; }catch(e){}
@@ -1369,7 +1376,7 @@ function abrirPickerHabsBNCC(){
     const html = grupos.map(g=>{
       const itens = g.itens.filter(it=>{
         if(!partes.length) return true;
-        const alvo = norm(String(it.codigo)+' '+(it.habilidade||'')+' '+g.titulo+' '+(it.competencia||''));
+        const alvo = norm(String(it.codigo)+' '+(it.habilidade||'')+' '+g.titulo+' '+(it.competencia||'')+' '+(it.componente||'')+' '+(Array.isArray(it.areasRelacionadas)?it.areasRelacionadas.join(' '):''));
         return partes.every(p=>alvo.includes(p));
       });
       if(!itens.length) return '';

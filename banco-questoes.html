@@ -9,6 +9,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
 <script src="enem-cliente.js"></script>
+<script src="habilidades-dados.js"></script>
 <style>
 :root{--bg:#F5F7FA;--surface:#FFFFFF;--surface-alt:#EAF1F8;--ink:#1D1D1B;--ink-muted:#54657A;--ink-faint:#8C99A8;--border:#DCE4ED;--border-strong:#C2CEDC;--primary:#0047B6;--primary-hover:#003485;--primary-soft:#E5ECF8;--primary-soft-border:#BBCBEA;--sesi-blue:#0047B6;--sesi-blue-light:#47B9BB;--success:#2E7A22;--success-soft:#E7F4E2;--success-border:#A8D89C;--danger:#AE2C20;--danger-soft:#FBE7E4;--danger-border:#E7AA9F;--warning:#A6740C;--warning-soft:#FCF1DC;--warning-border:#EBC77E;--font-display:'Fraunces',Georgia,serif;--font-body:'IBM Plex Sans',-apple-system,sans-serif;--font-mono:'IBM Plex Mono','Courier New',monospace;--radius-sm:6px;--radius-md:10px;--radius-lg:16px;--shadow-sm:0 1px 2px rgba(20,36,54,.07);--shadow-md:0 4px 16px rgba(20,36,54,.12);--shadow-lg:0 12px 32px rgba(20,36,54,.18)}
 html[data-theme="dark"]{--bg:#0F1620;--surface:#161F2C;--surface-alt:#1D2836;--ink:#E8EDF4;--ink-muted:#A6B3C2;--ink-faint:#71808F;--border:#2A3645;--border-strong:#3B4A5C;--primary:#5C8FE0;--primary-hover:#7BA5E8;--primary-soft:#1E2C44;--primary-soft-border:#344B6E;--sesi-blue:#5C8FE0;--sesi-blue-light:#5FC3C5;--success:#5FB86C;--success-soft:#19301F;--success-border:#2F6B3C;--danger:#E27358;--danger-soft:#32201C;--danger-border:#6B3A2C;--warning:#E0AC52;--warning-soft:#332712;--warning-border:#6B5226;--shadow-sm:0 1px 2px rgba(0,0,0,.3);--shadow-md:0 4px 16px rgba(0,0,0,.4);--shadow-lg:0 12px 32px rgba(0,0,0,.5)}
@@ -210,6 +211,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
           <option value="Matemática e suas Tecnologias">Matemática e suas Tecnologias</option>
           <option value="Ciências da Natureza e suas Tecnologias">Ciências da Natureza e suas Tecnologias</option>
           <option value="Ciências Humanas e Sociais Aplicadas">Ciências Humanas e Sociais Aplicadas</option>
+          <option value="Engenharias e Tecnologias">Engenharias e Tecnologias</option>
         </select>
       </div>
       <div class="sb-field">
@@ -229,6 +231,10 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
           <option value="Arte">Arte</option>
           <option value="Educação Física">Educação Física</option>
           <option value="Simulado/Olimpíada">Simulado / Olimpíada / Larga Escala</option>
+          <option value="Introdução às Engenharias">Introdução às Engenharias</option>
+          <option value="Indústria 4.0 e tecnologia dos materiais">Indústria 4.0 e tecnologia dos materiais</option>
+          <option value="Produção e Inovação Aberta">Produção e Inovação Aberta</option>
+          <option value="Robótica e Inteligência Artificial">Robótica e Inteligência Artificial</option>
         </select>
       </div>
       <div class="sb-field">
@@ -328,6 +334,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
                 <option value="Matemática e suas Tecnologias">Matemática e suas Tecnologias</option>
                 <option value="Ciências da Natureza e suas Tecnologias">Ciências da Natureza e suas Tecnologias</option>
                 <option value="Ciências Humanas e Sociais Aplicadas">Ciências Humanas e Sociais Aplicadas</option>
+          <option value="Engenharias e Tecnologias">Engenharias e Tecnologias</option>
               </select>
             </div>
             <div class="field">
@@ -347,6 +354,10 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
                 <option value="Arte">Arte</option>
                 <option value="Educação Física">Educação Física</option>
           <option value="Simulado/Olimpíada">Simulado / Olimpíada / Larga Escala</option>
+          <option value="Introdução às Engenharias">Introdução às Engenharias</option>
+          <option value="Indústria 4.0 e tecnologia dos materiais">Indústria 4.0 e tecnologia dos materiais</option>
+          <option value="Produção e Inovação Aberta">Produção e Inovação Aberta</option>
+          <option value="Robótica e Inteligência Artificial">Robótica e Inteligência Artificial</option>
               </select>
             </div>
           </div>
@@ -354,7 +365,8 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
           <div class="input-row">
             <div class="field">
               <label>Habilidade BNCC</label>
-              <input type="text" id="campoHabilidade" class="input" placeholder="Ex: EF06BI01">
+              <input type="text" id="campoHabilidade" class="input" placeholder="Ex: SESI.IFA.ES.101 ou EM13CNT202" list="listaHabsBanco" oninput="autoPreencherHabilidadeBanco()">
+              <datalist id="listaHabsBanco"></datalist>
             </div>
             <div class="field">
               <label>Nível de Dificuldade</label>
@@ -831,7 +843,7 @@ Responda SOMENTE com um objeto JSON válido, sem texto antes ou depois.
 Formato esperado:
 {
   "area_conhecimento": "Linguagens e suas Tecnologias | Matemática e suas Tecnologias | Ciências da Natureza e suas Tecnologias | Ciências Humanas e Sociais Aplicadas",
-  "disciplina": "nome da disciplina (Biologia, Física, Química, Matemática, Língua Portuguesa, Língua Inglesa, História, Geografia, Filosofia, Sociologia, Arte, Educação Física)",
+  "disciplina": "nome da disciplina ou Unidade Curricular (Biologia, Física, Química, Matemática, Língua Portuguesa, Língua Inglesa, História, Geografia, Filosofia, Sociologia, Arte, Educação Física, Introdução às Engenharias, Indústria 4.0 e tecnologia dos materiais, Produção e Inovação Aberta, Robótica e Inteligência Artificial)",
   "habilidade_bncc": "código da habilidade BNCC (ex: EF06LI09, EM13CHS101) ou null se não identificável",
   "habilidade_descricao": "descrição curta da habilidade BNCC identificada",
   "nivel_dificuldade": "facil | medio | dificil",

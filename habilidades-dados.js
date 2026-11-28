@@ -3937,6 +3937,11 @@
       "https://engenharia360.com/solucoes-de-paises-para-combate-das-enchentes/",
       "https://www.confea.org.br/especialistas-listam-acoes-para-reconstruir-o-rs-e-evitar-novos-desastres",
       "https://ligasteam.com.br/steam-no-brasil"
+    ],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
     ]
   },
   {
@@ -4036,6 +4041,11 @@
       "https://tabula.com.br/blog/post/10-paises-para-um-engenheiro-trabalhar",
       "https://youtu.be/TMKTgHCbofM?si=DdO93ObQ3vRMOzUS",
       "https://www.feicon.com.br/pt-br/blog/construtores---engenheiros---projetistas/7-obras-de-engenharia-que-mudaram-o-mundo.html"
+    ],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
     ]
   },
   {
@@ -4114,7 +4124,12 @@
         "SESI.EM13MAT106.s.6"
       ]
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.202",
@@ -4197,7 +4212,12 @@
         "SESI.EM13MAT405.s.37"
       ]
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.301",
@@ -4274,7 +4294,12 @@
         "SESI.EM13MAT106.s.6"
       ]
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.302",
@@ -4350,7 +4375,12 @@
         "SESI.EM13MAT106.s.6"
       ]
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.401",
@@ -4430,7 +4460,12 @@
         "SESI.EM13MAT405.s.37"
       ]
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.402",
@@ -4514,6 +4549,11 @@
     },
     "recursos": [
       "https://www.engenhariahibrida.com.br/post/10-principais-aplicacoes-inteligencia-artificial-engenharia"
+    ],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
     ]
   },
   {
@@ -4587,6 +4627,11 @@
     },
     "recursos": [
       "https://www.livrosabertos.abcd.usp.br/portaldelivrosUSP/catalog/view/950/861/3130"
+    ],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
     ]
   },
   {
@@ -4656,7 +4701,12 @@
         "SESI.EM13MAT101.s.1"
       ]
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.203",
@@ -4732,7 +4782,12 @@
         "SESI.EM13MAT303.s.16"
       ]
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.204",
@@ -4802,7 +4857,12 @@
         "SESI.EM13MAT201.s.8"
       ]
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.303",
@@ -4873,7 +4933,12 @@
         "SESI.EM13MAT303.s.16"
       ]
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.304",
@@ -4950,7 +5015,12 @@
         "SESI.EM13MAT315.s.30"
       ]
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.403",
@@ -5032,6 +5102,11 @@
     },
     "recursos": [
       "https://capital.sp.gov.br/w/noticia/visite-30-museus-virtuais-sem-sair-de-casa"
+    ],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
     ]
   },
   {
@@ -5107,6 +5182,11 @@
     "recursos": [
       "https://engenharia.com.br/a-versatilidade-do-python-na-engenharia/",
       "https://edisciplinas.usp.br/pluginfile.php/7948861/mod_resource/content/1/Programa__o_para_Estudantes_de_Engenharia.pdf"
+    ],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
     ]
   },
   {
@@ -5177,7 +5257,12 @@
         "SESI.EM13MAT316.s.31"
       ]
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.504",
@@ -5244,7 +5329,12 @@
         "SESI.EM13MAT201.s.8"
       ]
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.601",
@@ -5311,7 +5401,12 @@
         "SESI.EM13MAT405.s.37"
       ]
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.602",
@@ -5386,7 +5481,12 @@
         "SESI.EM13MAT301.s.11"
       ]
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.701",
@@ -5461,7 +5561,12 @@
         "SESI.EM13MAT316.s.31"
       ]
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.702",
@@ -5533,7 +5638,12 @@
         "SESI.EM13MAT316.s.31"
       ]
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.901",
@@ -5610,6 +5720,11 @@
     "recursos": [
       "https://wordpress.ft.unicamp.br/explora/ouvindo-a-aceleracao-gravidade/",
       "https://ciensacao.org/experimento_mao_na_massa/e5046p_electroMagnet.html"
+    ],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
     ]
   },
   {
@@ -5685,7 +5800,12 @@
         "SESI.EM13MAT316.s.31"
       ]
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.505",
@@ -5752,6 +5872,11 @@
       "https://revistas.pucsp.br/index.php/emd/article/view/29003",
       "https://repositorio.ufjf.br/jspui/handle/ufjf/770",
       "https://sca.profmat-sbm.org.br/profmat_tcc.php?id1=1513&id2=1148"
+    ],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
     ]
   },
   {
@@ -5822,6 +5947,11 @@
       "https://www.sbembrasil.org.br/enem2016/anais/pdf/5943_4339_ID.pdf",
       "https://sca.profmat-sbm.org.br/profmat_tcc.php?id1=733&id2=39842",
       "https://www.youtube.com/watch?v=CPw9aWWW5UE"
+    ],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
     ]
   },
   {
@@ -5892,7 +6022,12 @@
       ],
       "matematica": []
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.801",
@@ -5948,7 +6083,12 @@
       "ciencias": [],
       "matematica": []
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.802",
@@ -6009,7 +6149,12 @@
       ],
       "matematica": []
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.803",
@@ -6068,7 +6213,12 @@
       "ciencias": [],
       "matematica": []
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   },
   {
     "codigo": "SESI.IFA.ES.903",
@@ -6136,7 +6286,12 @@
       ],
       "matematica": []
     },
-    "recursos": []
+    "recursos": [],
+    "areasRelacionadas": [
+      "Engenharias e Tecnologias",
+      "Ciências da Natureza",
+      "Matemática"
+    ]
   }
 ];
 
