@@ -2242,6 +2242,8 @@ function showGeradorView() {
         turma: p.identificacao?.turma || '',
         trimestre: p.identificacao?.trimestre || null,
         atualizadoEm: p.atualizadoEm || '',
+        registroAvaliacao: !!p.registroAvaliacao,
+        tituloAula: p.metodologia?.tituloAula || p.tema || '',
         projeto: {
           habilidadesSocioemocionais: ((p.projeto || {}).habilidadesSocioemocionais || []).filter((x) => x && typeof x === 'object'),
           habilidadesEduTec: ((p.projeto || {}).habilidadesEduTec || []).filter((x) => x && typeof x === 'object')

@@ -3329,15 +3329,42 @@ function carregarAvaliacao(inp){
 // ══════════════════════════════════════════════════════════════
 // INTEGRAÇÃO SESIGERAL — PLANOS DE AULA VINCULADOS
 // ══════════════════════════════════════════════════════════════
+function ehPlanoDiaDeAvaliacao(p){
+  if(!p) return false;
+  // 1. Marcação explícita de registro de dia de avaliação
+  if(p.registroAvaliacao === true || p.modoAvaliacao === true) return true;
+  // 2. Título ou tema com palavra-chave de avaliação / prova
+  const txt = ((p.tituloAula||'') + ' ' + (p.tema||'') + ' ' + (p.disciplina||'')).toLowerCase();
+  if(/avalia[çc][ãa]o|prova|simulado|recupera[çc][ãa]o|av1|av2|mensal|trimestral|diagn[oó]stica/i.test(txt)) return true;
+  // 3. Instrumentos de avaliação típicos de prova
+  if(p.avaliacao && Array.isArray(p.avaliacao.instrumentos)){
+    if(p.avaliacao.instrumentos.some(i => /prova|avalia[çc][ãa]o|simulado/i.test(i))) return true;
+  }
+  return false;
+}
+
 function renderPlanoSelect(){
   const sel=document.getElementById('selPlano'); if(!sel)return;
-  const planos=window.SESIGERAL_PLANOS||[];
+  const todosPlanos=window.SESIGERAL_PLANOS||[];
+  // Filtra SOMENTE os planos que são dias de avaliação
+  const planosAvaliacao = todosPlanos
+    .map((p, originalIdx) => ({ p, originalIdx }))
+    .filter(item => ehPlanoDiaDeAvaliacao(item.p));
+
   const cur=sel.value;
-  sel.innerHTML='<option value="">— Livre (sem vínculo) —</option>'+planos.map((p,i)=>{
-    const n=(p.habilidades||[]).length;
-    const lbl=[(p.disciplina||'Sem disciplina'),(p.turma?'Turma '+p.turma:''),(p.trimestre?p.trimestre+'º trim':'')].filter(Boolean).join(' · ');
-    return '<option value="'+i+'">'+lbl+' — '+n+' hab.</option>';
+  if(planosAvaliacao.length === 0){
+    sel.innerHTML = '<option value="">— Nenhum plano de avaliação encontrado —</option>';
+    return;
+  }
+
+  sel.innerHTML='<option value="">— Selecione o Plano do Dia de Avaliação —</option>'+planosAvaliacao.map(item => {
+    const p = item.p;
+    const n = (p.habilidades||[]).length;
+    const desc = p.tituloAula ? `"${p.tituloAula}" · ` : '';
+    const lbl = [(p.disciplina||'Sem disciplina'), (p.turma?'Turma '+p.turma:''), (p.trimestre?p.trimestre+'º trim':'')].filter(Boolean).join(' · ');
+    return '<option value="'+item.originalIdx+'">📝 ' + desc + lbl + ' — ' + n + ' hab.</option>';
   }).join('');
+
   if([...sel.options].some(o=>o.value===cur)) sel.value=cur; else sel.value='';
 }
 function aplicarPlanoVinculado(){
