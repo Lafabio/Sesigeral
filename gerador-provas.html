@@ -1340,7 +1340,7 @@ function gerarProvasNominais(){
 body {
   font-family: Arial, sans-serif;
   margin: 0;
-  padding: 10mm 15mm;
+  padding: 5mm 8mm;
   background: #fff;
   color: #000;
   -webkit-font-smoothing: antialiased;
@@ -1348,7 +1348,7 @@ body {
 @media print {
   .no-print { display: none !important; }
   body { padding: 0; margin: 0; color: #000; background: #fff; }
-  @page { margin: 10mm 12mm; }
+  @page { margin: 5mm 7mm; size: A4 portrait; }
   .via-estudante {
     break-before: page !important;
     page-break-before: always !important;
@@ -1386,7 +1386,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: -10mm -15mm 10px;
+  margin: -5mm -8mm 10px;
 }
 .barra button {
   background: #38bdf8;
@@ -1525,15 +1525,16 @@ function gerarFolhasRespostasImpressao(itens, layoutPref){
   const totalQ = questoes.length;
   const letras = tipoProva === 'em' ? [...LEM] : [...LEF];
 
-  // Determinar layout proporcional
-  // Se for <= 20 questões e o usuário escolheu 2 folhas por folha A4 (ou auto com poucas questões)
-  let compacta2PorPagina = (layoutPref === 'compacta2') || (layoutPref === 'auto' && totalQ <= 20);
+  // Determinar layout proporcional:
+  // Se for solicitado compacta2 OU se o total de questões permitir (padrão até 30 questões cabe perfeitamente 2 por folha)
+  let compacta2PorPagina = (layoutPref === 'compacta2') || (layoutPref === 'auto' && totalQ <= 30);
 
-  // Divide em colunas proporcionais de questões
-  // <= 15 questões: 1 coluna
-  // 16 a 30 questões: 2 colunas
-  // > 30 questões: 3 colunas
-  const numColunasQuestoes = totalQ <= 15 ? 1 : (totalQ <= 30 ? 2 : 3);
+  // Divide em colunas proporcionais lado a lado:
+  // Regra solicitada: Se a prova tiver mais de 10 questões, coloque as bolhas em colunas lado a lado
+  // <= 10 questões: 1 coluna
+  // 11 a 20 questões: 2 colunas lado a lado
+  // > 20 questões: 3 colunas lado a lado
+  const numColunasQuestoes = totalQ <= 10 ? 1 : (totalQ <= 20 ? 2 : 3);
   const qPorColuna = Math.ceil(totalQ / numColunasQuestoes);
 
   function renderBlocoQuestoes(offsetInicio, qtd){
@@ -1693,7 +1694,7 @@ body {
 @media print {
   .no-print { display: none !important; }
   body { padding: 0; margin: 0; }
-  @page { margin: 8mm; size: A4 portrait; }
+  @page { margin: 5mm 6mm; size: A4 portrait; }
   .omr-pagina-dupla, .omr-pagina-individual {
     break-before: page !important;
     page-break-before: always !important;
@@ -1723,166 +1724,173 @@ body {
   font-size: 13px;
 }
 .omr-pagina-dupla {
-  padding: 8mm;
-  min-height: 280mm;
+  padding: 2mm 3mm;
+  height: 285mm;
+  max-height: 287mm;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  box-sizing: border-box;
   page-break-after: always;
   break-after: page;
 }
 .omr-pagina-individual {
-  padding: 10mm;
+  padding: 6mm 8mm;
   min-height: 280mm;
   page-break-after: always;
   break-after: page;
 }
 .omr-linha-corte {
   text-align: center;
-  font-size: 10px;
+  font-size: 9px;
   color: #64748b;
   letter-spacing: 2px;
-  padding: 6px 0;
+  padding: 2px 0;
+  margin: 1px 0;
+  line-height: 1;
 }
 .omr-card {
   position: relative;
   background: #ffffff;
-  border: 2px solid #000000;
-  padding: 18px 24px;
+  border: 1.5px solid #000000;
+  padding: 10px 16px;
   width: 100%;
+  box-sizing: border-box;
 }
 .omr-card-compacta {
-  padding: 12px 18px;
-  border: 1.5px solid #000;
+  padding: 6px 14px;
+  max-height: 138mm;
 }
 /* Marcadores de canto de alto contraste para calibração por câmera */
 .omr-marker {
   position: absolute;
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   background: #000000;
 }
-.omr-marker-tl { top: 4px; left: 4px; }
-.omr-marker-tr { top: 4px; right: 4px; }
-.omr-marker-bl { bottom: 4px; left: 4px; }
-.omr-marker-br { bottom: 4px; right: 4px; }
+.omr-marker-tl { top: 3px; left: 3px; }
+.omr-marker-tr { top: 3px; right: 3px; }
+.omr-marker-bl { bottom: 3px; left: 3px; }
+.omr-marker-br { bottom: 3px; right: 3px; }
 
 .omr-calib-top {
   display: flex;
   justify-content: center;
-  gap: 12px;
-  margin-bottom: 6px;
+  gap: 10px;
+  margin-bottom: 3px;
 }
 .omr-calib-top span {
   display: inline-block;
-  width: 16px;
-  height: 4px;
+  width: 14px;
+  height: 3px;
   background: #000;
 }
 .omr-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  border-bottom: 1.5px solid #000;
-  padding-bottom: 8px;
-  margin-bottom: 8px;
+  border-bottom: 1.2px solid #000;
+  padding-bottom: 4px;
+  margin-bottom: 4px;
 }
 .omr-logo-title {
-  font-size: 14pt;
-  font-weight: 700;
-  color: #000;
-}
-.omr-sub {
-  font-size: 8.5pt;
-  color: #333;
-}
-.omr-prova-nome {
   font-size: 11pt;
   font-weight: 700;
   color: #000;
-  margin-top: 2px;
+  line-height: 1.1;
+}
+.omr-sub {
+  font-size: 7.5pt;
+  color: #333;
+}
+.omr-prova-nome {
+  font-size: 9pt;
+  font-weight: 700;
+  color: #000;
+  margin-top: 1px;
 }
 .omr-header-right {
   text-align: right;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 4px;
+  gap: 2px;
 }
 .omr-badge-versao {
   background: #000;
   color: #fff;
-  padding: 4px 10px;
-  font-size: 11pt;
+  padding: 2px 7px;
+  font-size: 9.5pt;
   font-weight: 700;
-  border-radius: 4px;
+  border-radius: 3px;
   display: inline-block;
 }
 .omr-badge-tipo {
-  font-size: 8pt;
+  font-size: 7pt;
   color: #333;
   font-weight: 600;
 }
 .omr-dados-estudante {
   border: 1px solid #000;
-  padding: 6px 10px;
-  margin-bottom: 8px;
+  padding: 4px 8px;
+  margin-bottom: 4px;
   background: #fdfdfd;
 }
 .omr-linha-dado {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  margin-bottom: 4px;
+  gap: 6px;
+  margin-bottom: 2px;
 }
 .omr-lbl {
-  font-size: 8.5pt;
+  font-size: 7.5pt;
   font-weight: 700;
   color: #000;
 }
 .omr-val {
   flex: 1;
-  font-size: 9.5pt;
+  font-size: 8.5pt;
   color: #000;
 }
 .omr-val-linha {
   border-bottom: 1px dotted #000;
-  height: 14px;
+  height: 12px;
 }
 .omr-val-preenchido {
   font-weight: 700;
   border-bottom: 1px solid #000;
 }
 .omr-num-chamada {
-  font-size: 9pt;
+  font-size: 8pt;
   font-weight: 700;
   background: #e2e8f0;
-  padding: 1px 6px;
+  padding: 1px 5px;
   border-radius: 3px;
 }
 .omr-grid-dados {
   display: grid;
   grid-template-columns: 1fr 1.5fr 1.5fr 1fr;
-  font-size: 8pt;
+  font-size: 7pt;
   border-top: 1px dashed #ccc;
-  padding-top: 4px;
+  padding-top: 2px;
   margin-bottom: 0;
 }
 .omr-instrucoes {
-  font-size: 7.5pt;
+  font-size: 6.8pt;
   color: #222;
   border: 1px solid #999;
   background: #f8fafc;
-  padding: 4px 8px;
-  border-radius: 3px;
-  margin-bottom: 10px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  margin-bottom: 6px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  line-height: 1.2;
 }
 .omr-ex-bubble {
-  font-size: 7.5pt;
-  padding: 1px 5px;
+  font-size: 6.8pt;
+  padding: 0 4px;
   border-radius: 2px;
 }
 .omr-ex-correto { background: #dcfce7; color: #166534; font-weight: bold; }
@@ -1890,82 +1898,82 @@ body {
 .omr-grid-questoes {
   display: flex;
   justify-content: space-around;
-  gap: 16px;
-  margin-bottom: 8px;
+  gap: 12px;
+  margin-bottom: 4px;
 }
 .omr-col-questoes {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 .omr-linha-q {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 3px 6px;
+  padding: 1px 4px;
   border-bottom: 1px solid #e2e8f0;
-  height: 24px;
+  height: 20px;
 }
 .omr-linha-q:nth-child(even) {
   background: #f8fafc;
 }
 .omr-num-q {
-  font-size: 8.5pt;
+  font-size: 7.5pt;
   font-weight: 700;
   color: #000;
-  min-width: 20px;
+  min-width: 18px;
 }
 .omr-bolhas-letras {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
 }
 .omr-item-letra {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
+  gap: 0px;
 }
 .omr-rot-letra {
-  font-size: 7pt;
+  font-size: 6pt;
   font-weight: 700;
   color: #333;
 }
 .omr-bubble {
-  width: 14px;
-  height: 14px;
-  border: 1.5px solid #000;
+  width: 12px;
+  height: 12px;
+  border: 1.2px solid #000;
   border-radius: 50%;
   background: #fff;
   display: inline-block;
 }
 .omr-bolhas-soma {
   display: flex;
-  gap: 5px;
+  gap: 4px;
   align-items: center;
 }
 .omr-item-soma {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
+  gap: 0px;
 }
 .omr-rot-soma {
-  font-size: 6.5pt;
+  font-size: 5.8pt;
   font-weight: 700;
   color: #333;
 }
 .omr-aviso-disc {
-  font-size: 7.5pt;
+  font-size: 6.8pt;
   color: #64748b;
   font-style: italic;
 }
 .omr-footer {
   border-top: 1px solid #000;
-  padding-top: 4px;
-  margin-top: 4px;
-  font-size: 7pt;
+  padding-top: 2px;
+  margin-top: 2px;
+  font-size: 6.5pt;
   color: #475569;
   display: flex;
   justify-content: space-between;
@@ -1975,8 +1983,15 @@ body {
   font-weight: bold;
 }
 .omr-qrcode-box {
-  width: 58px;
-  height: 58px;
+  width: 48px;
+  height: 48px;
+  background: #ffffff;
+  border: 1px solid #000000;
+  padding: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
   background: #ffffff;
   border: 1px solid #000000;
   padding: 2px;
@@ -2994,8 +3009,8 @@ function buildHTMLCompleto(qs, versaoLabel){
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
     <title>Prova — Versão ${versaoLabel}</title>
     <style>
-      body{font-family:Arial,sans-serif;margin:0;padding:10mm 15mm;background:#fff;color:#000;-webkit-font-smoothing:antialiased;}
-      @media print{.no-print{display:none !important;}body{padding:0;margin:0;color:#000;background:#fff;}}
+      body{font-family:Arial,sans-serif;margin:0;padding:5mm 8mm;background:#fff;color:#000;-webkit-font-smoothing:antialiased;}
+      @media print{.no-print{display:none !important;}body{padding:0;margin:0;color:#000;background:#fff;}@page{margin:5mm 7mm;size:A4 portrait;}}
       .gab-rodape{margin-top:30px;padding:12px 16px;border:2px solid #000;border-radius:6px;background:#f9f9f9;color:#000;page-break-inside:avoid;}
       .gab-rodape h3{font-size:11pt;margin:0 0 8px 0;font-family:Arial,sans-serif;color:#000;}
       .gab-table{border-collapse:collapse;font-family:Arial,sans-serif;font-size:9pt;color:#000;}
