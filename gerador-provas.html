@@ -1220,10 +1220,10 @@ function gerarProvasNominais(){
     const titulo=document.getElementById('tituloAval')?.value||'Avaliação';
     const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Provas Nominais — ${esc(titulo)}</title>
 <style>
-body{font-family:Arial,sans-serif;margin:0;padding:10mm 15mm;background:#fff;}
+body{font-family:Arial,sans-serif;margin:0;padding:10mm 15mm;background:#fff;color:#000;-webkit-font-smoothing:antialiased;}
 @media print{
   .no-print{display:none !important;}
-  body{padding:0;margin:0;}
+  body{padding:0;margin:0;color:#000;background:#fff;}
   @page{margin:10mm 12mm;}
   .via-estudante{
     break-before:right !important;
@@ -1238,12 +1238,13 @@ body{font-family:Arial,sans-serif;margin:0;padding:10mm 15mm;background:#fff;}
   break-after:page;
   page-break-after:always;
   margin-bottom:30px;
+  color:#000;
 }
-.gab-rodape{margin-top:30px;padding:12px 16px;border:2px solid #333;border-radius:6px;background:#f9f9f9;break-inside:avoid;page-break-inside:avoid;}
-.gab-rodape h3{font-size:11pt;margin:0 0 8px 0;}
-.gab-table{border-collapse:collapse;font-size:9pt;}
-.gab-table td,.gab-table th{border:1px solid #333;padding:3px 7px;text-align:center;}
-.gab-table th{background:#e8e8e8;font-weight:bold;}
+.gab-rodape{margin-top:30px;padding:12px 16px;border:2px solid #000;border-radius:6px;background:#f9f9f9;color:#000;break-inside:avoid;page-break-inside:avoid;}
+.gab-rodape h3{font-size:11pt;margin:0 0 8px 0;color:#000;}
+.gab-table{border-collapse:collapse;font-size:9pt;color:#000;}
+.gab-table td,.gab-table th{border:1px solid #000;padding:4px 8px;text-align:center;color:#000;}
+.gab-table th{background:#e8e8e8;font-weight:bold;color:#000;}
 .barra{background:#1f2937;color:#fff;padding:8px 14px;font-size:12px;display:flex;justify-content:space-between;align-items:center;margin:-10mm -15mm 10px;}
 .barra button{background:#fff;color:#111;border:0;border-radius:4px;padding:7px 16px;font-weight:700;cursor:pointer;font-size:12px;}
 </style></head><body>
@@ -1580,16 +1581,16 @@ function buildHTML(_questoes, _versaoLabel, _estudante){
   });
   gabHtml+=`</table>`;
 
-  const logoSesi = logoB64 ? `<img src="${logoB64}" style="max-height:70px;object-fit:contain;">` : `<div style="font-size:11pt;font-weight:bold;color:#1a1916;letter-spacing:.08em;">SESI — Escola de Referência</div>`;
+  const logoSesi = logoB64 ? `<img src="${logoB64}" style="max-height:70px;object-fit:contain;">` : `<div style="font-size:11pt;font-weight:bold;color:#000;letter-spacing:.08em;">SESI — Escola de Referência</div>`;
   const dataFmt = dataStr==='Selecionar data…'?'___/___/____':dataStr;
-  const _c = (txt,s='') => `<td style="border:1px solid #000;padding:5px 8px;font-size:9pt;${s}">${txt}</td>`;
-  const _cw = (txt,w,s='') => `<td style="border:1px solid #000;padding:5px 8px;font-size:9pt;width:${w};${s}">${txt}</td>`;
-  const _th = (txt,s='') => `<th style="border:1px solid #000;padding:3px 6px;font-size:8.5pt;text-align:left;background:#e8e8e8;${s}">${txt}</th>`;
-  const _thC = (txt,w) => `<th style="border:1px solid #000;padding:3px 4px;font-size:8.5pt;text-align:center;background:#e8e8e8;width:${w};">${txt}</th>`;
+  const _c = (txt,s='') => `<td style="border:1px solid #000;padding:5px 8px;font-size:9pt;color:#000;${s}">${txt}</td>`;
+  const _cw = (txt,w,s='') => `<td style="border:1px solid #000;padding:5px 8px;font-size:9pt;width:${w};color:#000;${s}">${txt}</td>`;
+  const _th = (txt,s='') => `<th style="border:1px solid #000;padding:4px 6px;font-size:8.5pt;text-align:left;background:#f0f0f0;color:#000;font-weight:700;${s}">${txt}</th>`;
+  const _thC = (txt,w) => `<th style="border:1px solid #000;padding:4px 4px;font-size:8.5pt;text-align:center;background:#f0f0f0;width:${w};color:#000;font-weight:700;">${txt}</th>`;
   const _ck = '☐';
 
   const turmasCapa = capaTurmas ? capaTurmas.split(',').map(t=>`<u>${esc(t.trim())}</u>`).join(', ') : '_______________';
-  const _orow = (label,obj,extra)=>`<tr><td style="border:1px solid #000;padding:4px 6px;font-size:8.5pt;"${extra?` title="${esc(extra).replace(/"/g,'&quot;')}"`:''}>${esc(label)}</td><td style="border:1px solid #000;padding:4px 6px;font-size:8.5pt;">${esc(obj||'')}</td><td style="border:1px solid #000;text-align:center;font-size:11pt;">${_ck}</td><td style="border:1px solid #000;text-align:center;font-size:11pt;">${_ck}</td><td style="border:1px solid #000;text-align:center;font-size:11pt;">${_ck}</td></tr>`;
+  const _orow = (label,obj,extra)=>`<tr><td style="border:1px solid #000;padding:4px 6px;font-size:8.5pt;color:#000;"${extra?` title="${esc(extra).replace(/"/g,'&quot;')}"`:''}>${esc(label)}</td><td style="border:1px solid #000;padding:4px 6px;font-size:8.5pt;color:#000;">${esc(obj||'')}</td><td style="border:1px solid #000;text-align:center;font-size:11pt;color:#000;">${_ck}</td><td style="border:1px solid #000;text-align:center;font-size:11pt;color:#000;">${_ck}</td><td style="border:1px solid #000;text-align:center;font-size:11pt;color:#000;">${_ck}</td></tr>`;
   const socioRows = capaSocioSel.length
     ? capaSocioSel.map(s=>_orow(capaSelLabel('socio',s), s.objetivo, s.texto)).join('')
     : _orow('Habilidade Socioemocional','');
@@ -1600,10 +1601,10 @@ function buildHTML(_questoes, _versaoLabel, _estudante){
   const ABC_A='Demonstra domínio da habilidade, mobilizando os conhecimentos de forma autônoma, adequada e consistente. Analisa, interpreta e/ou aplica os conhecimentos em diferentes situações, estabelecendo relações e apresentando justificativas coerentes.';
   const ABC_B='Demonstra domínio parcial da habilidade. Compreende e aplica os conhecimentos em situações conhecidas, mas apresenta dificuldades em análises mais complexas, no estabelecimento de relações ou na justificativa de suas respostas. Pode necessitar de orientação pontual.';
   const ABC_C='Ainda não demonstra domínio suficiente da habilidade. Apresenta dificuldades para compreender, interpretar e/ou aplicar os conhecimentos necessários, mesmo em situações mais diretas, necessitando de retomada, mediação e novas oportunidades de aprendizagem.';
-  const _thL=(txt)=>`<th style="border:1px solid #000;padding:3px 6px;font-size:8.5pt;text-align:left;background:#e8e8e8;width:46%;">${txt}</th>`;
-  const _thCabc=(txt)=>`<th style="border:1px solid #000;padding:3px 4px;font-size:8.5pt;text-align:center;background:#e8e8e8;width:18%;">${txt}</th>`;
-  const _tdRub=(txt)=>`<td style="border:1px solid #000;padding:4px 6px;font-size:7.5pt;text-align:center;width:18%;">${txt}</td>`;
-  const _rubRow=(hab)=>`<tr><td style="border:1px solid #000;padding:4px 6px;font-size:8.5pt;width:46%;vertical-align:middle;">${esc(hab)}</td>${_tdRub(ABC_A)}${_tdRub(ABC_B)}${_tdRub(ABC_C)}</tr>`;
+  const _thL=(txt)=>`<th style="border:1px solid #000;padding:4px 6px;font-size:8.5pt;text-align:left;background:#f0f0f0;width:46%;color:#000;font-weight:700;">${txt}</th>`;
+  const _thCabc=(txt)=>`<th style="border:1px solid #000;padding:4px 4px;font-size:8.5pt;text-align:center;background:#f0f0f0;width:18%;color:#000;font-weight:700;">${txt}</th>`;
+  const _tdRub=(txt)=>`<td style="border:1px solid #000;padding:5px 6px;font-size:7.5pt;text-align:center;width:18%;color:#000;line-height:1.35;">${txt}</td>`;
+  const _rubRow=(hab)=>`<tr><td style="border:1px solid #000;padding:5px 6px;font-size:8.5pt;width:46%;vertical-align:middle;color:#000;">${esc(hab)}</td>${_tdRub(ABC_A)}${_tdRub(ABC_B)}${_tdRub(ABC_C)}</tr>`;
 
   const _rubHab = (linha)=>{
     let l=String(linha).trim(), cod='', txt=l;
@@ -1620,10 +1621,10 @@ function buildHTML(_questoes, _versaoLabel, _estudante){
     ? capaRubricasHabs.split('\n').filter(l=>l.trim()).map(l=>_rubRow(_rubHab(l))).join('')
     : _rubRow('Habilidade da área / UCs');
 
-  const wrap = `<div style="font-family:Arial,sans-serif;margin-bottom:14px;page-break-after:always;break-after:page;">
+  const wrap = `<div style="font-family:Arial,sans-serif;color:#000;margin-bottom:14px;page-break-after:always;break-after:page;">
   <div style="text-align:center;margin-bottom:6px;">${logoSesi}</div>
-  <div style="text-align:center;font-size:15pt;font-weight:bold;border-bottom:2px solid #000;padding-bottom:5px;margin-bottom:8px;">${esc(tituloFinal)}</div>
-  <table style="width:100%;border-collapse:collapse;margin-bottom:8px;table-layout:fixed;">
+  <div style="text-align:center;font-size:15pt;font-weight:bold;color:#000;border-bottom:2px solid #000;padding-bottom:5px;margin-bottom:8px;">${esc(tituloFinal)}</div>
+  <table style="width:100%;border-collapse:collapse;margin-bottom:8px;table-layout:fixed;color:#000;">
     <tr>
       ${_cw('<strong>Área do Conhecimento:</strong> '+(esc(capaArea)||'____________________'),'52%')}
       ${_cw('<strong>Professor(a):</strong> '+(esc(prof)||'______________________________'),'48%')}
@@ -1633,23 +1634,23 @@ function buildHTML(_questoes, _versaoLabel, _estudante){
       ${_cw('<strong>Data da Avaliação:</strong> '+dataFmt,'48%')}
     </tr>
     <tr>
-      <td colspan="2" style="border:1px solid #000;padding:5px 8px;font-size:9.5pt;"><strong>Estudante:</strong> <u>${esc(capaEstudante)||'___________________________________________________________'}</u></td>
+      <td colspan="2" style="border:1px solid #000;padding:5px 8px;font-size:9.5pt;color:#000;"><strong>Estudante:</strong> <u>${esc(capaEstudante)||'___________________________________________________________'}</u></td>
     </tr>
   </table>
-  <div style="font-size:9.5pt;font-weight:bold;margin:8px 0 3px;border-bottom:1px solid #000;padding-bottom:2px;">Orientações</div>
-  <table style="width:100%;border-collapse:collapse;margin-bottom:6px;">
+  <div style="font-size:9.5pt;font-weight:bold;color:#000;margin:8px 0 3px;border-bottom:1px solid #000;padding-bottom:2px;">Orientações</div>
+  <table style="width:100%;border-collapse:collapse;margin-bottom:6px;color:#000;">
     <tr>${_th('Habilidade')}${_th('Objetivo nesta avaliação')}${_thC('Evidenciado','55px')}${_thC('Em Processo','60px')}${_thC('Não evid.','60px')}</tr>
     ${socioRows}${tecRows}
   </table>
-  ${capaOrientacoes?`<div style="font-size:8pt;margin-bottom:8px;padding:4px 6px;border:1px solid #ccc;background:#fafafa;white-space:pre-wrap;">${esc(capaOrientacoes)}</div>`:''}
-  <div style="font-size:9.5pt;font-weight:bold;margin:8px 0 3px;border-bottom:1px solid #000;padding-bottom:2px;">Rubricas</div>
-  <table style="width:100%;border-collapse:collapse;margin-bottom:4px;">
+  ${capaOrientacoes?`<div style="font-size:8.5pt;color:#111;margin-bottom:8px;padding:5px 7px;border:1px solid #999;background:#f9f9f9;white-space:pre-wrap;line-height:1.4;">${esc(capaOrientacoes)}</div>`:''}
+  <div style="font-size:9.5pt;font-weight:bold;color:#000;margin:8px 0 3px;border-bottom:1px solid #000;padding-bottom:2px;">Rubricas</div>
+  <table style="width:100%;border-collapse:collapse;margin-bottom:4px;color:#000;">
     <tr>${_thL('Habilidade da área de conhecimento ou UCs')}${_thCabc('A')}${_thCabc('B')}${_thCabc('C')}</tr>
     ${rubricasRows}
   </table>
-  <div style="border:1px solid #000;padding:6px 8px;margin-top:8px;">
-    <div style="font-weight:bold;font-size:9.5pt;margin-bottom:3px;">Descrição da Avaliação</div>
-    <div style="font-size:8.5pt;">${instrucoes?esc(instrucoes):'<em style="color:#aaa;">Descrição da avaliação...</em>'}</div>
+  <div style="border:1.5px solid #000;padding:6px 8px;margin-top:8px;color:#000;">
+    <div style="font-weight:bold;font-size:9.5pt;margin-bottom:3px;color:#000;">Descrição da Avaliação</div>
+    <div style="font-size:9pt;color:#111;line-height:1.4;">${instrucoes?esc(instrucoes):'<em style="color:#555;">Descrição da avaliação...</em>'}</div>
   </div>
   <div style="margin-top:10px;">${gabHtml}</div>
 </div>`;
@@ -1658,19 +1659,19 @@ function buildHTML(_questoes, _versaoLabel, _estudante){
   let qsHtml='';
   _questoes.forEach((q,i)=>{
     const numStr=String(i+1).padStart(2,'0');
-    qsHtml+=`<div style="margin-bottom:20px;font-family:Arial,sans-serif;font-size:11pt;page-break-inside:avoid;"><div style="font-weight:bold;font-size:11.5pt;margin-bottom:6px;">QUESTÃO ${numStr}</div>`;
-    if(q.distrator&&q.distrator.trim()) qsHtml+=`<div style="border-left:3px solid #bbb;padding:5px 12px;margin-bottom:8px;font-style:italic;font-size:10.5pt;background:#fafafa;">${q.distrator.replace(/\n/g,'<br>')}</div>`;
-    if(q.imagem) qsHtml+=`<div style="margin-bottom:8px;text-align:center;"><img src="${q.imagem}" style="max-width:100%;max-height:200px;border:1px solid #ddd;"></div>`;
-    if(q.consigna&&q.consigna.trim()) qsHtml+=`<div style="font-style:italic;margin-bottom:5px;font-size:10.5pt;color:#333;">${q.consigna}</div>`;
-    qsHtml+=`<div style="margin-bottom:9px;text-align:justify;line-height:1.5;">${q.enunciado||'<em style="color:#999">[sem enunciado]</em>'}</div>`;
-    if(q.tipo==='multipla') q.alternativas.forEach(a=>{if(a.texto.trim()) qsHtml+=`<div style="margin:4px 0 4px 18px;line-height:1.5;">${a.letra}) ${a.texto}</div>`;});
-    else if(q.tipo==='somatoria'){qsHtml+=`<div style="font-size:10pt;color:#555;margin-bottom:6px;font-style:italic;">Some os valores das afirmativas VERDADEIRAS.</div>`; q.somatoria.forEach(s=>{if(s.txt.trim()) qsHtml+=`<div style="margin:4px 0 4px 18px;line-height:1.5;"><strong>(${String(s.v).padStart(2,'0')})</strong> ${s.txt}</div>`;});}
-    else{for(let l=0;l<(q.linhas||4);l++) qsHtml+=`<div style="border-bottom:1px solid #aaa;height:28px;margin-bottom:4px;"></div>`;}
-    qsHtml+=`<div style="border-bottom:1px dashed #ddd;margin-top:12px;"></div></div>`;
+    qsHtml+=`<div style="margin-bottom:20px;font-family:Arial,sans-serif;font-size:11pt;color:#000;page-break-inside:avoid;"><div style="font-weight:bold;font-size:11.5pt;color:#000;margin-bottom:6px;">QUESTÃO ${numStr}</div>`;
+    if(q.distrator&&q.distrator.trim()) qsHtml+=`<div style="border-left:3px solid #666;padding:5px 12px;margin-bottom:8px;font-style:italic;font-size:10.5pt;color:#222;background:#f5f5f5;">${q.distrator.replace(/\n/g,'<br>')}</div>`;
+    if(q.imagem) qsHtml+=`<div style="margin-bottom:8px;text-align:center;"><img src="${q.imagem}" style="max-width:100%;max-height:200px;border:1px solid #999;"></div>`;
+    if(q.consigna&&q.consigna.trim()) qsHtml+=`<div style="font-style:italic;margin-bottom:5px;font-size:10.5pt;color:#111;font-weight:500;">${q.consigna}</div>`;
+    qsHtml+=`<div style="margin-bottom:9px;text-align:justify;line-height:1.5;color:#000;">${q.enunciado||'<em style="color:#444">[sem enunciado]</em>'}</div>`;
+    if(q.tipo==='multipla') q.alternativas.forEach(a=>{if(a.texto.trim()) qsHtml+=`<div style="margin:4px 0 4px 18px;line-height:1.5;color:#000;"><strong>${a.letra})</strong> ${a.texto}</div>`;});
+    else if(q.tipo==='somatoria'){qsHtml+=`<div style="font-size:10pt;color:#222;margin-bottom:6px;font-style:italic;">Some os valores das afirmativas VERDADEIRAS.</div>`; q.somatoria.forEach(s=>{if(s.txt.trim()) qsHtml+=`<div style="margin:4px 0 4px 18px;line-height:1.5;color:#000;"><strong>(${String(s.v).padStart(2,'0')})</strong> ${s.txt}</div>`;});}
+    else{for(let l=0;l<(q.linhas||4);l++) qsHtml+=`<div style="border-bottom:1px solid #777;height:28px;margin-bottom:4px;"></div>`;}
+    qsHtml+=`<div style="border-bottom:1px dashed #bbb;margin-top:12px;"></div></div>`;
   });
   return wrap + qsHtml + `
-<div style="border-top:1px solid #ccc;margin-top:18px;padding:8px 0 4px;text-align:center;font-family:Arial,sans-serif;font-size:8pt;color:#888;letter-spacing:.03em;">
-  🤖 Plataforma de Geração de Provas com IA &nbsp;·&nbsp; Prof. Lafaiete Erkmann
+<div style="border-top:1px solid #999;margin-top:18px;padding:8px 0 4px;text-align:center;font-family:Arial,sans-serif;font-size:8.5pt;color:#333;letter-spacing:.03em;">
+  Plataforma de Geração de Provas com IA &nbsp;·&nbsp; Prof. Lafaiete Erkmann
 </div>`;
 }
 
@@ -1681,10 +1682,10 @@ async function exportPDF(){
   try{ extrairESalvarGabarito(); }catch(e){ console.warn('Gabarito não salvo:', e); }
   try{
     const d=document.createElement('div');
-    d.style.cssText='position:absolute;left:-9999px;top:0;width:190mm;padding:10mm;background:white;';
+    d.style.cssText='position:absolute;left:-9999px;top:0;width:190mm;padding:10mm;background:#ffffff;color:#000000;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;';
     d.innerHTML=buildHTML(questoes,null); document.body.appendChild(d);
     await Promise.all(Array.from(d.querySelectorAll('img')).map(img=>img.complete?Promise.resolve():new Promise(r=>{img.onload=r;img.onerror=r;})));
-    const canvas=await html2canvas(d,{scale:2,backgroundColor:'#ffffff',logging:false,useCORS:true});
+    const canvas=await html2canvas(d,{scale:3,backgroundColor:'#ffffff',logging:false,useCORS:true});
     document.body.removeChild(d);
     const {jsPDF}=window.jspdf;
     const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
@@ -2218,14 +2219,14 @@ function buildHTMLCompleto(qs, versaoLabel){
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
     <title>Prova — Versão ${versaoLabel}</title>
     <style>
-      body{font-family:Arial,sans-serif;margin:0;padding:10mm 15mm;background:#fff;}
-      @media print{.no-print{display:none}body{padding:0;margin:0}}
-      .gab-rodape{margin-top:30px;padding:12px 16px;border:2px solid #333;border-radius:6px;background:#f9f9f9;page-break-inside:avoid;}
-      .gab-rodape h3{font-size:11pt;margin:0 0 8px 0;font-family:Arial,sans-serif;}
-      .gab-table{border-collapse:collapse;font-family:Arial,sans-serif;font-size:9pt;}
-      .gab-table td,.gab-table th{border:1px solid #333;padding:3px 7px;text-align:center;}
-      .gab-table th{background:#e8e8e8;font-weight:bold;}
-      .gab-table .ok{background:#dcfce7;font-weight:bold;color:#166534;}
+      body{font-family:Arial,sans-serif;margin:0;padding:10mm 15mm;background:#fff;color:#000;-webkit-font-smoothing:antialiased;}
+      @media print{.no-print{display:none !important;}body{padding:0;margin:0;color:#000;background:#fff;}}
+      .gab-rodape{margin-top:30px;padding:12px 16px;border:2px solid #000;border-radius:6px;background:#f9f9f9;color:#000;page-break-inside:avoid;}
+      .gab-rodape h3{font-size:11pt;margin:0 0 8px 0;font-family:Arial,sans-serif;color:#000;}
+      .gab-table{border-collapse:collapse;font-family:Arial,sans-serif;font-size:9pt;color:#000;}
+      .gab-table td,.gab-table th{border:1px solid #000;padding:4px 8px;text-align:center;color:#000;}
+      .gab-table th{background:#e8e8e8;font-weight:bold;color:#000;}
+      .gab-table .ok{background:#dcfce7;font-weight:bold;color:#000;}
     </style>
     </head><body>
     ${corpo}
