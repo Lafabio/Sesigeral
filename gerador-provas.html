@@ -603,13 +603,16 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tx)
         </div>
       </div>
       <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:7px;padding:10px 13px;font-size:11.5px;color:#1e40af;margin-bottom:16px;">
-        ℹ️ <strong>HTML:</strong> Cada versão abre em nova aba para impressão. <strong>DOCX:</strong> Baixa um arquivo .docx por versão com gabarito incluso.
+        ℹ️ Gere versões diferentes (A, B, C...) com gabaritos sincronizados para cada prova. Todas as versões ficam salvas e vinculadas automaticamente para leitura no <strong>Corretor OMR</strong>.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <button onclick="gerarVersoesEmbaralhadas('imprimir')" style="background:var(--ac);color:#fff;border:none;font-family:'IBM Plex Sans',sans-serif;font-size:12.5px;font-weight:700;padding:11px 8px;border-radius:7px;cursor:pointer;">🔀 Abrir Versões (Impressão)</button>
+        <button onclick="gerarVersoesEmbaralhadas('salvar')" style="background:#0284c7;color:#fff;border:none;font-family:'IBM Plex Sans',sans-serif;font-size:12.5px;font-weight:700;padding:11px 8px;border-radius:7px;cursor:pointer;">💾 Salvar Provas Distintas</button>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:10px;">
-        <button onclick="gerarVersoesEmbaralhadas()" style="flex:1;background:var(--ac);color:#fff;border:none;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:700;padding:11px;border-radius:7px;cursor:pointer;">🔀 Gerar Versões (HTML)</button>
-        <button onclick="gerarVersoesDocx()" style="flex:1;background:#166534;color:#fff;border:none;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:700;padding:11px;border-radius:7px;cursor:pointer;" id="btnShuffleDocx">📝 Exportar Versões DOCX</button>
+        <button onclick="gerarVersoesDocx()" style="flex:1;background:#166534;color:#fff;border:none;font-family:'IBM Plex Sans',sans-serif;font-size:12.5px;font-weight:700;padding:11px 8px;border-radius:7px;cursor:pointer;" id="btnShuffleDocx">📝 Exportar Versões DOCX</button>
       </div>
-      <button onclick="gerarFolhasRespostasVersoes()" style="width:100%;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;border:none;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:700;padding:10px;border-radius:7px;cursor:pointer;">📸 Gerar Folhas de Resposta OMR das Versões (para Foto)</button>
+      <button onclick="gerarFolhasRespostasVersoes()" style="width:100%;background:linear-gradient(135deg,#059669,#047857);color:#fff;border:none;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:700;padding:11px;border-radius:7px;cursor:pointer;">📸 Gerar Folhas de Gabarito das Versões (para Foto)</button>
     </div>
   </div>
 </div>
@@ -2607,26 +2610,90 @@ function buildHTML(_questoes, _versaoLabel, _estudante){
 
 // ── EXPORT PDF ──
 async function exportPDF(){
-  const btn=document.getElementById('btnExport');
-  btn.disabled=true; btn.textContent='⏳ Gerando PDF…';
-  try{ extrairESalvarGabarito(); }catch(e){ console.warn('Gabarito não salvo:', e); }
-  try{
-    const d=document.createElement('div');
-    d.style.cssText='position:absolute;left:-9999px;top:0;width:190mm;padding:10mm;background:#ffffff;color:#000000;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;';
-    d.innerHTML=buildHTML(questoes,null); document.body.appendChild(d);
-    await Promise.all(Array.from(d.querySelectorAll('img')).map(img=>img.complete?Promise.resolve():new Promise(r=>{img.onload=r;img.onerror=r;})));
-    const canvas=await html2canvas(d,{scale:3,backgroundColor:'#ffffff',logging:false,useCORS:true});
-    document.body.removeChild(d);
-    const {jsPDF}=window.jspdf;
-    const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
-    const iw=190,ph=277,ih=(canvas.height*iw)/canvas.width;
-    let hl=ih,pos=0;
-    pdf.addImage(canvas.toDataURL('image/png'),'PNG',10,10,iw,ih);
-    hl-=ph;
-    while(hl>0){pos=hl-ih;pdf.addPage();pdf.addImage(canvas.toDataURL('image/png'),'PNG',10,pos,iw,ih);hl-=ph;}
-    pdf.save(`${(document.getElementById('nomeEscola').value||'prova').replace(/\s+/g,'_')}.pdf`);
-  }catch(err){alert('Erro ao gerar PDF:\n'+err.message);}
-  finally{btn.disabled=false;btn.textContent='📄 Exportar PDF';}
+  const btn = document.getElementById('btnExport');
+  btn.disabled = true; btn.textContent = '⏳ Gerando PDF…';
+  try { extrairESalvarGabarito(); } catch(e) { console.warn('Gabarito não salvo:', e); }
+
+  const titulo = document.getElementById('tituloAval')?.value || 'Avaliação';
+  const nomeEscola = document.getElementById('nomeEscola')?.value || 'SESI Escola';
+  const nomeArquivo = `${nomeEscola.replace(/\s+/g,'_')}_${titulo.replace(/\s+/g,'_')}`;
+
+  // Estratégia 1: Uso do html2canvas + jsPDF com tratamento de erro
+  let gerouComSucesso = false;
+  try {
+    const d = document.createElement('div');
+    d.id = 'temp-pdf-export-box';
+    d.style.cssText = 'position:absolute;left:-9999px;top:0;width:190mm;padding:6mm 8mm;background:#ffffff;color:#000000;font-family:Arial,sans-serif;-webkit-font-smoothing:antialiased;box-sizing:border-box;';
+    d.innerHTML = buildHTML(questoes, null);
+    document.body.appendChild(d);
+
+    await Promise.all(Array.from(d.querySelectorAll('img')).map(img => img.complete ? Promise.resolve() : new Promise(r => { img.onload = r; img.onerror = r; })));
+
+    if (typeof html2canvas !== 'undefined' && window.jspdf) {
+      const canvas = await html2canvas(d, {
+        scale: 2.5,
+        backgroundColor: '#ffffff',
+        logging: false,
+        useCORS: true,
+        allowTaint: true
+      });
+      document.body.removeChild(d);
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const iw = 190;
+      const ph = 277;
+      const ih = (canvas.height * iw) / canvas.width;
+      let hl = ih;
+      let pos = 10;
+
+      const imgData = canvas.toDataURL('image/png');
+      pdf.addImage(imgData, 'PNG', 10, 10, iw, ih);
+      hl -= ph;
+      while (hl > 0) {
+        pos = hl - ih + 10;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 10, pos, iw, ih);
+        hl -= ph;
+      }
+      pdf.save(`${nomeArquivo}.pdf`);
+      gerouComSucesso = true;
+    } else {
+      document.body.removeChild(d);
+    }
+  } catch(errCanvas) {
+    console.warn('Falha no motor html2canvas para PDF, acionando fallback nativo de alta fidelidade:', errCanvas);
+  }
+
+  // Estratégia 2 (Fallback robusto e instantâneo): Impressão direta nativa em janela PDF
+  if (!gerouComSucesso) {
+    try {
+      const htmlCompleto = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
+      <title>${esc(titulo)} — ${esc(nomeEscola)}</title>
+      <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 5mm 8mm; background: #fff; color: #000; }
+        @media print {
+          .no-print { display: none !important; }
+          body { padding: 0; margin: 0; color: #000; background: #fff; }
+          @page { margin: 5mm 7mm; size: A4 portrait; }
+        }
+      </style>
+      </head><body>
+      ${buildHTML(questoes, null)}
+      <script>window.onload=function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
+      </body></html>`;
+
+      const blob = new Blob([htmlCompleto], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const win = window.open(url, '_blank');
+      setTimeout(() => URL.revokeObjectURL(url), 120000);
+    } catch(errJanela) {
+      alert('Não foi possível gerar o PDF. Verifique se o bloqueador de pop-ups está ativo:\n' + errJanela.message);
+    }
+  }
+
+  btn.disabled = false;
+  btn.textContent = '📄 Exportar PDF';
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -3119,7 +3186,7 @@ function buildShuffledQuestoes(opts){
   return qs;
 }
 
-function gerarVersoesEmbaralhadas(){
+function gerarVersoesEmbaralhadas(modo = 'imprimir'){
   const doShuffleQ = document.getElementById('shuffleQuestoes').checked;
   const doShuffleA = document.getElementById('shuffleAlternativas').checked;
   if(!doShuffleQ && !doShuffleA){ alert('Selecione ao menos uma opção de embaralhamento.'); return; }
@@ -3129,17 +3196,106 @@ function gerarVersoesEmbaralhadas(){
   }
   closeShuffleModal();
 
-  const VERSAO_LABELS = ['A','B','C','D'];
+  const VERSAO_LABELS = ['A','B','C','D','E','F'];
+  const versoesSalvas = [];
+  const tituloBase = document.getElementById('tituloAval')?.value || 'Avaliação';
+  const nomeEscola = document.getElementById('nomeEscola')?.value || 'SESI Escola';
+  const disciplina = document.getElementById('selDisc')?.value || '';
+  const turma = document.getElementById('selTurma')?.value || '';
+  const dataAval = fmtDataISO(selectedDate) || fmtDataISO(new Date());
+
   for(let v = 0; v < numVersoes; v++){
     const label = VERSAO_LABELS[v] || String(v+1);
     const qs = buildShuffledQuestoes();
-    // buildHTML agora recebe _questoes e _versaoLabel — gabarito e questões ficam sincronizados
+    const gabVersao = extrairGabaritoDeQuestoes(qs);
+
+    versoesSalvas.push({
+      versao: label,
+      titulo: `${tituloBase} - Versão ${label}`,
+      gabarito: gabVersao,
+      questoes: qs
+    });
+
     const html = buildHTMLCompleto(qs, label);
-    const blob = new Blob([html], {type: 'text/html'});
-    const url  = URL.createObjectURL(blob);
-    window.open(url, '_blank');
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+    if(modo === 'salvar'){
+      // Baixa arquivo HTML da prova independente
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const nomeSanit = `${nomeEscola}_${tituloBase}_Versao_${label}`.replace(/[\s\/\\?%*:|"<>]/g, '_');
+      a.href = url;
+      a.download = `${nomeSanit}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } else {
+      // Abre em aba pronta para impressão
+      const blob = new Blob([html], { type: 'text/html' });
+      const url  = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
   }
+
+  // Registra as versões no histórico e no armazenamento ativo para correção automática
+  try {
+    const registroPacote = {
+      _id: 'pacote-versoes-' + Date.now(),
+      _titulo: tituloBase,
+      _escola: nomeEscola,
+      _disciplina: disciplina,
+      _turma: turma,
+      _data: dataAval,
+      _total: questoes.length,
+      _numVersoes: numVersoes,
+      _versoes: versoesSalvas,
+      _timestamp: Date.now()
+    };
+
+    localStorage.setItem('sesi_versoes_provas_ativas', JSON.stringify(registroPacote));
+
+    // Salva também no histórico de provas
+    let historico = JSON.parse(localStorage.getItem('sesi_historico_provas') || '[]');
+    const idx = historico.findIndex(h => h._titulo === tituloBase && h._data === dataAval);
+    if(idx >= 0){
+      historico[idx] = { ...historico[idx], ...registroPacote };
+    } else {
+      historico.push(registroPacote);
+    }
+    localStorage.setItem('sesi_historico_provas', JSON.stringify(historico));
+
+    if(modo === 'salvar'){
+      alert(`✅ ${numVersoes} versões diferentes foram baixadas!\nOs gabaritos das versões A, B... foram vinculados e salvos para o Corretor OMR.`);
+    }
+  } catch(e){
+    console.warn('Erro ao salvar pacote de versões:', e);
+  }
+}
+
+function gerarFolhasRespostasVersoes(){
+  closeShuffleModal();
+  const VERSAO_LABELS = ['A','B','C','D','E','F'];
+  const versoesAtivas = VERSAO_LABELS.slice(0, numVersoes || 2);
+  const tituloBase = document.getElementById('tituloAval')?.value || 'Avaliação';
+
+  // Resgata o pacote de versões gerado ou cria sob demanda
+  let pacote = null;
+  try {
+    pacote = JSON.parse(localStorage.getItem('sesi_versoes_provas_ativas') || 'null');
+  } catch(e){}
+
+  const itens = versoesAtivas.map(v => {
+    const vObj = pacote && pacote._versoes ? pacote._versoes.find(x => x.versao === v) : null;
+    return {
+      nome: '',
+      versao: v,
+      gabarito: vObj ? vObj.gabarito : null
+    };
+  });
+
+  gerarFolhasRespostasImpressao(itens, 'auto');
 }
 
 // ── Gera HTML completo (com doctype, head, print) para versões embaralhadas ──
