@@ -1417,20 +1417,22 @@ function gerarProvasNominais(){
   const vazias=questoes.filter(q=>!q.enunciado||!q.enunciado.trim());
   if(vazias.length && !confirm('⚠ '+vazias.length+' questão(ões) sem enunciado. Deseja continuar mesmo assim?')) return;
   try{
-    const VERSOES_LETRAS = ['A','B','C','D','E','F','G','H'];
+    const totalVersoesNom = Math.min(alunosTurma.length, Math.max(numVersoes || 2, 4));
+    const VERSOES_LETRAS = ['A','B','C','D','E','F','G','H'].slice(0, totalVersoesNom);
     const viasDados = [];
 
     const vias=alunosTurma.map((nome, idx)=>{
       // Atribui versão cíclica ou única para cada aluno, embaralhando questões e alternativas
       const versaoLetra = VERSOES_LETRAS[idx % VERSOES_LETRAS.length];
       const qs=buildShuffledQuestoes({q:true,a:true});
-      const corpo=buildHTML(qs,null,nome);
+      const corpo=buildHTML(qs, versaoLetra, nome, totalVersoesNom);
       const gabAluno = extrairGabaritoDeQuestoes(qs);
 
       viasDados.push({
         nome: nome,
         numero: idx + 1,
         versao: versaoLetra,
+        totalVersoes: totalVersoesNom,
         gabarito: gabAluno
       });
 
@@ -1452,6 +1454,7 @@ function gerarProvasNominais(){
       escola: document.getElementById('nomeEscola')?.value || '',
       data: fmtDataISO(selectedDate) || fmtDataISO(new Date()),
       totalQ: questoes.length,
+      totalVersoes: totalVersoesNom,
       vias: viasDados
     };
 
@@ -1598,43 +1601,57 @@ function executarGeracaoFolhaGabarito(){
     // Se foram geradas provas nominais previamente, recupera as versões exatas de cada aluno
     let itens = [];
     if(ultimasProvasNominaisGeradas && ultimasProvasNominaisGeradas.vias && ultimasProvasNominaisGeradas.vias.length){
+      const tv = ultimasProvasNominaisGeradas.totalVersoes || 4;
       itens = ultimasProvasNominaisGeradas.vias.map(v => ({
         nome: v.nome,
         numero: v.numero,
         versao: v.versao,
+        totalVersoes: v.totalVersoes || tv,
         gabarito: v.gabarito
       }));
     } else {
       // Caso não tenha gerado as provas ainda, gera distribuição sincronizada
-      const VERSOES_LETRAS = ['A','B','C','D','E','F','G','H'];
+      const totalVersoesNom = Math.min(alunosTurma.length, Math.max(numVersoes || 2, 4));
+      const VERSOES_LETRAS = ['A','B','C','D','E','F','G','H'].slice(0, totalVersoesNom);
       itens = alunosTurma.map((nome, idx) => ({
         nome,
         numero: idx + 1,
-        versao: VERSOES_LETRAS[idx % VERSOES_LETRAS.length]
+        versao: VERSOES_LETRAS[idx % VERSOES_LETRAS.length],
+        totalVersoes: totalVersoesNom
       }));
     }
     gerarFolhasRespostasImpressao(itens, layout);
   } else if(modo === 'versoes'){
-    const VERSOES = ['A','B','C','D'].slice(0, numVersoes || 2);
+    const totalV = numVersoes || 2;
+    const VERSOES = ['A','B','C','D','E','F'].slice(0, totalV);
     const itens = VERSOES.map(v => ({
       nome: '',
-      versao: v
+      versao: v,
+      totalVersoes: totalV
     }));
     gerarFolhasRespostasImpressao(itens, layout);
   } else {
     // Avulso padrão
-    gerarFolhasRespostasImpressao([{ nome: '', versao: 'A' }], layout);
+    gerarFolhasRespostasImpressao([{ nome: '', versao: 'A', totalVersoes: 1 }], layout);
   }
 }
 
-function gerarFolhasRespostasVersoes(){
-  closeShuffleModal();
-  const VERSOES = ['A','B','C','D'].slice(0, numVersoes || 2);
-  const itens = VERSOES.map(v => ({
-    nome: '',
-    versao: v
-  }));
-  gerarFolhasRespostasImpressao(itens, 'auto');
+function renderQuadradinhosTipo(versaoLabel, totalVersoes, sizePx = 15, gapPx = 5){
+  if(!versaoLabel) return '';
+  const LABELS = ['A','B','C','D','E','F','G','H'];
+  let idx = LABELS.indexOf(String(versaoLabel).toUpperCase().trim());
+  if(idx < 0){
+    const n = parseInt(versaoLabel, 10);
+    idx = !isNaN(n) && n >= 1 ? n - 1 : 0;
+  }
+  const total = Math.max(idx + 1, parseInt(totalVersoes, 10) || (typeof numVersoes !== 'undefined' ? numVersoes : 1) || 1);
+  let html = `<div class="omr-tipo-quadrados" style="display:inline-flex;align-items:center;gap:${gapPx}px;">`;
+  for(let i = 0; i < total; i++){
+    const filled = (i === idx);
+    html += `<span style="display:inline-block;width:${sizePx}px;height:${sizePx}px;border:2px solid #000;background:${filled ? '#000' : '#fff'};box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;"></span>`;
+  }
+  html += `</div>`;
+  return html;
 }
 
 function gerarFolhasRespostasImpressao(itens, layoutPref){
@@ -1709,12 +1726,14 @@ function gerarFolhasRespostasImpressao(itens, layoutPref){
       }
     }
 
+    const totalV = item.totalVersoes || numVersoes || 1;
     const qrPayload = JSON.stringify({
       t: turma || '',
       d: disciplina || '',
       a: item.nome || '',
       n: item.numero || '',
       v: item.versao || 'A',
+      nv: totalV,
       q: totalQ
     });
 
@@ -1741,8 +1760,8 @@ function gerarFolhasRespostasImpressao(itens, layoutPref){
         <div class="omr-header-right">
           <div style="display:flex;align-items:center;gap:10px;">
             <div id="qrcode-${cardIndex}" class="omr-qrcode-box" title="Código de Sincronização Automática"></div>
-            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
-              <div class="omr-badge-versao">VERSÃO <strong>${item.versao || 'A'}</strong></div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+              ${renderQuadradinhosTipo(item.versao || 'A', totalV, 16, 5)}
               <div class="omr-badge-tipo">${tipoProva === 'em' ? 'EM (A–E)' : 'EF (A–D)'} · ${totalQ}Q</div>
             </div>
           </div>
@@ -1780,7 +1799,7 @@ function gerarFolhasRespostasImpressao(itens, layoutPref){
       <!-- Rodapé OMR -->
       <div class="omr-footer">
         <span>SESI OMR Scan System · Sistema Oficial de Correção por Foto</span>
-        <span class="omr-footer-code">[OMR-${totalQ}Q-${letras.length}L-V${item.versao || 'A'}]</span>
+        <span class="omr-footer-code">[OMR-${totalQ}Q-${letras.length}L]</span>
       </div>
     </div>
     `;
@@ -2474,7 +2493,7 @@ function closePreview(){ document.getElementById('modalPreview').classList.add('
 // BUILD HTML — recebe _questoes e _versaoLabel como parâmetros
 // Usado tanto para preview/export normal quanto para versões embaralhadas
 // ══════════════════════════════════════════════════════════════
-function buildHTML(_questoes, _versaoLabel, _estudante){
+function buildHTML(_questoes, _versaoLabel, _estudante, _totalVersoes){
   const escola=document.getElementById('nomeEscola').value,cidade=document.getElementById('cidadeEscola').value;
   const titulo=document.getElementById('tituloAval').value,prof=document.getElementById('selProf').value;
   const disc=document.getElementById('selDisc').value,serie=document.getElementById('selSerie').value;
@@ -2487,7 +2506,8 @@ function buildHTML(_questoes, _versaoLabel, _estudante){
   const capaOrientacoes=document.getElementById('capaOrientacoes')?.value||'';
   const capaRubricasHabs=document.getElementById('capaRubricasHabs')?.value||'';
   const letras=tipoProva==='em'?[...LEM]:[...LEF];
-  const tituloFinal = _versaoLabel ? `${titulo} — VERSÃO ${_versaoLabel}` : titulo;
+  const tituloFinal = titulo;
+  const quadradosTipoHtml = _versaoLabel ? renderQuadradinhosTipo(_versaoLabel, _totalVersoes || numVersoes || 1, 15, 5) : '';
 
   // ── GABARITO: usa _questoes (já embaralhado) ──
   let gabHtml=`<table style="width:152px;border-collapse:collapse;border:1.5px solid #333;font-family:Arial,sans-serif;font-size:8.5pt;float:right;margin-left:8px;"><tr style="background:#e8e8e8;"><th style="border:1px solid #333;padding:3px 5px;text-align:center;">Nº</th><th style="border:1px solid #333;padding:3px 5px;text-align:center;" colspan="${letras.length+1}">Gabarito</th></tr>`;
@@ -2542,7 +2562,10 @@ function buildHTML(_questoes, _versaoLabel, _estudante){
     : _rubRow('Habilidade da área / UCs');
 
   const wrap = `<div style="font-family:Arial,sans-serif;color:#000;margin-bottom:14px;page-break-after:always;break-after:page;">
-  <div style="text-align:center;margin-bottom:6px;">${logoSesi}</div>
+  <div style="position:relative;min-height:36px;margin-bottom:6px;">
+    <div style="text-align:center;">${logoSesi}</div>
+    ${quadradosTipoHtml ? `<div style="position:absolute;top:2px;right:2px;">${quadradosTipoHtml}</div>` : ''}
+  </div>
   <div style="text-align:center;font-size:15pt;font-weight:bold;color:#000;border-bottom:2px solid #000;padding-bottom:5px;margin-bottom:8px;">${esc(tituloFinal)}</div>
   <table style="width:100%;border-collapse:collapse;margin-bottom:8px;table-layout:fixed;color:#000;">
     <tr>
@@ -3216,7 +3239,7 @@ function gerarVersoesEmbaralhadas(modo = 'imprimir'){
       questoes: qs
     });
 
-    const html = buildHTMLCompleto(qs, label);
+    const html = buildHTMLCompleto(qs, label, numVersoes);
 
     if(modo === 'salvar'){
       // Baixa arquivo HTML da prova independente
@@ -3286,11 +3309,13 @@ function gerarFolhasRespostasVersoes(){
     pacote = JSON.parse(localStorage.getItem('sesi_versoes_provas_ativas') || 'null');
   } catch(e){}
 
+  const totalV = versoesAtivas.length;
   const itens = versoesAtivas.map(v => {
     const vObj = pacote && pacote._versoes ? pacote._versoes.find(x => x.versao === v) : null;
     return {
       nome: '',
       versao: v,
+      totalVersoes: totalV,
       gabarito: vObj ? vObj.gabarito : null
     };
   });
@@ -3299,11 +3324,11 @@ function gerarFolhasRespostasVersoes(){
 }
 
 // ── Gera HTML completo (com doctype, head, print) para versões embaralhadas ──
-function buildHTMLCompleto(qs, versaoLabel){
+function buildHTMLCompleto(qs, versaoLabel, totalVersoes){
   const gabRodape = buildGabaritoRodape(qs, versaoLabel);
-  const corpo = buildHTML(qs, versaoLabel);
+  const corpo = buildHTML(qs, versaoLabel, null, totalVersoes);
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
-    <title>Prova — Versão ${versaoLabel}</title>
+    <title>Prova</title>
     <style>
       body{font-family:Arial,sans-serif;margin:0;padding:5mm 8mm;background:#fff;color:#000;-webkit-font-smoothing:antialiased;}
       @media print{.no-print{display:none !important;}body{padding:0;margin:0;color:#000;background:#fff;}@page{margin:5mm 7mm;size:A4 portrait;}}

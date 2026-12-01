@@ -811,6 +811,157 @@ function fileToCanvas(file) {
   });
 }
 
+// ============================================================================
+// Detectar Tipo/Versão da Prova pelos Quadradinhos Pintados na Horizontal
+// ============================================================================
+function detectarTipoProvaPorQuadrados(canvas, numVersoesEsperado) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  const roiX0 = Math.floor(w * 0.45);
+  const roiX1 = Math.floor(w * 0.97);
+  const roiY0 = Math.floor(h * 0.01);
+  const roiY1 = Math.floor(h * 0.32);
+  const rw = roiX1 - roiX0;
+  const rh = roiY1 - roiY0;
+  if (rw <= 20 || rh <= 20) return null;
+
+  const imgData = ctx.getImageData(roiX0, roiY0, rw, rh);
+  const px = imgData.data;
+
+  // Binariza pixels escuros na ROI
+  const mask = new Uint8Array(rw * rh);
+  for (let i = 0; i < rw * rh; i++) {
+    const p = i * 4;
+    const gray = px[p] * 0.299 + px[p + 1] * 0.587 + px[p + 2] * 0.114;
+    if (gray < 135) mask[i] = 1;
+  }
+
+  // Componentes conexos (BFS)
+  const visited = new Uint8Array(rw * rh);
+  const boxes = [];
+  const minDim = Math.max(6, Math.round(w * 0.007));
+  const maxDim = Math.min(90, Math.round(w * 0.055));
+
+  for (let y = 0; y < rh; y++) {
+    for (let x = 0; x < rw; x++) {
+      const idx0 = y * rw + x;
+      if (!mask[idx0] || visited[idx0]) continue;
+
+      const queue = [idx0];
+      visited[idx0] = 1;
+      let minX = x, maxX = x, minY = y, maxY = y, count = 0;
+
+      let head = 0;
+      while (head < queue.length) {
+        const cur = queue[head++];
+        const cx = cur % rw;
+        const cy = (cur - cx) / rw;
+        count++;
+        if (cx < minX) minX = cx;
+        if (cx > maxX) maxX = cx;
+        if (cy < minY) minY = cy;
+        if (cy > maxY) maxY = cy;
+
+        const neighbors = [cur - 1, cur + 1, cur - rw, cur + rw];
+        for (let n = 0; n < 4; n++) {
+          const nb = neighbors[n];
+          if (nb < 0 || nb >= rw * rh || visited[nb] || !mask[nb]) continue;
+          const nx = nb % rw;
+          if (Math.abs(nx - cx) > 1) continue;
+          visited[nb] = 1;
+          queue.push(nb);
+        }
+      }
+
+      const bw = maxX - minX + 1;
+      const bh = maxY - minY + 1;
+      const ratio = bw / bh;
+      // Descarta componentes fora da faixa de tamanho/proporção de um quadradinho
+      if (bw < minDim || bh < minDim || bw > maxDim || bh > maxDim) continue;
+      if (ratio < 0.6 || ratio > 1.65) continue;
+
+      const absX = roiX0 + minX;
+      const absY = roiY0 + minY;
+      // Ignora marcador fiducial do canto superior direito
+      if (absX > w * 0.93 && absY < h * 0.05) continue;
+
+      // Mede preenchimento do miolo (50% central)
+      const padX = Math.max(1, Math.floor(bw * 0.25));
+      const padY = Math.max(1, Math.floor(bh * 0.25));
+      let coreTotal = 0, coreDark = 0;
+      for (let yy = minY + padY; yy <= maxY - padY; yy++) {
+        for (let xx = minX + padX; xx <= maxX - padX; xx++) {
+          coreTotal++;
+          if (mask[yy * rw + xx]) coreDark++;
+        }
+      }
+      const coreFill = coreTotal > 0 ? coreDark / coreTotal : 0;
+
+      boxes.push({
+        x: minX, y: minY, w: bw, h: bh,
+        cx: minX + bw / 2, cy: minY + bh / 2,
+        coreFill
+      });
+    }
+  }
+
+  // Agrupa caixas alinhadas horizontalmente com tamanho semelhante
+  const groups = [];
+  const used = new Set();
+  for (let i = 0; i < boxes.length; i++) {
+    if (used.has(i)) continue;
+    const g = [boxes[i]];
+    used.add(i);
+    for (let j = i + 1; j < boxes.length; j++) {
+      if (used.has(j)) continue;
+      const a = boxes[i], b = boxes[j];
+      const sameRow = Math.abs(a.cy - b.cy) <= Math.max(a.h, b.h) * 0.65;
+      const sameSize = Math.min(a.h, b.h) / Math.max(a.h, b.h) >= 0.6;
+      const nearX = Math.abs(a.cx - b.cx) <= Math.max(a.w, b.w) * 10;
+      if (sameRow && sameSize && nearX) {
+        g.push(b);
+        used.add(j);
+      }
+    }
+    if (g.length >= 2 && g.length <= 8) {
+      groups.push(g);
+    }
+  }
+
+  const VERSOES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  let bestCandidate = null;
+
+  for (const g of groups) {
+    g.sort((a, b) => a.cx - b.cx);
+    // Verifica espaçamento regular entre quadrados adjacentes
+    let maxFill = -1, secondFill = -1, maxIdx = -1;
+    g.forEach((b, idx) => {
+      if (b.coreFill > maxFill) {
+        secondFill = maxFill;
+        maxFill = b.coreFill;
+        maxIdx = idx;
+      } else if (b.coreFill > secondFill) {
+        secondFill = b.coreFill;
+      }
+    });
+
+    if (maxFill >= 0.50 && (maxFill - Math.max(0, secondFill)) >= 0.20) {
+      const score = (g.length === numVersoesEsperado ? 1.5 : 1.0) * (maxFill - Math.max(0, secondFill));
+      if (!bestCandidate || score > bestCandidate.score) {
+        bestCandidate = {
+          versao: VERSOES[maxIdx] || 'A',
+          idx: maxIdx,
+          total: g.length,
+          confianca: Math.round(maxFill * 100),
+          score
+        };
+      }
+    }
+  }
+
+  return bestCandidate;
+}
+
 async function processarCanvas(canvas, fileName) {
   const status = document.getElementById('result-desc');
   status.textContent = `Analisando: ${fileName}...`;
@@ -837,6 +988,11 @@ async function processarCanvas(canvas, fileName) {
   } catch(e) {
     console.warn('Erro ao decodificar QR Code:', e);
   }
+
+  // Leitura visual dos quadradinhos pintados de tipo de prova
+  const numVersoesEsp = (qrInfo && qrInfo.nv) || questoesGeradas?._numVersoes || questoesGeradas?._versoes?.length || 4;
+  const detQuadrados = detectarTipoProvaPorQuadrados(canvas, numVersoesEsp);
+  const versaoDetectada = (qrInfo && qrInfo.v) ? qrInfo.v : (detQuadrados ? detQuadrados.versao : null);
 
   let ocrData = null;
   try { ocrData = await ocrCanvas(canvas); } catch(e) {}
@@ -886,12 +1042,12 @@ async function processarCanvas(canvas, fileName) {
         objFinal = dados.obj;
         metodo = 'gemini_fallback';
         confianca = 90;
-        if (dados.nome && !nomeAluno) { Object.assign(dados, { arquivo: fileName, metodo, confianca }); return dados; }
+        if (dados.nome && !nomeAluno) { Object.assign(dados, { arquivo: fileName, metodo, confianca, versaoDetectada: dados.versao || versaoDetectada }); return dados; }
       }
     } catch(e) {}
   }
 
-  return { nome: nomeAluno, obj: objFinal, arquivo: fileName, metodo, confianca, qrInfo: qrInfo };
+  return { nome: nomeAluno, obj: objFinal, arquivo: fileName, metodo, confianca, qrInfo: qrInfo, versaoDetectada: versaoDetectada };
 }
 
 function canvasToBase64(canvas) {
@@ -906,9 +1062,9 @@ function buildFallbackPrompt(totalQ) {
     const tipo = questoesGeradas ? (questoesGeradas['tipo_' + i] || 'multipla') : (gabarito['tipo_' + i] || 'multipla');
     if (tipo !== 'discursiva') objNums.push(i);
   }
-  return `Analise esta imagem de folha de resposta SESI. Identifique o nome do aluno e as alternativas marcadas (bolhas pintadas/preenchidas).
+  return `Analise esta imagem de folha de resposta SESI. Identifique o nome do aluno, o tipo/versão da prova (indicado pelos quadradinhos horizontais no topo direito onde apenas 1 quadrado está pintado de preto: 1º=A, 2º=B, 3º=C, 4º=D...) e as alternativas marcadas (bolhas pintadas/preenchidas).
 A prova tem ${objNums.length} questões objetivas numeradas de 1 a ${objNums[totalQ-1] || totalQ}.
-Responda APENAS com JSON: {"nome":"NOME","obj":{"1":"A","2":"B",...}}. Se questão em branco use null.`;
+Responda APENAS com JSON: {"nome":"NOME","versao":"A","obj":{"1":"A","2":"B",...}}. Se questão em branco use null.`;
 }
 
 // ============================================================================
@@ -954,7 +1110,7 @@ function getQuestoesObjetivasFromGabarito() {
 
 function obterGabaritoParaAluno(r) {
   const nomeBuscado = (r.nome || '').trim().toLowerCase();
-  const versaoBuscada = (r.qrInfo && r.qrInfo.v) ? r.qrInfo.v : null;
+  const versaoBuscada = r.versaoDetectada || (r.qrInfo && r.qrInfo.v) || null;
 
   // 1. Procura no pacote de versões ativas salvas (sesi_versoes_provas_ativas)
   try {
@@ -1057,7 +1213,7 @@ function renderResults() {
       return;
     }
     const gabAluno = obterGabaritoParaAluno(r);
-    const versao = (r.qrInfo && r.qrInfo.v) ? r.qrInfo.v : 'A';
+    const versao = r.versaoDetectada || (r.qrInfo && r.qrInfo.v) || 'A';
     let acertos = 0;
     let row = `<td><strong>${escapeHtml(r.nome || r.arquivo)}</strong></td>`;
     row += `<td><span class="badge" style="background:#0f172a;color:#fff;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:bold;">${versao}</span></td>`;
