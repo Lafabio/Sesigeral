@@ -465,16 +465,17 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tx)
         <div style="font-size:10px;color:var(--mu);margin-top:3px;">Preenche automaticamente objeto, código BNCC e objetivo de aprendizagem.</div>
       </div>
 
-      <!-- HABILIDADE BNCC — painel completo com abas -->
+      <!-- HABILIDADE BNCC / REDE SESI — painel completo com abas -->
       <div>
         <!-- Cabeçalho + toggle abas -->
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;gap:6px;flex-wrap:wrap;">
           <label style="font-size:10.5px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;">
-            Habilidade BNCC
+            Habilidade (BNCC / Rede SESI)
           </label>
           <div style="display:flex;gap:4px;">
             <button class="bncc-tab active" id="bnccTabCod" onclick="setBnccTab('codigo',this)">✏️ Código</button>
-            <button class="bncc-tab" id="bnccTabNav" onclick="setBnccTab('navegar',this)">📚 Navegar</button>
+            <button class="bncc-tab" id="bnccTabSesi" onclick="setBnccTab('sesi',this)">🏫 Rede SESI</button>
+            <button class="bncc-tab" id="bnccTabNav" onclick="setBnccTab('navegar',this)">📚 BNCC</button>
           </div>
         </div>
 
@@ -520,6 +521,32 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tx)
           </div>
           <!-- Habilidade selecionada -->
           <div id="bnccNavSelecionada" style="display:none;margin-top:6px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:8px 10px;font-size:11px;color:#166534;"></div>
+        </div>
+
+        <!-- ABA: Rede SESI (Matriz Curricular, EduTech, Socioemocional) -->
+        <div id="bnccPanelSesi" style="display:none;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;">
+            <div>
+              <label style="font-size:10px;font-weight:700;color:var(--mu);display:block;margin-bottom:3px;">Matriz Rede SESI</label>
+              <select id="sesiNavMatriz" style="width:100%;font-family:'IBM Plex Sans',sans-serif;font-size:11px;border:1px solid var(--br);border-radius:6px;padding:5px 7px;background:var(--card);color:var(--tx);" onchange="sesiNavAtualizarComponentes()">
+                <option value="todas">Todas as Habilidades SESI</option>
+                <option value="curriculo">Currículo &amp; Itinerários SESI</option>
+                <option value="edutech">Educação Tecnológica SESI</option>
+                <option value="socio">Socioemocional SESI 2026</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:10px;font-weight:700;color:var(--mu);display:block;margin-bottom:3px;">Componente / Dimensão</label>
+              <select id="sesiNavComp" style="width:100%;font-family:'IBM Plex Sans',sans-serif;font-size:11px;border:1px solid var(--br);border-radius:6px;padding:5px 7px;background:var(--card);color:var(--tx);" onchange="sesiNavRenderizar()">
+                <option value="">Todos</option>
+              </select>
+            </div>
+          </div>
+          <input type="text" id="sesiBusca" placeholder="🔍 Buscar habilidade SESI por código, componente ou palavra-chave…" oninput="sesiNavRenderizar()" style="width:100%;font-family:'IBM Plex Sans',sans-serif;font-size:11px;border:1px solid var(--br);border-radius:6px;padding:6px 9px;margin-bottom:6px;background:var(--card);color:var(--tx);">
+          <div id="sesiNavHabilidades" style="max-height:220px;overflow-y:auto;">
+            <div class="bncc-empty">Carregando habilidades da Rede SESI…</div>
+          </div>
+          <div id="sesiNavSelecionada" style="display:none;margin-top:6px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:8px 10px;font-size:11px;color:#166534;"></div>
         </div>
       </div>
 
@@ -3697,14 +3724,152 @@ const BNCC_ANOS = {
   ]
 };
 
-// ── BNCC Tab toggle ──
+// ── BNCC / SESI Tab toggle ──
 function setBnccTab(tab, btn){
   bnccTabAtual = tab;
   document.querySelectorAll('.bncc-tab').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   document.getElementById('bnccPanelCodigo').style.display  = tab==='codigo'  ? '' : 'none';
   document.getElementById('bnccPanelNavegar').style.display = tab==='navegar' ? '' : 'none';
+  document.getElementById('bnccPanelSesi').style.display    = tab==='sesi'    ? '' : 'none';
   if(tab==='navegar') bnccNavAtualizarDisciplinas();
+  if(tab==='sesi')    sesiNavInicializar();
+}
+
+// ── Rede SESI: catálogo unificado (Currículo SESI + EduTech + Socioemocional) ──
+function getSesiHabilidadesCatalogo(matrizFiltro){
+  const lista = [];
+  const vistos = new Set();
+
+  if(!matrizFiltro || matrizFiltro==='todas' || matrizFiltro==='curriculo'){
+    (window.SESI_HABILIDADES || []).forEach(h => {
+      if(!h || !h.codigo) return;
+      const cod = String(h.codigo).trim();
+      if(vistos.has(cod)) return;
+      vistos.add(cod);
+      const conteudos = Array.isArray(h.conteudos) ? h.conteudos.join(', ') : '';
+      lista.push({
+        codigo: cod,
+        descricao: h.habilidade || '',
+        grupo: h.componente || h.area || h.segmento || 'Currículo SESI',
+        origem: 'Currículo SESI',
+        objetoSug: conteudos || h.competencia || ''
+      });
+    });
+  }
+
+  if(!matrizFiltro || matrizFiltro==='todas' || matrizFiltro==='edutech'){
+    (window.MATRIZ_EDUTECH || []).forEach(h => {
+      if(!h || !h.codigo) return;
+      const cod = String(h.codigo).trim();
+      if(vistos.has(cod)) return;
+      vistos.add(cod);
+      lista.push({
+        codigo: cod,
+        descricao: h.texto || h.descritor || h.objetivo || '',
+        grupo: h.dimensao ? ('EduTech · ' + h.dimensao) : 'Educação Tecnológica SESI',
+        origem: 'EduTech SESI',
+        objetoSug: h.processo || h.objetivo || ''
+      });
+    });
+  }
+
+  if(!matrizFiltro || matrizFiltro==='todas' || matrizFiltro==='socio'){
+    (window.MATRIZ_SOCIO || []).forEach(h => {
+      if(!h || !h.id) return;
+      const cod = String(h.id).trim();
+      if(vistos.has(cod)) return;
+      vistos.add(cod);
+      lista.push({
+        codigo: cod,
+        descricao: (h.nome ? h.nome + ': ' : '') + (h.conceito || ''),
+        grupo: h.competencia || 'Socioemocional SESI',
+        origem: 'Socioemocional SESI',
+        objetoSug: h.nome || ''
+      });
+    });
+  }
+
+  return lista;
+}
+
+function sesiNavInicializar(){
+  sesiNavAtualizarComponentes();
+}
+
+function sesiNavAtualizarComponentes(){
+  const matriz = document.getElementById('sesiNavMatriz')?.value || 'todas';
+  const lista = getSesiHabilidadesCatalogo(matriz);
+  const grupos = [...new Set(lista.map(h => h.grupo).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const selComp = document.getElementById('sesiNavComp');
+  if(selComp){
+    const prev = selComp.value;
+    selComp.innerHTML = '<option value="">Todos (' + lista.length + ')</option>' +
+      grupos.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+    if(grupos.includes(prev)) selComp.value = prev;
+  }
+  sesiNavRenderizar();
+}
+
+function sesiNavRenderizar(){
+  const cont = document.getElementById('sesiNavHabilidades');
+  if(!cont) return;
+  const matriz = document.getElementById('sesiNavMatriz')?.value || 'todas';
+  const comp   = document.getElementById('sesiNavComp')?.value || '';
+  const termo  = (document.getElementById('sesiBusca')?.value || '').trim().toLowerCase();
+
+  let lista = getSesiHabilidadesCatalogo(matriz);
+  if(comp) lista = lista.filter(h => h.grupo === comp);
+  if(termo){
+    lista = lista.filter(h =>
+      h.codigo.toLowerCase().includes(termo) ||
+      h.descricao.toLowerCase().includes(termo) ||
+      h.grupo.toLowerCase().includes(termo) ||
+      (h.objetoSug||'').toLowerCase().includes(termo)
+    );
+  }
+
+  if(!lista.length){
+    cont.innerHTML = '<div class="bncc-empty">Nenhuma habilidade da Rede SESI encontrada para este filtro.</div>';
+    return;
+  }
+
+  const grupos = {};
+  lista.forEach(h => {
+    const g = h.grupo || 'Rede SESI';
+    if(!grupos[g]) grupos[g] = [];
+    grupos[g].push(h);
+  });
+
+  let html = '<div class="bncc-hab-list">';
+  for(const [grp, itens] of Object.entries(grupos)){
+    html += `<div style="font-size:9.5px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.07em;padding:6px 2px 2px;border-top:1px solid var(--br);margin-top:4px;">${esc(grp)}</div>`;
+    for(const h of itens){
+      const codSafe = esc(h.codigo);
+      const descOnclick = h.descricao.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' ');
+      const objOnclick  = (h.objetoSug||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' ');
+      html += `<div class="bncc-hab-item" onclick="selecionarHabilidadeSesi('${codSafe}','${descOnclick}','${objOnclick}')">` +
+        `<div class="bncc-cod">${codSafe}</div>` +
+        `<div class="bncc-desc">${esc(h.descricao)}</div>` +
+        `</div>`;
+    }
+  }
+  html += '</div>';
+  html += `<div style="font-size:10px;color:var(--mu);margin-top:5px;text-align:right;">${lista.length} habilidade(s) da Rede SESI</div>`;
+  cont.innerHTML = html;
+}
+
+function selecionarHabilidadeSesi(codigo, desc, objetoSug){
+  selecionarHabilidadeBncc(codigo, desc);
+  const selSesi = document.getElementById('sesiNavSelecionada');
+  if(selSesi){
+    selSesi.style.display = 'block';
+    selSesi.innerHTML = `✅ <strong>${esc(codigo)}</strong> — ${esc(desc.length>140?desc.slice(0,140)+'…':desc)}`;
+  }
+  const objEl = document.getElementById('iaObjeto');
+  if(objEl && !objEl.value.trim() && objetoSug){
+    objEl.value = objetoSug;
+  }
 }
 
 // ── BNCC Nav: popular Disciplinas ──
@@ -3919,6 +4084,7 @@ function openModalIA(){
   const nivelAuto = tipoProva === 'em' ? 'medio' : 'fundamental';
   setNivelIA(nivelAuto, null);
   atualizarBnccExemplos();
+  if(bnccTabAtual==='sesi') sesiNavInicializar();
 }
 function closeModalIA(){ document.getElementById('modalIA').classList.add('hidden'); resetIAStatus(); }
 
@@ -3990,14 +4156,34 @@ async function buscarBncc(){
   btn.disabled=true; btn.textContent='⏳…';
   clearBnccDesc();
 
-  // ── 1) Busca na base SESI (mesma base dos planos de aula) ──
+  // ── 1) Busca na base SESI (Currículo SESI, EduTech e Socioemocional) ──
   const sesi = (window.SESI_HABILIDADES||[]).find(h=>String(h.codigo||'').trim().toUpperCase()===codigo);
   if(sesi){
     const desc = sesi.habilidade||('Habilidade '+codigo);
     bnccDescCache = {codigo, descricao: desc};
     const el = document.getElementById('bnccDesc');
     el.style.display='block';
-    el.innerHTML=`<strong>${esc(codigo)}${sesi.componente?' · '+esc(sesi.componente):''}:</strong> ${esc(desc)} <span style="color:var(--mu);font-size:10px;">(base SESI)</span>`;
+    el.innerHTML=`<strong>${esc(codigo)}${sesi.componente?' · '+esc(sesi.componente):''}:</strong> ${esc(desc)} <span style="color:var(--mu);font-size:10px;">(Rede SESI)</span>`;
+    btn.disabled=false; btn.textContent='🔍 Buscar';
+    return;
+  }
+  const edutech = (window.MATRIZ_EDUTECH||[]).find(h=>String(h.codigo||'').trim().toUpperCase()===codigo);
+  if(edutech){
+    const desc = edutech.texto || edutech.descritor || edutech.objetivo || ('Habilidade '+codigo);
+    bnccDescCache = {codigo, descricao: desc};
+    const el = document.getElementById('bnccDesc');
+    el.style.display='block';
+    el.innerHTML=`<strong>${esc(codigo)}${edutech.dimensao?' · '+esc(edutech.dimensao):''}:</strong> ${esc(desc)} <span style="color:var(--mu);font-size:10px;">(EduTech SESI)</span>`;
+    btn.disabled=false; btn.textContent='🔍 Buscar';
+    return;
+  }
+  const socio = (window.MATRIZ_SOCIO||[]).find(h=>String(h.id||'').trim().toUpperCase()===codigo);
+  if(socio){
+    const desc = (socio.nome ? socio.nome + ': ' : '') + (socio.conceito || '');
+    bnccDescCache = {codigo, descricao: desc};
+    const el = document.getElementById('bnccDesc');
+    el.style.display='block';
+    el.innerHTML=`<strong>${esc(codigo)}${socio.competencia?' · '+esc(socio.competencia):''}:</strong> ${esc(desc)} <span style="color:var(--mu);font-size:10px;">(Socioemocional SESI)</span>`;
     btn.disabled=false; btn.textContent='🔍 Buscar';
     return;
   }
