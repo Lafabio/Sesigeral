@@ -254,11 +254,7 @@ main.content{flex:1;width:100%;max-width:880px;margin:0 auto;padding:24px 20px 1
 <script src="habilidades-dados.js"></script>
 <script src="chat-revisao.js"></script>
 <script>
-// As credenciais abaixo podem ser sobrescritas via Config → Chave da API
-window._defaultGeminiKey = atob('QVEuQWI4Uk42S0c5NmtiMHlwOU9mLVpHSjM0V1J1U0Y0R3gzaDZMLUpfNEhONndXUk1PZ2c=');
-if (!localStorage.getItem('gemini_api_key') && window._defaultGeminiKey) {
-  localStorage.setItem('gemini_api_key', window._defaultGeminiKey);
-}
+// Cada professor deve cadastrar sua própria chave da API Gemini (gratuita ou paga) no login/cadastro
 window.GEMINI_API_KEY = localStorage.getItem('gemini_api_key') || "";
 window.GEMINI_MODEL = localStorage.getItem('gemini_model') || "gemini-3.5-flash-lite";
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
@@ -5384,6 +5380,16 @@ async function sbSubirDados(u, dados) {
   try {
     const { error } = await SB.from('dados_planejamento').upsert({ user_id: u.id, dados, atualizado_em: new Date().toISOString() });
     if (error) { marcarDesyncSeFaltaTabela(error); return false; }
+    if (u && u.email && dados && dados.professor) {
+      registrarAtividadeProfessor({
+        email: u.email,
+        nome: dados.professor.nome || u.email.split('@')[0],
+        unidadeEducacional: dados.professor.unidadeEducacional || '',
+        disciplinas: Array.isArray(dados.professor.disciplinas) ? dados.professor.disciplinas : [],
+        totalPlanos: Array.isArray(dados.planos) ? dados.planos.length : 0,
+        incrementarAcesso: false
+      }).catch(() => {});
+    }
     return true;
   } catch (e) { return false; }
 }
@@ -5411,6 +5417,13 @@ function dadosLocaisParaMigrar(nome, email) {
 }
 
 async function entrarAposSessao(u) {
+  const permitido = await verificarAcessoProfessorPermitido(u.email);
+  if (!permitido.ok) {
+    if (sbAtivo()) { try { await SB.auth.signOut(); } catch {} }
+    showToast(permitido.motivo || 'Acesso bloqueado pelo administrador.', 'error');
+    renderAuth();
+    return;
+  }
   const meta = (u && u.user_metadata) || {};
   const nome = meta.nome || u.email.split('@')[0].replace(/\./g, ' ').replace(/\b\w/g, c => c.toUpperCase());
   let remoto = await sbBaixarDados(u);
@@ -5422,6 +5435,10 @@ async function entrarAposSessao(u) {
   if (meta.geminiApiKey) {
     localStorage.setItem('gemini_api_key', meta.geminiApiKey);
     window.GEMINI_API_KEY = meta.geminiApiKey;
+  } else {
+    localStorage.removeItem('gemini_api_key');
+    window.GEMINI_API_KEY = '';
+    return renderExigirApiKey({ email: u.email, nome, isSupabase: true, userObj: u });
   }
   setCurrentAuthUser({ email: u.email, nome, criadoEm: u.created_at });
   aoLogar(nome);
@@ -5436,6 +5453,14 @@ async function entrarAposSessao(u) {
     };
     salvarDadosUsuario(nome, state.dados);
   }
+  registrarAtividadeProfessor({
+    email: u.email,
+    nome: state.dados.professor?.nome || nome,
+    unidadeEducacional: state.dados.professor?.unidadeEducacional || meta.unidadeEducacional || '',
+    disciplinas: state.dados.professor?.disciplinas || meta.disciplinas || [],
+    totalPlanos: Array.isArray(state.dados.planos) ? state.dados.planos.length : 0,
+    incrementarAcesso: true
+  }).catch(() => {});
   if (!state.dados.professor) showConfigProfessor(); else showDashboard();
 }
 
@@ -5572,6 +5597,8 @@ function logoutUsuario() {
   }
   if (sbAtivo()) SB.auth.signOut().catch(() => {});
   clearCurrentAuthUser();
+  localStorage.removeItem('gemini_api_key');
+  window.GEMINI_API_KEY = '';
   USER_NOME = null;
   state.dados = carregarStorage();
   setState({ plano: null, etapa: 1 });
@@ -5640,6 +5667,8 @@ function renderLoginForm() {
     const users = getUsers();
     const user = users[email];
     if (!user) return showToast('Email não encontrado. Crie uma conta.', 'error');
+    const permitido = await verificarAcessoProfessorPermitido(email);
+    if (!permitido.ok) return showToast(permitido.motivo || 'Acesso bloqueado pelo administrador.', 'error');
     const hash = await hashSenha(senha);
     if (hash !== user.senhaHash) return showToast('Senha incorreta.', 'error');
     const nome = user.nome || email.split('@')[0].replace(/\./g, ' ').replace(/\b\w/g, c => c.toUpperCase());
@@ -5647,6 +5676,10 @@ function renderLoginForm() {
     if (user.geminiApiKey) {
       localStorage.setItem('gemini_api_key', user.geminiApiKey);
       window.GEMINI_API_KEY = user.geminiApiKey;
+    } else {
+      localStorage.removeItem('gemini_api_key');
+      window.GEMINI_API_KEY = '';
+      return renderExigirApiKey({ email, nome, isSupabase: false, userObj: user });
     }
     aoLogar(nome);
     if (user.nome || user.unidadeEducacional || user.disciplinas) {
@@ -5659,6 +5692,14 @@ function renderLoginForm() {
       };
       salvarDadosUsuario(nome, state.dados);
     }
+    registrarAtividadeProfessor({
+      email,
+      nome: state.dados.professor?.nome || nome,
+      unidadeEducacional: state.dados.professor?.unidadeEducacional || '',
+      disciplinas: state.dados.professor?.disciplinas || [],
+      totalPlanos: Array.isArray(state.dados.planos) ? state.dados.planos.length : 0,
+      incrementarAcesso: true
+    }).catch(() => {});
     showDashboard();
   });
   document.getElementById('link-esqueci')?.addEventListener('click', (e) => { e.preventDefault(); renderRecoverForm(); });
@@ -5716,12 +5757,12 @@ function renderRegisterForm() {
         <input class="input" id="reg-resposta" type="text" placeholder="Sua resposta" required />
       </div>`}
       <div class="field" style="text-align:left;">
-        <label for="reg-apikey">Chave da API Gemini</label>
+        <label for="reg-apikey">Chave da API Gemini (obrigatória — gratuita ou paga)</label>
         <div style="display:flex;gap:6px;">
-          <input class="input" id="reg-apikey" type="password" placeholder="Cole sua chave da API" required style="flex:1;" />
+          <input class="input" id="reg-apikey" type="password" placeholder="Cole sua chave da API Gemini (AIza...)" required minlength="15" style="flex:1;" />
           <button type="button" id="btn-toggle-reg-api" class="btn btn-secondary" style="width:42px;font-size:.8rem;padding:0;" title="Mostrar/ocultar">👁</button>
         </div>
-        <p class="field__hint">Obtida em <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--primary);">aistudio.google.com/apikey</a>. Gratuita. Usada em todas as funcionalidades (planos, provas, banco, correção).</p>
+        <p class="field__hint">Obrigatória para acessar o app. Pode ser uma chave gratuita ou paga obtida em <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--primary);">aistudio.google.com/apikey</a>.</p>
       </div>
       <button type="submit" class="btn btn-primary btn-block" style="margin-top:4px;">Criar minha conta</button>
     </form>
@@ -6237,6 +6278,7 @@ function renderShell() {
           <button class="btn-icon" id="btn-provas" title="Gerador de Provas">Provas</button>
           <button class="btn-icon" id="btn-banco-questoes" title="Banco de Questões" onclick="window.open('banco-questoes.html','bancoQuestoes')" style="color:var(--success);">📚 Banco</button>
           <button class="btn-icon" id="btn-correcao" title="Correção de Gabaritos">Correção</button>
+          ${isAdmin(getCurrentAuthUser()?.email) ? '<button class="btn-icon" id="btn-admin" title="Painel Administrativo de Professores" style="color:#7c3aed;font-weight:700;">🛡️ Admin</button>' : ''}
           <button class="btn-icon" id="btn-config" title="Configurações">Config</button>
           ${USER_NOME ? '<button class="btn-icon" id="btn-sair" title="Sair da conta" style="color:var(--danger);">Sair</button>' : ''}
         </div>
@@ -6256,6 +6298,7 @@ function renderShell() {
   document.getElementById('btn-grade')?.addEventListener('click', showScheduleView);
   document.getElementById('btn-provas')?.addEventListener('click', showGeradorView);
   document.getElementById('btn-correcao')?.addEventListener('click', showCorrecaoView);
+  document.getElementById('btn-admin')?.addEventListener('click', showAdminView);
   document.getElementById('btn-config')?.addEventListener('click', showConfigProfessor);
   document.getElementById('btn-tema')?.addEventListener('click', (e) => {
     const novoTema = alternarTema();
@@ -6345,6 +6388,635 @@ function renderEtapaAtual() {
     case 7: currentStepController = isProjeto ? renderStep7Projeto(content) : renderStep7(content); break;
     default: currentStepController = renderStep1(content, { onNext });
   }
+}
+
+// ============================================================================
+// Exigência de Chave da API Gemini no Login (gratuita ou paga por professor)
+// ============================================================================
+function renderExigirApiKey({ email, nome, isSupabase, userObj }) {
+  appRoot.innerHTML = `
+    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:20px;">
+      <div style="width:100%;max-width:460px;">
+        <div class="page-card">
+          <div class="sesi-brand" style="justify-content:center;margin-bottom:14px;">
+            <div class="sesi-brand__icon"><div class="bars"><span></span><span></span><span></span></div><span class="word">SESI</span></div>
+            <div class="sesi-brand__text">Escola<br/>de Referência</div>
+          </div>
+          <h2 style="text-align:center;margin-bottom:6px;">Cadastre sua Chave da API Gemini</h2>
+          <p style="text-align:center;font-size:.86rem;color:var(--ink-muted);margin-bottom:18px;">
+            Olá, <strong>${escapeHtml(nome || email)}</strong>! Para acessar o sistema, cadastre sua própria chave da API do Google Gemini (<strong>gratuita ou paga</strong>).
+          </p>
+          <form id="form-exigir-apikey">
+            <div class="field" style="text-align:left;">
+              <label for="login-req-apikey">Chave da API Google Gemini</label>
+              <div style="display:flex;gap:6px;">
+                <input class="input" id="login-req-apikey" type="password" placeholder="Cole sua chave (AIza...)" required minlength="15" style="flex:1;font-family:var(--font-mono);font-size:.82rem;" />
+                <button type="button" id="btn-toggle-req-api" class="btn btn-secondary" style="width:42px;font-size:.8rem;padding:0;" title="Mostrar/ocultar">👁</button>
+              </div>
+              <p class="field__hint">
+                Crie ou gerencie sua chave (gratuita ou com faturamento pago) em
+                <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--primary);font-weight:600;">aistudio.google.com/apikey</a>.
+                Ela ficará vinculada à sua conta.
+              </p>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">Salvar Chave e Entrar</button>
+            <button type="button" id="btn-req-api-sair" class="btn btn-ghost btn-block" style="margin-top:8px;">← Sair e voltar ao login</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('btn-toggle-req-api')?.addEventListener('click', () => {
+    const inp = document.getElementById('login-req-apikey');
+    if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+  });
+
+  document.getElementById('btn-req-api-sair')?.addEventListener('click', () => {
+    logoutUsuario();
+  });
+
+  document.getElementById('form-exigir-apikey')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const key = document.getElementById('login-req-apikey').value.trim();
+    if (!key || key.length < 15) {
+      return showToast('Informe uma chave da API Gemini válida.', 'error');
+    }
+    localStorage.setItem('gemini_api_key', key);
+    window.GEMINI_API_KEY = key;
+
+    if (isSupabase && sbAtivo() && userObj) {
+      try {
+        const { data, error } = await SB.auth.updateUser({ data: { geminiApiKey: key } });
+        if (error) {
+          showToast('Erro ao salvar chave na nuvem: ' + error.message, 'error');
+          return;
+        }
+        showToast('Chave da API salva com sucesso!', 'success');
+        return entrarAposSessao((data && data.user) || { ...userObj, user_metadata: { ...(userObj.user_metadata || {}), geminiApiKey: key } });
+      } catch (err) {
+        showToast('Erro ao salvar chave: ' + (err.message || err), 'error');
+        return;
+      }
+    } else {
+      const users = getUsers();
+      if (users[email]) {
+        users[email].geminiApiKey = key;
+        saveUsers(users);
+      }
+      showToast('Chave da API salva com sucesso!', 'success');
+      setCurrentAuthUser({ email, nome, criadoEm: userObj?.criadoEm });
+      aoLogar(nome);
+      showDashboard();
+    }
+  });
+}
+
+// ============================================================================
+// Controle Administrativo de Professores (Supabase + Local)
+// ============================================================================
+const ADMIN_PROF_KEY = 'sesigeral_admin_professores';
+let SB_ADMIN_TABLE_MISSING = false;
+
+function getAdminProfessoresLocal() {
+  try { return JSON.parse(localStorage.getItem(ADMIN_PROF_KEY) || '{}'); } catch { return {}; }
+}
+function saveAdminProfessoresLocal(map) {
+  localStorage.setItem(ADMIN_PROF_KEY, JSON.stringify(map));
+}
+
+async function verificarAcessoProfessorPermitido(email) {
+  const em = String(email || '').trim().toLowerCase();
+  if (!em) return { ok: false, motivo: 'E-mail inválido.' };
+  if (isAdmin(em)) return { ok: true };
+
+  if (sbAtivo() && !SB_ADMIN_TABLE_MISSING) {
+    try {
+      const { data, error } = await SB.from('professores_admin')
+        .select('ativo, excluido')
+        .eq('email', em)
+        .maybeSingle();
+      if (error) {
+        const m = String(error.message || '').toLowerCase();
+        if (m.includes('relation') || m.includes('does not exist') || m.includes('schema cache')) {
+          SB_ADMIN_TABLE_MISSING = true;
+        }
+      } else if (data) {
+        if (data.excluido) return { ok: false, motivo: 'Conta removida pelo administrador.' };
+        if (data.ativo === false) return { ok: false, motivo: 'Acesso bloqueado pelo administrador. Contate a coordenação.' };
+      }
+    } catch {}
+  }
+
+  const localMap = getAdminProfessoresLocal();
+  const reg = localMap[em];
+  if (reg) {
+    if (reg.excluido) return { ok: false, motivo: 'Conta removida pelo administrador.' };
+    if (reg.ativo === false) return { ok: false, motivo: 'Acesso bloqueado pelo administrador. Contate a coordenação.' };
+  }
+  return { ok: true };
+}
+
+async function registrarAtividadeProfessor({ email, nome, unidadeEducacional, disciplinas, totalPlanos, incrementarAcesso }) {
+  const em = String(email || '').trim().toLowerCase();
+  if (!em) return;
+  const agora = new Date().toISOString();
+  const discArr = Array.isArray(disciplinas) ? disciplinas : [];
+
+  const localMap = getAdminProfessoresLocal();
+  const prev = localMap[em] || {};
+  const novoTotalAcessos = (prev.total_acessos || 0) + (incrementarAcesso ? 1 : 0);
+  localMap[em] = {
+    email: em,
+    nome: nome || prev.nome || em.split('@')[0],
+    unidade_educacional: unidadeEducacional || prev.unidade_educacional || '',
+    disciplinas: discArr.length ? discArr : (prev.disciplinas || []),
+    ativo: prev.ativo !== undefined ? prev.ativo : true,
+    excluido: false,
+    total_acessos: novoTotalAcessos,
+    total_planos: typeof totalPlanos === 'number' ? totalPlanos : (prev.total_planos || 0),
+    ultimo_acesso: agora,
+    criado_em: prev.criado_em || agora,
+    atualizado_em: agora
+  };
+  saveAdminProfessoresLocal(localMap);
+
+  if (sbAtivo() && !SB_ADMIN_TABLE_MISSING) {
+    try {
+      const { data: existing, error: selErr } = await SB.from('professores_admin')
+        .select('total_acessos, ativo')
+        .eq('email', em)
+        .maybeSingle();
+      if (selErr) {
+        const m = String(selErr.message || '').toLowerCase();
+        if (m.includes('relation') || m.includes('does not exist') || m.includes('schema cache')) {
+          SB_ADMIN_TABLE_MISSING = true;
+        }
+        return;
+      }
+      const acessosCloud = ((existing && existing.total_acessos) || 0) + (incrementarAcesso ? 1 : 0);
+      await SB.from('professores_admin').upsert({
+        email: em,
+        nome: localMap[em].nome,
+        unidade_educacional: localMap[em].unidade_educacional,
+        disciplinas: localMap[em].disciplinas,
+        ativo: existing && existing.ativo !== undefined ? existing.ativo : true,
+        excluido: false,
+        total_acessos: acessosCloud,
+        total_planos: localMap[em].total_planos,
+        ultimo_acesso: agora,
+        atualizado_em: agora
+      });
+    } catch {}
+  }
+}
+
+async function carregarListaProfessoresAdmin() {
+  const merged = {};
+  const localUsers = getUsers();
+  Object.entries(localUsers).forEach(([em, u]) => {
+    const email = em.toLowerCase();
+    merged[email] = {
+      email,
+      nome: u.nome || email.split('@')[0],
+      unidade_educacional: u.unidadeEducacional || '',
+      disciplinas: Array.isArray(u.disciplinas) ? u.disciplinas : [],
+      ativo: u.ativo !== false,
+      excluido: false,
+      total_acessos: 0,
+      total_planos: 0,
+      ultimo_acesso: null,
+      criado_em: u.criadoEm || null
+    };
+  });
+
+  const localAdmin = getAdminProfessoresLocal();
+  Object.entries(localAdmin).forEach(([em, r]) => {
+    const email = em.toLowerCase();
+    if (r.excluido) { delete merged[email]; return; }
+    merged[email] = { ...(merged[email] || {}), ...r, email };
+  });
+
+  if (sbAtivo() && !SB_ADMIN_TABLE_MISSING) {
+    try {
+      const { data, error } = await SB.from('professores_admin')
+        .select('*')
+        .order('ultimo_acesso', { ascending: false, nullsFirst: false });
+      if (error) {
+        const m = String(error.message || '').toLowerCase();
+        if (m.includes('relation') || m.includes('does not exist') || m.includes('schema cache')) {
+          SB_ADMIN_TABLE_MISSING = true;
+        }
+      } else if (Array.isArray(data)) {
+        data.forEach(r => {
+          const email = String(r.email || '').toLowerCase();
+          if (!email) return;
+          if (r.excluido) { delete merged[email]; return; }
+          merged[email] = { ...(merged[email] || {}), ...r, email };
+        });
+      }
+    } catch {}
+  }
+
+  return Object.values(merged).sort((a, b) => {
+    const ta = a.ultimo_acesso ? new Date(a.ultimo_acesso).getTime() : 0;
+    const tb = b.ultimo_acesso ? new Date(b.ultimo_acesso).getTime() : 0;
+    return tb - ta || String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR');
+  });
+}
+
+function showAdminView() {
+  const auth = getCurrentAuthUser();
+  if (!isAdmin(auth?.email)) {
+    showToast('Acesso restrito ao administrador.', 'error');
+    return;
+  }
+  renderShell();
+  document.getElementById('action-bar').style.display = 'none';
+  document.getElementById('stepper').style.display = 'none';
+  const btnAdm = document.getElementById('btn-admin');
+  if (btnAdm) btnAdm.style.background = 'var(--primary-soft)';
+
+  const content = document.getElementById('view-content');
+  let listaProfessores = [];
+  let filtroTexto = '';
+  let filtroStatus = 'todos';
+  let mostrarSql = false;
+
+  const SQL_SCRIPT = `-- Execute no SQL Editor do Supabase (https://supabase.com/dashboard)
+CREATE TABLE IF NOT EXISTS public.professores_admin (
+  email TEXT PRIMARY KEY,
+  nome TEXT NOT NULL,
+  unidade_educacional TEXT DEFAULT '',
+  disciplinas JSONB DEFAULT '[]'::jsonb,
+  ativo BOOLEAN DEFAULT true,
+  excluido BOOLEAN DEFAULT false,
+  total_acessos INTEGER DEFAULT 0,
+  total_planos INTEGER DEFAULT 0,
+  ultimo_acesso TIMESTAMPTZ,
+  criado_em TIMESTAMPTZ DEFAULT now(),
+  atualizado_em TIMESTAMPTZ DEFAULT now()
+);
+ALTER TABLE public.professores_admin ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Admin acesso total" ON public.professores_admin;
+DROP POLICY IF EXISTS "Professor le proprio registro" ON public.professores_admin;
+DROP POLICY IF EXISTS "Professor cria proprio registro" ON public.professores_admin;
+DROP POLICY IF EXISTS "Professor atualiza proprio registro" ON public.professores_admin;
+CREATE POLICY "Admin acesso total" ON public.professores_admin FOR ALL TO authenticated
+  USING (lower(auth.jwt() ->> 'email') = 'lafaietep@gmail.com')
+  WITH CHECK (lower(auth.jwt() ->> 'email') = 'lafaietep@gmail.com');
+CREATE POLICY "Professor le proprio registro" ON public.professores_admin FOR SELECT TO authenticated
+  USING (lower(auth.jwt() ->> 'email') = lower(email));
+CREATE POLICY "Professor cria proprio registro" ON public.professores_admin FOR INSERT TO authenticated
+  WITH CHECK (lower(auth.jwt() ->> 'email') = lower(email));
+CREATE POLICY "Professor atualiza proprio registro" ON public.professores_admin FOR UPDATE TO authenticated
+  USING (lower(auth.jwt() ->> 'email') = lower(email))
+  WITH CHECK (lower(auth.jwt() ->> 'email') = lower(email));`;
+
+  function fmtDataHora(iso) {
+    if (!iso) return '—';
+    try {
+      return new Date(iso).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+    } catch { return '—'; }
+  }
+
+  function renderAdminBody() {
+    const filtrados = listaProfessores.filter(p => {
+      if (filtroStatus === 'ativos' && p.ativo === false) return false;
+      if (filtroStatus === 'bloqueados' && p.ativo !== false) return false;
+      if (filtroTexto) {
+        const alvo = [p.nome, p.email, p.unidade_educacional, ...(p.disciplinas || [])].join(' ').toLowerCase();
+        if (!alvo.includes(filtroTexto.toLowerCase())) return false;
+      }
+      return true;
+    });
+
+    const totalProfs = listaProfessores.length;
+    const totalAtivos = listaProfessores.filter(p => p.ativo !== false).length;
+    const totalBloq = listaProfessores.filter(p => p.ativo === false).length;
+    const totalPlanos = listaProfessores.reduce((acc, p) => acc + (p.total_planos || 0), 0);
+
+    content.innerHTML = `
+      <div class="page-card" style="max-width:1080px;margin:0 auto;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+          <div>
+            <div class="page-header__eyebrow" style="color:#7c3aed;">Administração</div>
+            <h1 style="margin:2px 0;">Controle de Professores</h1>
+            <p class="text-sm" style="color:var(--ink-muted);">Gerencie acessos, inclua novos professores, acompanhe o uso e bloqueie ou exclua contas.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" id="adm-btn-sql">⚙️ Config. Nuvem (SQL)</button>
+            <button class="btn btn-secondary btn-sm" id="adm-btn-refresh">↻ Atualizar</button>
+            <button class="btn btn-primary btn-sm" id="adm-btn-incluir">➕ Incluir Professor</button>
+          </div>
+        </div>
+
+        ${(SB_ADMIN_TABLE_MISSING || mostrarSql) ? `
+          <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:var(--radius-md);padding:14px 16px;margin-bottom:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+              <strong style="color:#5b21b6;font-size:.9rem;">☁️ Sincronização na Nuvem (Supabase)</strong>
+              <button class="btn btn-secondary btn-sm" id="adm-btn-copiar-sql">📋 Copiar SQL</button>
+            </div>
+            <p style="font-size:.82rem;color:#4c1d95;margin-bottom:8px;">
+              ${SB_ADMIN_TABLE_MISSING
+                ? 'A tabela <code>professores_admin</code> ainda não foi criada no Supabase. Sem ela, o painel exibe apenas os dados locais deste navegador. Cole e execute o SQL abaixo no <strong>SQL Editor</strong> do Supabase para monitorar todos os professores na nuvem:'
+                : 'Script SQL da tabela <code>professores_admin</code> no Supabase:'}
+            </p>
+            <pre style="background:#1e1b4b;color:#e0e7ff;padding:10px;border-radius:6px;font-size:.72rem;overflow-x:auto;max-height:170px;margin:0;">${escapeHtml(SQL_SCRIPT)}</pre>
+          </div>
+        ` : ''}
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px;">
+          <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 14px;">
+            <div style="font-size:.74rem;color:var(--ink-muted);text-transform:uppercase;font-weight:700;">Total de Professores</div>
+            <div style="font-size:1.5rem;font-weight:700;color:var(--ink);">${totalProfs}</div>
+          </div>
+          <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 14px;">
+            <div style="font-size:.74rem;color:var(--ink-muted);text-transform:uppercase;font-weight:700;">Ativos</div>
+            <div style="font-size:1.5rem;font-weight:700;color:var(--success);">${totalAtivos}</div>
+          </div>
+          <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 14px;">
+            <div style="font-size:.74rem;color:var(--ink-muted);text-transform:uppercase;font-weight:700;">Bloqueados</div>
+            <div style="font-size:1.5rem;font-weight:700;color:var(--danger);">${totalBloq}</div>
+          </div>
+          <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 14px;">
+            <div style="font-size:.74rem;color:var(--ink-muted);text-transform:uppercase;font-weight:700;">Planos Salvos</div>
+            <div style="font-size:1.5rem;font-weight:700;color:var(--primary);">${totalPlanos}</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <input class="input" id="adm-busca" value="${escapeHtml(filtroTexto)}" placeholder="🔍 Buscar por nome, e-mail, unidade ou disciplina..." style="flex:1;min-width:220px;" />
+          <select class="select" id="adm-filtro-status" style="width:170px;">
+            <option value="todos" ${filtroStatus==='todos'?'selected':''}>Todos (${totalProfs})</option>
+            <option value="ativos" ${filtroStatus==='ativos'?'selected':''}>Ativos (${totalAtivos})</option>
+            <option value="bloqueados" ${filtroStatus==='bloqueados'?'selected':''}>Bloqueados (${totalBloq})</option>
+          </select>
+        </div>
+
+        <div style="overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-md);">
+          <table style="width:100%;border-collapse:collapse;font-size:.84rem;">
+            <thead>
+              <tr style="background:var(--surface-alt);text-align:left;border-bottom:1px solid var(--border);">
+                <th style="padding:10px 12px;">Professor</th>
+                <th style="padding:10px 12px;">Unidade</th>
+                <th style="padding:10px 12px;">Disciplinas</th>
+                <th style="padding:10px 12px;text-align:center;">Planos</th>
+                <th style="padding:10px 12px;">Último Acesso</th>
+                <th style="padding:10px 12px;text-align:center;">Status</th>
+                <th style="padding:10px 12px;text-align:right;">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtrados.length === 0 ? `
+                <tr><td colspan="7" style="padding:28px;text-align:center;color:var(--ink-muted);">Nenhum professor encontrado.</td></tr>
+              ` : filtrados.map(p => {
+                const ehAdmin = isAdmin(p.email);
+                const ativo = p.ativo !== false;
+                const discs = Array.isArray(p.disciplinas) ? p.disciplinas.join(', ') : '';
+                return `
+                  <tr style="border-bottom:1px solid var(--border);">
+                    <td style="padding:10px 12px;">
+                      <div style="font-weight:600;color:var(--ink);">${escapeHtml(p.nome || '—')} ${ehAdmin ? '<span style="font-size:.7rem;background:#ede9fe;color:#6d28d9;padding:1px 6px;border-radius:99px;">ADMIN</span>' : ''}</div>
+                      <div style="font-size:.76rem;color:var(--ink-muted);">${escapeHtml(p.email)}</div>
+                    </td>
+                    <td style="padding:10px 12px;">${escapeHtml(p.unidade_educacional || '—')}</td>
+                    <td style="padding:10px 12px;max-width:200px;">${escapeHtml(discs || '—')}</td>
+                    <td style="padding:10px 12px;text-align:center;font-weight:600;">${p.total_planos || 0}</td>
+                    <td style="padding:10px 12px;font-size:.78rem;">
+                      <div>${fmtDataHora(p.ultimo_acesso)}</div>
+                      <div style="color:var(--ink-faint);">${p.total_acessos || 0} acesso(s)</div>
+                    </td>
+                    <td style="padding:10px 12px;text-align:center;">
+                      <span style="display:inline-block;padding:2px 8px;border-radius:99px;font-size:.74rem;font-weight:600;background:${ativo?'#dcfce7':'#fee2e2'};color:${ativo?'#166534':'#991b1b'};">
+                        ${ativo ? 'Ativo' : 'Bloqueado'}
+                      </span>
+                    </td>
+                    <td style="padding:10px 12px;text-align:right;white-space:nowrap;">
+                      <button class="btn btn-ghost btn-sm adm-editar" data-email="${escapeHtml(p.email)}" title="Editar professor">✏️</button>
+                      ${!ehAdmin ? `
+                        <button class="btn btn-ghost btn-sm adm-toggle" data-email="${escapeHtml(p.email)}" title="${ativo?'Bloquear acesso':'Reativar acesso'}">${ativo?'🚫':'✅'}</button>
+                        <button class="btn btn-ghost btn-sm adm-excluir" data-email="${escapeHtml(p.email)}" title="Excluir professor" style="color:var(--danger);">🗑️</button>
+                      ` : ''}
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('adm-btn-sql')?.addEventListener('click', () => { mostrarSql = !mostrarSql; renderAdminBody(); });
+    document.getElementById('adm-btn-copiar-sql')?.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(SQL_SCRIPT); showToast('SQL copiado para a área de transferência!', 'success'); }
+      catch { showToast('Selecione e copie o SQL manualmente.', 'info'); }
+    });
+    document.getElementById('adm-btn-refresh')?.addEventListener('click', async () => {
+      SB_ADMIN_TABLE_MISSING = false;
+      listaProfessores = await carregarListaProfessoresAdmin();
+      renderAdminBody();
+      showToast('Lista atualizada.', 'success');
+    });
+    document.getElementById('adm-btn-incluir')?.addEventListener('click', () => abrirModalProfessor(null));
+    document.getElementById('adm-busca')?.addEventListener('input', (e) => { filtroTexto = e.target.value; renderAdminBody(); });
+    document.getElementById('adm-filtro-status')?.addEventListener('change', (e) => { filtroStatus = e.target.value; renderAdminBody(); });
+
+    content.querySelectorAll('.adm-editar').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const prof = listaProfessores.find(x => x.email === btn.dataset.email);
+        if (prof) abrirModalProfessor(prof);
+      });
+    });
+
+    content.querySelectorAll('.adm-toggle').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const em = btn.dataset.email;
+        const prof = listaProfessores.find(x => x.email === em);
+        if (!prof) return;
+        const novoAtivo = prof.ativo === false;
+        prof.ativo = novoAtivo;
+        const localMap = getAdminProfessoresLocal();
+        localMap[em] = { ...(localMap[em] || prof), ativo: novoAtivo, atualizado_em: new Date().toISOString() };
+        saveAdminProfessoresLocal(localMap);
+        if (sbAtivo() && !SB_ADMIN_TABLE_MISSING) {
+          try { await SB.from('professores_admin').upsert({ ...localMap[em], email: em }); } catch {}
+        }
+        renderAdminBody();
+        showToast(novoAtivo ? `Acesso de ${prof.nome} reativado.` : `Acesso de ${prof.nome} bloqueado.`, 'success');
+      });
+    });
+
+    content.querySelectorAll('.adm-excluir').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const em = btn.dataset.email;
+        const prof = listaProfessores.find(x => x.email === em);
+        if (!prof) return;
+        if (!confirm(`Deseja realmente excluir o professor "${prof.nome}" (${em})?\nEle perderá o acesso ao aplicativo.`)) return;
+
+        const localMap = getAdminProfessoresLocal();
+        localMap[em] = { ...(localMap[em] || prof), ativo: false, excluido: true, atualizado_em: new Date().toISOString() };
+        saveAdminProfessoresLocal(localMap);
+
+        const users = getUsers();
+        if (users[em]) { delete users[em]; saveUsers(users); }
+        try {
+          if (prof.nome) {
+            localStorage.removeItem(getDataKey(prof.nome));
+            localStorage.removeItem(getSchedKey(prof.nome));
+          }
+        } catch {}
+
+        if (sbAtivo() && !SB_ADMIN_TABLE_MISSING) {
+          try {
+            await SB.from('professores_admin').upsert({
+              email: em,
+              nome: prof.nome || em,
+              ativo: false,
+              excluido: true,
+              atualizado_em: new Date().toISOString()
+            });
+          } catch {}
+        }
+
+        listaProfessores = listaProfessores.filter(x => x.email !== em);
+        renderAdminBody();
+        showToast(`Professor ${prof.nome} excluído.`, 'success');
+      });
+    });
+  }
+
+  function abrirModalProfessor(profExistente) {
+    const isEdit = !!profExistente;
+    const overlay = el(`
+      <div class="modal-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;">
+        <div class="modal" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;width:100%;max-width:460px;box-shadow:var(--shadow-lg);">
+          <h2 style="margin-bottom:4px;">${isEdit ? 'Editar Professor' : 'Incluir Novo Professor'}</h2>
+          <p class="text-sm" style="color:var(--ink-muted);margin-bottom:16px;">
+            ${isEdit ? 'Atualize os dados cadastrais do professor.' : 'Cadastre o professor. No primeiro login ele deverá informar sua própria chave da API Gemini (gratuita ou paga).'}
+          </p>
+          <form id="adm-form-prof">
+            <div class="field" style="text-align:left;">
+              <label for="adm-prof-nome">Nome completo</label>
+              <input class="input" id="adm-prof-nome" required value="${escapeHtml(profExistente?.nome || '')}" placeholder="Ex: Maria Silva" />
+            </div>
+            <div class="field" style="text-align:left;">
+              <label for="adm-prof-email">E-mail institucional</label>
+              <input class="input" id="adm-prof-email" type="email" required value="${escapeHtml(profExistente?.email || '')}" ${isEdit ? 'readonly style="opacity:.7;"' : ''} placeholder="nome@edu.sesisc.org.br" />
+            </div>
+            <div class="field" style="text-align:left;">
+              <label for="adm-prof-unidade">Unidade Educacional</label>
+              <input class="input" id="adm-prof-unidade" value="${escapeHtml(profExistente?.unidade_educacional || '')}" placeholder="Ex: Sesi Tubarão II" />
+            </div>
+            <div class="field" style="text-align:left;">
+              <label for="adm-prof-disc">Disciplinas (separadas por vírgula)</label>
+              <input class="input" id="adm-prof-disc" value="${escapeHtml(Array.isArray(profExistente?.disciplinas) ? profExistente.disciplinas.join(', ') : '')}" placeholder="Ex: Matemática, Física" />
+            </div>
+            ${!isEdit ? `
+              <div class="field" style="text-align:left;">
+                <label for="adm-prof-senha">Senha inicial</label>
+                <input class="input" id="adm-prof-senha" type="password" required minlength="6" placeholder="Mínimo 6 caracteres" />
+              </div>
+            ` : ''}
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+              <button type="button" class="btn btn-ghost" id="adm-modal-cancel">Cancelar</button>
+              <button type="submit" class="btn btn-primary" id="adm-modal-save">${isEdit ? 'Salvar Alterações' : 'Cadastrar Professor'}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `);
+    document.body.appendChild(overlay);
+
+    overlay.querySelector('#adm-modal-cancel')?.addEventListener('click', () => overlay.remove());
+    overlay.querySelector('#adm-form-prof')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nome = overlay.querySelector('#adm-prof-nome').value.trim();
+      const email = overlay.querySelector('#adm-prof-email').value.trim().toLowerCase();
+      const unidade = overlay.querySelector('#adm-prof-unidade').value.trim();
+      const discsRaw = overlay.querySelector('#adm-prof-disc').value;
+      const disciplinas = discsRaw.split(',').map(s => s.trim()).filter(Boolean);
+      const senha = overlay.querySelector('#adm-prof-senha')?.value || '';
+
+      if (!nome || !email) return showToast('Preencha nome e e-mail.', 'error');
+      const agora = new Date().toISOString();
+
+      if (!isEdit) {
+        if (senha.length < 6) return showToast('A senha inicial deve ter no mínimo 6 caracteres.', 'error');
+        const users = getUsers();
+        const hash = await hashSenha(senha);
+        users[email] = {
+          senhaHash: hash,
+          pergunta: 'escola',
+          respostaHash: await hashSenha('sesi'),
+          nome,
+          unidadeEducacional: unidade,
+          disciplinas,
+          criadoEm: agora
+        };
+        saveUsers(users);
+
+        // Se Supabase ativo, cria conta no Supabase Auth usando client isolado (sem deslogar o admin)
+        if (sbAtivo() && window.supabase && typeof window.supabase.createClient === 'function') {
+          try {
+            const tempSB = window.supabase.createClient(SB_URL, SB_ANON_KEY, {
+              auth: { persistSession: false, autoRefreshToken: false }
+            });
+            const { error: signErr } = await tempSB.auth.signUp({
+              email,
+              password: senha,
+              options: { data: { nome, unidadeEducacional: unidade, disciplinas } }
+            });
+            if (signErr && !String(signErr.message || '').toLowerCase().includes('already registered')) {
+              showToast('Aviso Supabase Auth: ' + signErr.message, 'info');
+            }
+          } catch {}
+        }
+      } else {
+        const users = getUsers();
+        if (users[email]) {
+          users[email].nome = nome;
+          users[email].unidadeEducacional = unidade;
+          users[email].disciplinas = disciplinas;
+          saveUsers(users);
+        }
+      }
+
+      const localMap = getAdminProfessoresLocal();
+      const prev = localMap[email] || profExistente || {};
+      const registro = {
+        email,
+        nome,
+        unidade_educacional: unidade,
+        disciplinas,
+        ativo: prev.ativo !== undefined ? prev.ativo : true,
+        excluido: false,
+        total_acessos: prev.total_acessos || 0,
+        total_planos: prev.total_planos || 0,
+        ultimo_acesso: prev.ultimo_acesso || null,
+        criado_em: prev.criado_em || agora,
+        atualizado_em: agora
+      };
+      localMap[email] = registro;
+      saveAdminProfessoresLocal(localMap);
+
+      if (sbAtivo() && !SB_ADMIN_TABLE_MISSING) {
+        try { await SB.from('professores_admin').upsert(registro); } catch {}
+      }
+
+      overlay.remove();
+      listaProfessores = await carregarListaProfessoresAdmin();
+      renderAdminBody();
+      showToast(isEdit ? 'Dados do professor atualizados!' : 'Professor incluído com sucesso!', 'success');
+    });
+  }
+
+  content.innerHTML = '<div class="page-card" style="text-align:center;padding:40px;">⏳ Carregando painel administrativo...</div>';
+  carregarListaProfessoresAdmin().then(list => {
+    listaProfessores = list;
+    renderAdminBody();
+  });
 }
 
 init().catch(console.error);
